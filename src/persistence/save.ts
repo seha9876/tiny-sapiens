@@ -1,0 +1,95 @@
+import type { GameState } from '../core';
+
+/** このゲームが localStorage に書くキーはすべてこの接頭辞で始める */
+export const STORAGE_PREFIX = 'tiny-sapiens/';
+export const SAVE_KEY = `${STORAGE_PREFIX}save/v1`;
+export const CURRENT_SAVE_VERSION = 1;
+
+export interface SaveData {
+  version: number;
+  savedAt: number;
+  state: GameState;
+}
+
+/**
+ * セーブの version ごとの変換。migrations[n] は version n のデータを n+1 に変える。
+ * 現在は v1 のみなので空。将来 v2 を作るときに migrations[1] を足す。
+ */
+export const migrations: Record<number, (data: SaveData) => SaveData> = {};
+
+function getStorage(): Storage | null {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function upgrade(raw: unknown): SaveData | null {
+  if (!isRecord(raw) || typeof raw.version !== 'number') return null;
+  let data = raw as unknown as SaveData;
+  while (data.version < CURRENT_SAVE_VERSION) {
+    const step = migrations[data.version];
+    if (!step) return null;
+    data = step(data);
+  }
+  if (data.version !== CURRENT_SAVE_VERSION) return null;
+  if (!isRecord(data.state) || data.state.schemaVersion !== 1) return null;
+  return data;
+}
+
+export function loadGame(): GameState | null {
+  const storage = getStorage();
+  if (!storage) return null;
+  try {
+    const text = storage.getItem(SAVE_KEY);
+    if (!text) return null;
+    return upgrade(JSON.parse(text))?.state ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveGame(state: GameState): boolean {
+  const storage = getStorage();
+  if (!storage) return false;
+  try {
+    const data: SaveData = { version: CURRENT_SAVE_VERSION, savedAt: Date.now(), state };
+    storage.setItem(SAVE_KEY, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearSave(): void {
+  try {
+    getStorage()?.removeItem(SAVE_KEY);
+  } catch {
+    // 無視する
+  }
+}
+
+/** このゲームが保存したデータ（STORAGE_PREFIX で始まるキー）をすべて消す。もう遊ばない人向け */
+export function clearAllData(): void {
+  const storage = getStorage();
+  if (!storage) return;
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key?.startsWith(STORAGE_PREFIX)) keys.push(key);
+    }
+    for (const key of keys) storage.removeItem(key);
+  } catch {
+    // 無視する
+  }
+}
+
+export function hasSave(): boolean {
+  return loadGame() !== null;
+}
