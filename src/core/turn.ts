@@ -1,0 +1,182 @@
+import { BALANCE } from '../data/balance';
+import { getCalendar } from './calendar';
+import { assignMembers, clampAssignments, computeCraft, computeScout } from './commands';
+import { getSeasonDef, getWeatherDef } from './defs';
+import { rollEvent } from './events';
+import { fmt } from './format';
+import { computeConsumption, computeProduction } from './food';
+import { getModifier } from './modifiers';
+import { addMember, averageEfficiency, getAgeStage, lifespanDeathChance, removeMember } from './population';
+import { chance, createRng, float, weightedPick } from './rng';
+import type { Assignments, GameState, LogEntry, TurnResult, WeatherId } from './types';
+
+export interface TurnOptions {
+  /** false ならランダムイベントを起こさない（テスト用） */
+  events?: boolean;
+}
+
+export function advanceTurn(state: GameState, assignments: Assignments): TurnResult {
+  return advanceTurnWith(state, assignments);
+}
+
+export function advanceTurnWith(state: GameState, assignments: Assignments, options: TurnOptions = {}): TurnResult {
+  if (state.status !== 'playing') return { state, log: [] };
+
+  const s = structuredClone(state);
+  const rng = createRng(s.rngState);
+  const log: LogEntry[] = [];
+  const H = BALANCE.health;
+
+  // 1. 割り振りの補正
+  const a = clampAssignments(s, assignments);
+  s.lastAssignments = { ...a };
+  const groups = assignMembers(s, a);
+  const injuredAtStart = s.members.filter((m) => m.injured).map((m) => m.id);
+  const weather = getWeatherDef(s.weather);
+  const wasMigrating = s.migrating;
+
+  // 2. 採集・狩猟・道具づくり・移住
+  const huntRoll = a.hunt > 0 ? float(rng, BALANCE.hunt.rollMin, BALANCE.hunt.rollMax) : BALANCE.hunt.rollExpected;
+  const prod = computeProduction(s, a, huntRoll);
+  const craft = computeCraft(s, a);
+  const scoutGain = computeScout(s, a);
+  const crewEff = averageEfficiency(s);
+  if (a.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}` });
+  if (a.hunt > 0) {
+    log.push({
+      tone: prod.hunt > 0 ? 'good' : 'info',
+      text: `狩猟で食料 +${fmt(prod.hunt)}${huntRoll >= 1.3 ? '（大漁！）' : huntRoll <= 0.6 ? '（不猟…）' : ''}`,
+    });
+  }
+  if (wasMigrating && a.gather + a.hunt > 0) {
+    log.push({ tone: 'info', text: '移動のあとで、採集と狩猟は少ししか進まなかった。' });
+  }
+  s.food += prod.gather + prod.hunt;
+  // 採集は実効人数 1 人につき豊かさ -0.01
+  const gatherCrew = a.gather * crewEff;
+  s.region.abundance = Math.max(BALANCE.abundance.min, s.region.abundance - BALANCE.gather.abundanceCostPerPerson * gatherCrew);
+
+  // 狩猟のケガ
+  const hunters = groups.hunt;
+  let injuryP = BALANCE.hunt.injuryChance * getModifier(s.inventions, 'huntInjury');
+  if (hunters.length >= BALANCE.hunt.groupSize) injuryP *= BALANCE.hunt.groupInjuryMult;
+  const newlyInjured = new Set<number>();
+  for (const h of hunters) {
+    if (chance(rng, injuryP)) {
+      h.injured = true;
+      newlyInjured.add(h.id);
+      log.push({ tone: 'bad', text: `${h.name}が狩りでケガをした。` });
+    }
+  }
+
+  if (a.craft > 0) {
+    s.tools += craft.tools;
+    s.wisdom += craft.wisdom;
+    log.push({ tone: 'good', text: `道具づくりで道具 +${fmt(craft.tools)}、知恵 +${fmt(craft.wisdom)}` });
+  }
+  if (a.scout > 0) {
+    s.scoutProgress = Math.min(BALANCE.scout.threshold, s.scoutProgress + scoutGain);
+    log.push({ tone: 'info', text: `新天地の偵察が進んだ（${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}）` });
+  }
+  s.migrating = false;
+
+  // 3. 老人の知恵
+  const elders = s.members.filter((m) => getAgeStage(m) === 'elder').length;
+  if (elders > 0) s.wisdom += BALANCE.elderWisdomPerWeek * elders;
+
+  // 4. 道具の摩耗
+  s.tools = Math.max(0, s.tools - BALANCE.tools.wearPerWorker * (a.gather + a.hunt));
+
+  // 5. 食料の消費と不足
+  const consumption = computeConsumption(s);
+  s.food -= consumption;
+  if (s.food < 0) {
+    const shortage = -s.food;
+    const rate = consumption > 0 ? Math.min(1, shortage / consumption) : 0;
+    s.food = 0;
+    // 個人差を付けて、全員が同じターンに倒れないようにする
+    const loss = H.starvationScale * rate;
+    const spread = H.starvationSpread;
+    for (const m of s.members) m.health -= loss * float(rng, 1 - spread, 1 + spread);
+    log.push({ tone: 'bad', text: `食料が足りない！ みんなおなかをすかせている…（体力 -${fmt(loss)}）` });
+  } else {
+    log.push({ tone: 'info', text: `食料を ${fmt(consumption)} 食べた。` });
+  }
+
+  // 6. 健康
+  const work = new Set([...groups.gather, ...groups.hunt, ...groups.craft, ...groups.scout].map((m) => m.id));
+  const weatherDamage = weather.healthDamage * getModifier(s.inventions, 'weatherDamage');
+  for (const m of s.members) {
+    let d = work.has(m.id) ? -H.workLoss : H.restGain;
+    if (newlyInjured.has(m.id)) d -= H.injuredNoRestLoss;
+    d -= weatherDamage;
+    m.health = Math.min(H.max, m.health + d);
+  }
+  for (const id of injuredAtStart) {
+    const m = s.members.find((x) => x.id === id);
+    if (m && chance(rng, H.restCureChance)) {
+      m.injured = false;
+      log.push({ tone: 'good', text: `${m.name}のケガが治った。` });
+    }
+  }
+  if (weatherDamage > 0) log.push({ tone: 'bad', text: `${weather.name}で体力が少し削られた。` });
+
+  // 7. ランダムイベント
+  if (options.events !== false) rollEvent(s, rng, a, log);
+
+  // 8. 衰弱死
+  for (const m of s.members.filter((x) => x.health <= 0)) {
+    removeMember(s, m.id);
+    log.push({ tone: 'bad', text: `${m.name}が衰弱で亡くなった。` });
+  }
+
+  // 9. 加齢と寿命
+  for (const m of [...s.members]) {
+    m.ageWeeks += 1;
+    const p = lifespanDeathChance(m.ageWeeks);
+    if (p > 0 && (p >= 1 || chance(rng, p))) {
+      removeMember(s, m.id);
+      log.push({ tone: 'bad', text: `${m.name}が寿命で亡くなった。` });
+    }
+  }
+
+  // 10. 出生
+  const B = BALANCE.birth;
+  const adults = s.members.filter((m) => getAgeStage(m) === 'adult').length;
+  const pop = s.members.length;
+  const birthSeasonOk = !(B.noBirthSeasons as readonly string[]).includes(getCalendar(s.week).season);
+  if (birthSeasonOk && adults >= B.minAdults && s.food >= pop * B.foodPerPerson) {
+    const avg = s.members.reduce((t, m) => t + m.health, 0) / pop;
+    if (avg >= B.minAvgHealth && chance(rng, Math.min(B.maxChance, B.chancePerAdultPair * Math.floor(adults / B.minAdults)))) {
+      const baby = addMember(s, rng, 0, B.newbornHealth);
+      s.stats.births += 1;
+      log.push({ tone: 'good', text: `${baby.name}が生まれた！` });
+    }
+  }
+  s.stats.peakPopulation = Math.max(s.stats.peakPopulation, s.members.length);
+
+  // 11. 腐敗
+  const rot = s.food * BALANCE.spoilage * getModifier(s.inventions, 'spoilage');
+  s.food -= rot;
+  if (rot >= 3) log.push({ tone: 'info', text: `備蓄が ${fmt(rot)} ほど傷んでしまった。` });
+
+  // 12. 豊かさの回復
+  s.region.abundance = Math.min(s.region.maxAbundance, s.region.abundance + BALANCE.abundance.regrowthPerWeek);
+
+  // 13. 週を進めて翌週の天候
+  s.week += 1;
+  const nextSeason = getSeasonDef(getCalendar(s.week).season);
+  const entries = Object.entries(nextSeason.weatherWeights) as [WeatherId, number][];
+  const nextWeather = weightedPick(rng, entries, ([, w]) => w)?.[0] ?? 'sunny';
+  s.weather = nextWeather;
+  log.push({ tone: 'info', text: `来週の天気は${getWeatherDef(nextWeather).name}。` });
+
+  // 14. 全滅
+  if (s.members.length === 0) {
+    s.status = 'lost';
+    log.push({ tone: 'bad', text: '部族の最後のひとりがいなくなった…。' });
+  }
+
+  s.rngState = rng.state;
+  return { state: s, log };
+}

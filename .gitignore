@@ -1,0 +1,39 @@
+# --- 秘密情報 ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+secrets/
+credentials*.json
+
+# --- 再配布できない素材（ローカル専用） ---
+assets_private/
+
+# --- 個人設定 ---
+.claude/settings.local.json
+.vscode/
+.idea/
+*.code-workspace
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- ビルド・依存・キャッシュ ---
+node_modules/
+dist/
+build/
+out/
+*.log
+*.tmp
+
+# --- Vite / Vitest ---
+coverage/
+*.local
+.vite/

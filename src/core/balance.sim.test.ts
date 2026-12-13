@@ -1,0 +1,79 @@
+// バランス確認用のシミュレーション。
+// `npx vitest run src/core/balance.sim.test.ts` で、戦略ごとの生存週数・到達状況を表示する。
+// 目安: 何も考えない戦略は 1〜2 年で全滅し、考えて遊ぶ戦略は多くのシードで農耕に到達する。
+import { describe, expect, it } from 'vitest';
+import { INVENTIONS } from '../data/inventions';
+import { getCalendar } from './calendar';
+import { computeConsumption } from './food';
+import { canResearch, research } from './inventions';
+import { canMigrate, migrate } from './migration';
+import { getAssignableCount, getAssignableMembers } from './population';
+import { newGame } from './setup';
+import { advanceTurn } from './turn';
+import type { Assignments, GameState } from './types';
+
+type Strategy = (s: GameState) => Assignments;
+
+const allGather: Strategy = (s) => ({ gather: getAssignableCount(s), hunt: 0, craft: 0, scout: 0 });
+
+/** 考えて遊ぶプレイヤー: 疲れた者を休ませ、冬に備えて備蓄し、土地が痩せたら移住する */
+const thoughtful: Strategy = (s) => {
+  const able = getAssignableMembers(s);
+  const tired = able.filter((m) => m.health < 45).length;
+  let n = Math.max(0, able.length - tired);
+  const season = getCalendar(s.week).season;
+  const need = computeConsumption(s);
+  const weeksToSpring = season === 'winter' ? 0 : 48 - (s.week % 48);
+  const stockGoal = need * 1.5 * 12 * (weeksToSpring <= 24 ? 1 : 0.4);
+  const a = { gather: 0, hunt: 0, craft: 0, scout: 0 };
+  if (n > 0 && s.food > stockGoal * 0.6) {
+    a.craft = Math.min(n >= 5 ? 2 : 1, n);
+    n -= a.craft;
+  }
+  if (n >= 4 && s.region.abundance < 0.65 && s.scoutProgress < 100) {
+    a.scout = 1;
+    n -= 1;
+  }
+  if (season === 'winter') {
+    a.hunt = Math.ceil(n * 0.6);
+    a.gather = n - a.hunt;
+  } else {
+    a.hunt = Math.floor(n / 3);
+    a.gather = n - a.hunt;
+  }
+  return a;
+};
+
+function play(seed: number, strat: Strategy, turns = 480) {
+  let s = newGame(seed);
+  for (let i = 0; i < turns && s.status === 'playing'; i++) {
+    for (const inv of INVENTIONS) if (canResearch(s, inv.id).ok) s = research(s, inv.id).state;
+    if (s.status !== 'playing') break;
+    if (canMigrate(s) && s.region.abundance < 0.6 && getCalendar(s.week).season !== 'winter') s = migrate(s).state;
+    s = advanceTurn(s, strat(s)).state;
+  }
+  return s;
+}
+
+describe('balance simulation', () => {
+  it('prints outcomes per strategy', () => {
+    const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
+    const lines: string[] = [];
+    for (const [name, strat] of [
+      ['allGather', allGather],
+      ['thoughtful', thoughtful],
+    ] as const) {
+      const results = seeds.map((seed) => play(seed, strat));
+      const won = results.filter((r) => r.status === 'won');
+      const lost = results.filter((r) => r.status === 'lost');
+      const avg = (xs: number[]) => (xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(0) : '-');
+      lines.push(
+        `${name.padEnd(10)} won ${won.length}/${seeds.length} (avg ${avg(won.map((r) => r.week))}w)` +
+          ` lost ${lost.length} (avg ${avg(lost.map((r) => r.week))}w)` +
+          ` peakPop avg ${avg(results.map((r) => r.stats.peakPopulation))}`,
+      );
+    }
+    console.log(lines.join('\n'));
+    expect(lines.length).toBe(2);
+  });
+});
