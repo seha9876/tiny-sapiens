@@ -396,6 +396,11 @@ svg, img { display: block; max-width: 100%; }
 .named-list .job-chips { padding-top: 4px; }
 .named-who .named-more { margin-left: auto; }
 .named-forced { color: var(--bad) !important; }
+.named-trait { padding: 0 6px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); font-size: 0.7rem; color: var(--accent-ink); }
+.rel-list { list-style: none; margin: 0; padding: 0; }
+.rel-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.rel-list li > span { min-width: 5.5em; color: var(--accent-ink); font-weight: 700; font-size: 0.85rem; }
+.rel-link { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper-2); font: inherit; font-weight: 700; color: var(--primary-dark); cursor: pointer; }
 .named-summary {
   display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin: 2px 0 6px; padding: 4px 8px;
   background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; text-align: left;
@@ -408,6 +413,7 @@ svg, img { display: block; max-width: 100%; }
   background: var(--paper); border: 1px solid var(--line); font-size: 0.72rem;
 }
 .named-pill-off { opacity: 0.6; }
+.named-pill-trait { margin-left: 3px; font-size: 0.6rem; color: var(--accent-ink); }
 .named-summary-go { flex: none; font-weight: 800; font-size: 0.8rem; color: var(--primary-dark); }
 .named-plus { margin-left: 6px; font-style: normal; font-size: 0.72rem; font-weight: 700; color: #b8861c; }
 

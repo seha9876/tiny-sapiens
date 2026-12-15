@@ -1,12 +1,12 @@
 import { BALANCE } from '../data/balance';
 import { EVENTS } from '../data/events';
 import { getCalendar } from './calendar';
-import { record, recordDeath } from './chronicle';
+import { onDeath, record } from './chronicle';
 import { clampAssignments, headcounts, type ClampedAssignments } from './commands';
 import { rollRegionOptions } from './hunting';
 import { findShortMaterial } from './materials';
 import { getRegionDef } from './defs';
-import { addMember, getAgeStage, removeMember } from './population';
+import { addMember, getAgeStage } from './population';
 import { chance, createRng, int, pick, weightedPick, type Rng } from './rng';
 import type {
   EventChoice,
@@ -62,9 +62,8 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
       for (let i = 0; i < e.count; i++) {
         const target = pick(rng, s.members);
         if (!target) break;
-        recordDeath(s, target, { type: 'event' });
-        removeMember(s, target.id);
         log.push({ tone: 'bad', text: `${target.name}が亡くなった。`, scene: 'event' });
+        onDeath(s, rng, target, { type: 'event' }, log);
       }
       break;
     }
@@ -206,9 +205,8 @@ export function resolveEvent(state: GameState, choiceIndex: number): TurnResult 
 
   // 効果のあと、健康 0 以下の者は衰弱で死亡する
   for (const m of s.members.filter((x) => x.health <= 0)) {
-    recordDeath(s, m, { type: 'weak' });
-    removeMember(s, m.id);
     log.push({ tone: 'bad', text: `${m.name}が衰弱で亡くなった。`, scene: 'death' });
+    onDeath(s, rng, m, { type: 'weak' }, log);
   }
   if (s.members.length === 0) {
     s.status = 'lost';

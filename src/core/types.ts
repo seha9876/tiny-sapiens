@@ -47,6 +47,15 @@ export type RegionId =
 /** 仕事（休養をのぞく）。ネームドの腕前はこの単位で持つ */
 export type WorkId = Exclude<CommandId, 'rest'>;
 
+/** 性格（SPEC §3.2） */
+export type TraitId = 'brave' | 'careful' | 'diligent' | 'glutton' | 'scholar' | 'swift';
+
+/** 子どもが受け継ぐ腕前（親のネームドが亡くなったとき持たせ、大人になって昇格するときに使う） */
+export interface Heir {
+  work: WorkId;
+  exp: number;
+}
+
 /** ネームド（名のある仲間）だけが持つ情報 */
 export interface NamedInfo {
   /** 仕事ごとの経験値。レベルはしきい値から計算する */
@@ -55,6 +64,12 @@ export interface NamedInfo {
   job: CommandId;
   /** 得意な仕事（Lv2 から始まった） */
   specialty: WorkId;
+  /** 性格 */
+  trait: TraitId;
+  /** 相棒の id（1 人に 1 人まで） */
+  partnerId?: number;
+  /** 相手のネームドの id → 同じ仕事で働いた連続の週 */
+  together: Record<number, number>;
   record: {
     /** 働いた週の数（休養はふくまない） */
     weeksWorked: number;
@@ -72,6 +87,12 @@ export interface Member {
   injured: boolean;
   /** あればネームド */
   named?: NamedInfo;
+  /** 親の id（生まれたとき大人の中から 1〜2 人）。親が亡くなっても残る */
+  parentIds?: number[];
+  /** 悲しみの残りの週。0 より大きいあいだ作業効率が下がる */
+  griefWeeks?: number;
+  /** 受け継ぐ腕前。子どものうちに持ち、大人になったら優先して昇格する */
+  heir?: Heir;
 }
 
 export interface Region {
@@ -103,7 +124,7 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 6;
+  schemaVersion: 7;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -192,6 +213,23 @@ export interface WeatherDef {
   hunt: number;
   consumptionAdd: number;
   healthDamage: number;
+}
+
+/** 性格のマスタ。数値は倍率（なければ ×1） */
+export interface TraitDef {
+  id: TraitId;
+  name: string;
+  description: string;
+  /** 仕事ごとの寄与の倍率 */
+  work?: Partial<Record<WorkId, number>>;
+  /** 本人のケガ・死亡の確率の倍率 */
+  risk?: number;
+  /** 働いた週の健康の減りの倍率 */
+  fatigue?: number;
+  /** 本人の食料消費の倍率 */
+  foodUse?: number;
+  /** 老人になったときの長老の知恵の倍率 */
+  elderWisdom?: number;
 }
 
 export interface CommandDef {

@@ -3,14 +3,14 @@ import { getCalendar } from './calendar';
 import { assignMembers, clampAssignments, computeCraft, computeScout, crewPower, headcounts } from './commands';
 import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
 import { huntRisk, huntSuccessChance, rollHuntYield, rollPrey, rollRegionOptions } from './hunting';
-import { record, recordDeath } from './chronicle';
+import { onDeath, record } from './chronicle';
 import { isAwaitingChoice, rollEvent } from './events';
 import { formatMaterials } from './materials';
 import { fmt } from './format';
 import { computeConsumption, computeProduction } from './food';
 import { getBonus, getModifier } from './modifiers';
-import { gainExp, promoteNamed } from './named';
-import { addMember, getAgeStage, lifespanDeathChance, removeMember } from './population';
+import { assignParents, elderWisdom, fatigueMult, gainExp, promoteNamed, riskMult, updatePartners } from './named';
+import { addMember, getAgeStage, isGrieving, lifespanDeathChance } from './population';
 import { chance, createRng, float, weightedPick } from './rng';
 import type { Assignments, GameState, LogEntry, TurnResult, WeatherId, WorkId } from './types';
 
@@ -39,6 +39,8 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   s.lastAssignments = { ...a };
   const groups = assignMembers(s, a);
   const injuredAtStart = s.members.filter((m) => m.injured).map((m) => m.id);
+  // 手順 9 で悲しみの週を減らす対象（この週に新しく悲しんだ者は、4 週まるごと続くよう除く）
+  const grievingAtStart = new Set(s.members.filter(isGrieving).map((m) => m.id));
   const weather = getWeatherDef(s.weather);
   const wasMigrating = s.migrating;
 
@@ -90,13 +92,14 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const risk = huntRisk(s, prey, hunters.length);
   const newlyInjured = new Set<number>();
   for (const h of hunters) {
-    if (risk.fatal > 0 && chance(rng, risk.fatal)) {
-      recordDeath(s, h, { type: 'hunt', animal: prey.name });
-      removeMember(s, h.id);
+    // 狩人 1 人ごとに、その人の性格の倍率を掛ける
+    const mult = riskMult(h);
+    if (risk.fatal > 0 && chance(rng, risk.fatal * mult)) {
       log.push({ tone: 'bad', text: `${h.name}が${prey.name}にやられて亡くなった…。`, scene: 'hunt' });
+      onDeath(s, rng, h, { type: 'hunt', animal: prey.name }, log);
       continue;
     }
-    if (chance(rng, risk.injury)) {
+    if (chance(rng, risk.injury * mult)) {
       h.injured = true;
       newlyInjured.add(h.id);
       log.push({ tone: 'bad', text: `${h.name}が狩りでケガをした。`, scene: 'hunt' });
@@ -142,9 +145,9 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   s.migrating = false;
 
   // 3. 老人の知恵
-  const elders = s.members.filter((m) => getAgeStage(m) === 'elder').length;
+  const elderTotal = s.members.filter((m) => getAgeStage(m) === 'elder').reduce((t, m) => t + elderWisdom(m), 0);
   // 壁画の知恵（毎週）も一緒に入る
-  s.wisdom += BALANCE.elderWisdomPerWeek * elders + getBonus(s.inventions, 'wisdomPerWeek');
+  s.wisdom += elderTotal + getBonus(s.inventions, 'wisdomPerWeek');
 
   // 4. 道具の摩耗
   s.tools = Math.max(0, s.tools - BALANCE.tools.wearPerWorker * (heads.gather + heads.hunt));
@@ -169,7 +172,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const work = new Set([...groups.gather, ...groups.hunt, ...groups.craft, ...groups.scout].map((m) => m.id));
   const weatherDamage = weather.healthDamage * getModifier(s.inventions, 'weatherDamage');
   for (const m of s.members) {
-    let d = work.has(m.id) ? -H.workLoss : H.restGain;
+    let d = work.has(m.id) ? -H.workLoss * fatigueMult(m) : H.restGain;
     if (newlyInjured.has(m.id)) d -= H.injuredNoRestLoss;
     d -= weatherDamage;
     m.health = Math.min(H.max, m.health + d);
@@ -201,19 +204,22 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
 
   // 8. 衰弱死
   for (const m of s.members.filter((x) => x.health <= 0)) {
-    recordDeath(s, m, { type: 'weak' });
-    removeMember(s, m.id);
     log.push({ tone: 'bad', text: `${m.name}が衰弱で亡くなった。`, scene: 'death' });
+    onDeath(s, rng, m, { type: 'weak' }, log);
   }
 
-  // 9. 加齢と寿命
+  // 9. 加齢と寿命。悲しみの週を 1 減らす
+  for (const m of s.members) {
+    if (!grievingAtStart.has(m.id) || !m.griefWeeks) continue;
+    m.griefWeeks -= 1;
+    if (m.griefWeeks <= 0) delete m.griefWeeks;
+  }
   for (const m of [...s.members]) {
     m.ageWeeks += 1;
     const p = lifespanDeathChance(m.ageWeeks);
     if (p > 0 && (p >= 1 || chance(rng, p))) {
-      recordDeath(s, m, { type: 'age' });
-      removeMember(s, m.id);
       log.push({ tone: 'bad', text: `${m.name}が寿命で亡くなった。`, scene: 'death' });
+      onDeath(s, rng, m, { type: 'age' }, log);
     }
   }
 
@@ -226,6 +232,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     const avg = s.members.reduce((t, m) => t + m.health, 0) / pop;
     if (avg >= B.minAvgHealth && chance(rng, Math.min(B.maxChance, B.chancePerAdultPair * Math.floor(adults / B.minAdults)))) {
       const baby = addMember(s, rng, 0, B.newbornHealth);
+      assignParents(s, rng, baby);
       s.stats.births += 1;
       record(s, 'birth', `${baby.name}が生まれた。`);
       log.push({ tone: 'good', text: `${baby.name}が生まれた！`, scene: 'birth' });
@@ -233,6 +240,10 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   }
   // 昇格（人口に応じた目標数に届くまで、1 ターンに 1 人）
   promoteNamed(s, rng, log);
+  // 相棒: その週に同じ仕事で働いた連続の週を数える（昇格したばかりの者はまだ働いていない）
+  const worked = new Map<number, WorkId>();
+  for (const [work, members] of jobs) for (const m of members) if (m.named) worked.set(m.id, work);
+  updatePartners(s, worked, log);
   s.stats.peakPopulation = Math.max(s.stats.peakPopulation, s.members.length);
 
   // 11. 腐敗

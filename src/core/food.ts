@@ -4,6 +4,7 @@ import { clampAssignments, crewPower, headcount, type ClampedAssignments } from 
 import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
 import { huntSuccessChance } from './hunting';
 import { getBonus, getModifier } from './modifiers';
+import { foodUseMult } from './named';
 import { getAgeStage } from './population';
 import type { Assignments, GameState, SeasonDef, WeatherDef } from './types';
 
@@ -65,7 +66,8 @@ export function computeConsumption(state: GameState, ctx: FoodContext = currentF
   let base = 0;
   for (const m of state.members) {
     const stage = getAgeStage(m);
-    base += stage === 'child' ? BALANCE.foodUse.child : stage === 'adult' ? BALANCE.foodUse.adult : BALANCE.foodUse.elder;
+    const use = stage === 'child' ? BALANCE.foodUse.child : stage === 'adult' ? BALANCE.foodUse.adult : BALANCE.foodUse.elder;
+    base += use * foodUseMult(m);
   }
   const factor =
     1 + (season.consumption - 1) * getModifier(state.inventions, 'winterConsumption') + weather.consumptionAdd;

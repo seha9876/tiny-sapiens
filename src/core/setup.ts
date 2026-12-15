@@ -1,14 +1,21 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
 import { record } from './chronicle';
+import { TRAITS } from '../data/traits';
 import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
 import { rollPrey, rollRegionOptions } from './hunting';
 import { createRng, int, pick } from './rng';
-import type { GameState, LogEntry, RegionId } from './types';
+import type { GameState, LogEntry, Member, NamedInfo, RegionId } from './types';
+
+/** schemaVersion 6 のセーブ（ネームドに性格・相棒・連続週がなく、メンバーに親・悲しみ・受け継ぐ腕前がない） */
+export type GameStateV6 = Omit<GameState, 'schemaVersion' | 'members'> & {
+  schemaVersion: 6;
+  members: (Omit<Member, 'named'> & { named?: Omit<NamedInfo, 'trait' | 'together' | 'partnerId'> })[];
+};
 
 /** schemaVersion 5 のセーブ（勝ち方 victory がない） */
-export type GameStateV5 = Omit<GameState, 'schemaVersion' | 'victory'> & { schemaVersion: 5 };
+export type GameStateV5 = Omit<GameStateV6, 'schemaVersion' | 'victory'> & { schemaVersion: 5 };
 
 /** schemaVersion 4 のセーブ（素材がない） */
 export type GameStateV4 = Omit<GameStateV5, 'schemaVersion' | 'materials'> & { schemaVersion: 4 };
@@ -25,7 +32,7 @@ export function newGame(seed: number): GameState {
   const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const state: GameState = {
-    schemaVersion: 6,
+    schemaVersion: 7,
     rngState: 0,
     week: 0,
     weather: 'sunny',
@@ -139,7 +146,24 @@ export function upgradeStateV4(old: unknown): GameStateV5 {
  * schemaVersion 5 のセーブ（勝ち方なし）を 6 に変換する。
  * すでに勝っていたら（当時の勝利は農耕だけ）'agriculture'、まだなら null。
  */
-export function upgradeStateV5(old: unknown): GameState {
+export function upgradeStateV5(old: unknown): GameStateV6 {
   const s = structuredClone(old) as GameStateV5;
   return { ...s, schemaVersion: 6, victory: s.status === 'won' ? 'agriculture' : null };
+}
+
+/**
+ * schemaVersion 6 のセーブ（ネームドに性格がない）を 7 に変換する。
+ * 今いるネームドに性格を抽選して付ける（すでにある者は残す）。
+ * together は空、partnerId / parentIds / griefWeeks / heir はなし。
+ */
+export function upgradeStateV6(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV6;
+  const rng = createRng(s.rngState);
+  const members = s.members.map((m): Member => {
+    if (!m.named) return m as Member;
+    const n = m.named as Partial<NamedInfo> & Omit<NamedInfo, 'trait' | 'together' | 'partnerId'>;
+    const trait = n.trait ?? pick(rng, TRAITS)?.id ?? 'diligent';
+    return { ...m, named: { ...n, trait, together: n.together ?? {} } };
+  });
+  return { ...s, schemaVersion: 7, members, rngState: rng.state };
 }

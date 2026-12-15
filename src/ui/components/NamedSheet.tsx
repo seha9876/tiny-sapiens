@@ -33,6 +33,7 @@ export function NamedSheet() {
               <button type="button" class="named-who" onClick={() => (memberSheet.value = r.id)} aria-label={`${r.name}の詳細`}>
                 <Sprite id={`member.${r.stage}`} size={32} variant={r.injured ? 'injured' : undefined} />
                 <span class="named-name">{r.name}</span>
+                {r.traitName ? <small class="named-trait">{r.traitName}</small> : null}
                 {r.forcedRest ? <small class="named-forced">{r.injured ? 'ケガで今週は休み' : '子どもなので休み'}</small> : null}
                 <small class="named-more">くわしく ›</small>
               </button>

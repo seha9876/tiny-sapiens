@@ -47,11 +47,12 @@ function NamedSummary({ s }: { s: GameState }) {
         {rows.map((r) => {
           const special = r.job !== 'rest' && r.job === r.specialty;
           return (
-            <span class={`named-pill${r.forcedRest ? ' named-pill-off' : ''}`} key={r.id} title={r.name}>
+            <span class={`named-pill${r.forcedRest ? ' named-pill-off' : ''}`} key={r.id} title={r.traitName ? `${r.name}（${r.traitName}）` : r.name}>
               <Sprite id={`member.${r.stage}`} size={22} variant={r.injured ? 'injured' : undefined} />
               <Sprite id={`icon.cmd.${r.forcedRest ? 'rest' : r.job}`} size={18} />
               {!r.forcedRest && r.level !== null ? <b>Lv{r.level}</b> : null}
               {special && !r.forcedRest ? <span class="job-chip-star-inline">★</span> : null}
+              {r.traitName ? <small class="named-pill-trait">{r.traitName}</small> : null}
             </span>
           );
         })}

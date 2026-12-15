@@ -32,11 +32,15 @@ export function getAssignableCount(state: Pick<GameState, 'members'>): number {
   return getUnnamedAssignable(state).length;
 }
 
+/** 悲しみのあいだは作業効率が下がる（SPEC §3.2） */
+export function isGrieving(member: Pick<Member, 'griefWeeks'>): boolean {
+  return (member.griefWeeks ?? 0) > 0;
+}
+
 export function workEfficiency(member: Member): number {
   const stage = getAgeStage(member);
-  if (stage === 'adult') return BALANCE.efficiency.adult;
-  if (stage === 'elder') return BALANCE.efficiency.elder;
-  return 0;
+  const base = stage === 'adult' ? BALANCE.efficiency.adult : stage === 'elder' ? BALANCE.efficiency.elder : 0;
+  return isGrieving(member) ? base * BALANCE.grief.efficiencyMult : base;
 }
 
 /** ネームド以外で割り振れる者の平均作業効率。いなければ 0 */

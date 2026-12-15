@@ -40,6 +40,9 @@ export const BALANCE = {
     /** 昇格したときの得意な仕事の最初のレベル */
     specialtyStartLevel: 2,
   },
+  /** 絆と悲しみ（SPEC §3.2）。相棒は同じ仕事で働いた連続の週が weeksToPartner になるとできる */
+  bond: { weeksToPartner: 8, workMult: 1.1 },
+  grief: { weeks: 4, efficiencyMult: 0.7 },
   gather: { yieldPerPerson: 1.7, abundanceCostPerPerson: 0.01 },
   /** 素材。薬草は 実効人数 × herbPerPerson × 季節の採集係数（移動中は ×migration.yieldMult） */
   materials: { herbPerPerson: 0.15, herbCureChance: 0.7, herbPerInjured: 1, herbLogMin: 0.1 },
