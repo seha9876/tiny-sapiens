@@ -31,6 +31,8 @@ export const screen = signal<Screen>('title');
 export const inventionSheetOpen = signal(false);
 /** メンバー詳細シートで開いているメンバーの id */
 export const memberSheet = signal<number | null>(null);
+/** ネームドの仕事を決めるシートを開いているか */
+export const namedSheetOpen = signal(false);
 /** 'here' = 今いる土地の情報、'choose' = 移住先を選ぶ */
 export const regionSheet = signal<'here' | 'choose' | null>(null);
 /** タイトル画面が「つづきから」を出すかどうか */
@@ -69,6 +71,7 @@ export function newGame() {
   inventionSheetOpen.value = false;
   regionSheet.value = null;
   memberSheet.value = null;
+  namedSheetOpen.value = false;
   commit(state);
   resetDraft(state);
   screen.value = 'game';
@@ -87,6 +90,7 @@ export function continueGame() {
   inventionSheetOpen.value = false;
   regionSheet.value = null;
   memberSheet.value = null;
+  namedSheetOpen.value = false;
   screen.value = state.status === 'playing' ? 'game' : 'end';
 }
 

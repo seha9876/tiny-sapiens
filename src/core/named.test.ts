@@ -135,6 +135,14 @@ describe('仕事の維持', () => {
     expect(m.named!.record.weeksWorked).toBe(0);
     expect(getNamedRows(s).find((x) => x.id === id)).toMatchObject({ forcedRest: true, injured: true, job: 'gather' });
   });
+  it('一覧の行には仕事ごとのレベルが入り、得意な仕事は Lv2 から', () => {
+    const s = newGame(1);
+    for (const r of getNamedRows(s)) {
+      for (const w of ['gather', 'hunt', 'craft', 'scout'] as const) {
+        expect(r.levels[w]).toBe(w === r.specialty ? 2 : 1);
+      }
+    }
+  });
   it('ネームドは割り振りの人数に入らない', () => {
     const s = newGame(1);
     expect(getAssignableCount(s)).toBe(3);

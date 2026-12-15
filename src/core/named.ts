@@ -109,9 +109,11 @@ export interface NamedRow {
   /** 選んでいる仕事のレベル。休養なら null */
   level: number | null;
   specialty: WorkId;
+  /** 仕事ごとのレベル（仕事のチップに出す） */
+  levels: Record<WorkId, number>;
 }
 
-/** AssignPanel のネームド欄 */
+/** AssignPanel のネームド欄・NamedSheet */
 export function getNamedRows(state: Pick<GameState, 'members'>): NamedRow[] {
   return state.members
     .filter((m) => m.named)
@@ -126,6 +128,12 @@ export function getNamedRows(state: Pick<GameState, 'members'>): NamedRow[] {
         injured: m.injured,
         level: n.job === 'rest' ? null : skillLevel(n.skills[n.job as WorkId]),
         specialty: n.specialty,
+        levels: {
+          gather: skillLevel(n.skills.gather),
+          hunt: skillLevel(n.skills.hunt),
+          craft: skillLevel(n.skills.craft),
+          scout: skillLevel(n.skills.scout),
+        },
       };
     });
 }
