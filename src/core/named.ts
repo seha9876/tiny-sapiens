@@ -1,5 +1,6 @@
 // ネームド（名のある仲間）: 仕事ごとの腕前・昇格・仕事の配置・詳細表示のデータ。SPEC §3.1。
 import { BALANCE } from '../data/balance';
+import { record } from './chronicle';
 import { getAnimalDef } from './defs';
 import { ageYears, getAgeStage, isAssignable } from './population';
 import { pick, type Rng } from './rng';
@@ -63,6 +64,7 @@ export function promoteRandom(state: GameState, rng: Rng, log: LogEntry[]): Memb
   skills[specialty] = BALANCE.named.levelExp[BALANCE.named.specialtyStartLevel - 1] ?? 0;
   m.named = { skills, job: specialty, specialty, record: { weeksWorked: 0, kills: {} } };
   log.push({ tone: 'good', text: `${m.name}が頭角をあらわした！（得意: ${workLabel(specialty)}）` });
+  record(state, 'named', `${m.name}が頭角をあらわした（得意: ${workLabel(specialty)}）。`);
   return m;
 }
 

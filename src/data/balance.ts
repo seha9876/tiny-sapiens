@@ -70,6 +70,8 @@ export const BALANCE = {
     starvationSpread: 0.5,
   },
   spoilage: 0.03,
+  /** 年代記の最大件数。超えたら founding を残して古い順に捨てる */
+  chronicle: { max: 300 },
   abundance: {
     min: 0.3,
     regrowthPerWeek: 0.02,

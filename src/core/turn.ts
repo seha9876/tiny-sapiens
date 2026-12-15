@@ -3,7 +3,8 @@ import { getCalendar } from './calendar';
 import { assignMembers, clampAssignments, computeCraft, computeScout, crewPower, headcounts } from './commands';
 import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
 import { huntRisk, huntSuccessChance, rollHuntYield, rollPrey, rollRegionOptions } from './hunting';
-import { rollEvent } from './events';
+import { record, recordDeath } from './chronicle';
+import { isAwaitingChoice, rollEvent } from './events';
 import { fmt } from './format';
 import { computeConsumption, computeProduction } from './food';
 import { getModifier } from './modifiers';
@@ -22,9 +23,12 @@ export function advanceTurn(state: GameState, assignments: Assignments): TurnRes
 }
 
 export function advanceTurnWith(state: GameState, assignments: Assignments, options: TurnOptions = {}): TurnResult {
-  if (state.status !== 'playing') return { state, log: [] };
+  // 選択待ちのイベントがあるあいだは進まない（SPEC §8.1）
+  if (state.status !== 'playing' || isAwaitingChoice(state)) return { state, log: [] };
 
   const s = structuredClone(state);
+  // 今のイベントにない id が残っていたら捨てる
+  s.pendingEvent = null;
   const rng = createRng(s.rngState);
   const log: LogEntry[] = [];
   const H = BALANCE.health;
@@ -51,6 +55,10 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     const huntPrelude = `${heads.hunt}人で${prey.name}を追っている…`;
     if (huntOk) {
       log.push({ tone: 'good', text: `${prey.name}をしとめた！ 食料 +${fmt(prod.hunt)}`, scene: 'hunt', animal: prey.id, crew: heads.hunt, prelude: huntPrelude });
+      if (prey.difficulty >= 4) {
+        const names = groups.hunt.filter((m) => m.named).map((m) => m.name);
+        record(s, 'hunt', `${names.length > 0 ? names.join('・') : '狩人'}たちが${prey.name}をしとめた！`);
+      }
     } else {
       const short = huntPower < prey.minHunters ? '人手が足りなかった。' : '';
       log.push({ tone: 'info', text: `${prey.name}に逃げられた…。${short}`, scene: 'hunt', animal: prey.id, crew: heads.hunt, prelude: huntPrelude });
@@ -70,6 +78,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const newlyInjured = new Set<number>();
   for (const h of hunters) {
     if (risk.fatal > 0 && chance(rng, risk.fatal)) {
+      recordDeath(s, h, { type: 'hunt', animal: prey.name });
       removeMember(s, h.id);
       log.push({ tone: 'bad', text: `${h.name}が${prey.name}にやられて亡くなった…。`, scene: 'hunt' });
       continue;
@@ -165,6 +174,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
 
   // 8. 衰弱死
   for (const m of s.members.filter((x) => x.health <= 0)) {
+    recordDeath(s, m, { type: 'weak' });
     removeMember(s, m.id);
     log.push({ tone: 'bad', text: `${m.name}が衰弱で亡くなった。`, scene: 'death' });
   }
@@ -174,6 +184,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     m.ageWeeks += 1;
     const p = lifespanDeathChance(m.ageWeeks);
     if (p > 0 && (p >= 1 || chance(rng, p))) {
+      recordDeath(s, m, { type: 'age' });
       removeMember(s, m.id);
       log.push({ tone: 'bad', text: `${m.name}が寿命で亡くなった。`, scene: 'death' });
     }
@@ -189,6 +200,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     if (avg >= B.minAvgHealth && chance(rng, Math.min(B.maxChance, B.chancePerAdultPair * Math.floor(adults / B.minAdults)))) {
       const baby = addMember(s, rng, 0, B.newbornHealth);
       s.stats.births += 1;
+      record(s, 'birth', `${baby.name}が生まれた。`);
       log.push({ tone: 'good', text: `${baby.name}が生まれた！`, scene: 'birth' });
     }
   }
@@ -216,6 +228,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   // 14. 全滅
   if (s.members.length === 0) {
     s.status = 'lost';
+    s.pendingEvent = null;
     log.push({ tone: 'bad', text: '部族の最後のひとりがいなくなった…。', scene: 'death' });
   }
 

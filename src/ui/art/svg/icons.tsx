@@ -157,3 +157,15 @@ export function IconNamed(props: SvgProps) {
     </Svg>
   );
 }
+
+/** 年代記の印（巻物） */
+export function IconChronicle(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <rect x="6" y="6" width="20" height="20" rx="2" fill="#f4ead2" stroke="#c9b48a" stroke-width="1.4" />
+      <ellipse cx="6" cy="16" rx="3" ry="11" fill="#e6d3a8" stroke="#c9b48a" stroke-width="1.4" />
+      <ellipse cx="26" cy="16" rx="3" ry="11" fill="#e6d3a8" stroke="#c9b48a" stroke-width="1.4" />
+      <path d="M11 12 H21 M11 16 H21 M11 20 H18" stroke={p.wood} stroke-width="1.8" stroke-linecap="round" />
+    </Svg>
+  );
+}

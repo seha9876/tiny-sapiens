@@ -2,9 +2,11 @@ import { signal } from '@preact/signals';
 import {
   advanceTurn,
   clampAssignments,
+  isAwaitingChoice,
   migrate,
   newGame as createGame,
   research,
+  resolveEvent,
   setNamedJob as setNamedJobCore,
   type CommandId,
   discardMigrationOptions,
@@ -29,6 +31,8 @@ export const pendingLog = signal<LogEntry[]>([]);
 export const playback = signal<Scene[] | null>(null);
 export const screen = signal<Screen>('title');
 export const inventionSheetOpen = signal(false);
+/** 年代記シートを開いているか */
+export const chronicleSheetOpen = signal(false);
 /** メンバー詳細シートで開いているメンバーの id */
 export const memberSheet = signal<number | null>(null);
 /** ネームドの仕事を決めるシートを開いているか */
@@ -72,6 +76,7 @@ export function newGame() {
   regionSheet.value = null;
   memberSheet.value = null;
   namedSheetOpen.value = false;
+  chronicleSheetOpen.value = false;
   commit(state);
   resetDraft(state);
   screen.value = 'game';
@@ -91,6 +96,7 @@ export function continueGame() {
   regionSheet.value = null;
   memberSheet.value = null;
   namedSheetOpen.value = false;
+  chronicleSheetOpen.value = false;
   screen.value = state.status === 'playing' ? 'game' : 'end';
 }
 
@@ -110,8 +116,15 @@ export function setNamedJob(id: number, job: CommandId) {
 
 export function endTurn() {
   const s = game.value;
-  if (!s || s.status !== 'playing') return;
+  if (!s || s.status !== 'playing' || isAwaitingChoice(s)) return;
   apply(advanceTurn(s, draft.value));
+}
+
+/** 選択待ちのイベントで index 番目の選択肢を選ぶ。結果は演出 → ResultSheet で見せる */
+export function doResolveEvent(index: number) {
+  const s = game.value;
+  if (!s || !s.pendingEvent) return;
+  apply(resolveEvent(s, index));
 }
 
 export function doResearch(id: InventionId) {
@@ -160,6 +173,7 @@ export function deleteAllData() {
 
 /** 終了画面から: セーブを消してタイトルへ */
 export function backToTitle() {
+  chronicleSheetOpen.value = false;
   clearSave();
   saveExists.value = false;
   game.value = null;

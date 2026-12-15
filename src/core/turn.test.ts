@@ -6,7 +6,7 @@ import { canResearch, research } from './inventions';
 import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { getRegionInfo, previewHunt, rollPrey } from './hunting';
 import { getAnimalDef, getRegionDef } from './defs';
-import { upgradeStateV1, upgradeStateV2 } from './setup';
+import { upgradeStateV1, upgradeStateV2, upgradeStateV3 } from './setup';
 import { ANIMALS } from '../data/animals';
 import { REGIONS } from '../data/regions';
 import { newGame } from './setup';
@@ -293,8 +293,10 @@ describe('hunting', () => {
     v1.region = { name: '広い草原', abundance: 0.7, maxAbundance: 1 };
     const v2 = upgradeStateV1(v1);
     expect(v2.schemaVersion).toBe(2);
-    const s = upgradeStateV2(v2);
-    expect(s.schemaVersion).toBe(3);
+    const v3 = upgradeStateV2(v2);
+    expect(v3.schemaVersion).toBe(3);
+    const s = upgradeStateV3(v3);
+    expect(s.schemaVersion).toBe(4);
     expect(s.region.id).toBe('grassland');
     // v1 のセーブには v2 → v3 でネームドが足される（再現のための元データは base() ですでにネームドを持つ）
     expect(s.region.abundance).toBe(0.7);
@@ -305,17 +307,9 @@ describe('hunting', () => {
 
 describe('events', () => {
   const ev = (id: string) => EVENTS.find((e) => e.id === id)!;
-  it('has 11 events', () => expect(EVENTS.length).toBe(11));
-  it('beast attack depends on hunters', () => {
-    const s = base();
-    const log: LogEntry[] = [];
-    const a2 = clampAssignments(s, { gather: 0, hunt: 2, craft: 0, scout: 0 });
-    const t = structuredClone(s);
-    applyEvent(t, createRng(1), ev('beast_attack'), a2, log);
-    expect(t.food).toBe(s.food + 8);
-    const u = structuredClone(s);
-    applyEvent(u, createRng(1), ev('beast_attack'), clampAssignments(s, none), []);
-    expect(u.members.filter((m) => m.injured).length).toBe(1);
+  it('has 18 events, 12 of them with choices', () => {
+    expect(EVENTS.length).toBe(18);
+    expect(EVENTS.filter((e) => e.choices).length).toBe(12);
   });
   it('cold night is harmless with fur clothes', () => {
     const s = { ...base(), inventions: ['fur_clothes' as const] };

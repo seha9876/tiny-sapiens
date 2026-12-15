@@ -1,4 +1,5 @@
 import { INVENTIONS } from '../data/inventions';
+import { record } from './chronicle';
 import { getInventionDef } from './defs';
 import type { GameState, InventionId, LogEntry, TurnResult } from './types';
 
@@ -19,6 +20,7 @@ export function research(state: GameState, id: InventionId): TurnResult {
   const s = structuredClone(state);
   s.wisdom -= def.cost;
   s.inventions.push(id);
+  record(s, 'invention', `『${def.name}』を発明した。`);
   const log: LogEntry[] = [{ tone: 'good', text: `「${def.name}」を発明した！` }];
   if (def.victory) {
     s.status = 'won';

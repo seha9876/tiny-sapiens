@@ -14,6 +14,7 @@ import {
 } from './svg/animals';
 import { BgAutumn, BgSpring, BgSummer, BgWinter } from './svg/backgrounds';
 import {
+  IconChronicle,
   IconCraft,
   IconFood,
   IconGather,
@@ -54,6 +55,7 @@ export type SpriteId =
   | 'icon.invention'
   | 'icon.migrate'
   | 'icon.named'
+  | 'icon.chronicle'
   | `icon.cmd.${CommandId}`;
 
 export interface SpriteEntry {
@@ -92,6 +94,7 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'icon.invention': { svg: IconInvention },
   'icon.migrate': { svg: IconMigrate },
   'icon.named': { svg: IconNamed },
+  'icon.chronicle': { svg: IconChronicle },
   'icon.cmd.gather': { svg: IconGather },
   'icon.cmd.hunt': { svg: IconHunt },
   'icon.cmd.craft': { svg: IconCraft },

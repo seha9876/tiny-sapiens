@@ -1,4 +1,5 @@
 import { BALANCE } from '../data/balance';
+import { record } from './chronicle';
 import { getAnimalDef, getRegionDef } from './defs';
 import { rollPrey } from './hunting';
 import { createRng } from './rng';
@@ -25,6 +26,7 @@ export function migrate(state: GameState, index: number): TurnResult {
   // 獲物は新しい土地のものに変わる
   s.prey = rollPrey(rng, s.region.id, s.week);
   s.rngState = rng.state;
+  record(s, 'migration', `${def.name}へ移り住んだ。`);
   return {
     state: s,
     log: [

@@ -8,9 +8,21 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: 'beast_attack', title: '獣の襲来', weight: 8, condition: { minPopulation: 3 },
-    outcomes: [
-      { when: { assigned: { command: 'hunt', min: 2 } }, text: '獣が襲ってきたけれど、狩人たちが追い払った。お礼に肉が手に入った！', tone: 'good', effects: [{ type: 'food', amount: 8 }] },
-      { text: '獣が襲ってきた！逃げる途中でケガ人が出てしまった。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+    text: '大きな獣が、野営地に近づいてきた！どうする？',
+    outcomes: [],
+    choices: [
+      {
+        label: '立ち向かう', hint: '狩人が多いほど有利',
+        outcomes: [
+          { when: { assigned: { command: 'hunt', min: 2 } }, text: '狩人たちが獣を追い払った。お礼に肉が手に入った！', tone: 'good', effects: [{ type: 'food', amount: 8 }] },
+          { chance: 0.5, text: 'なんとか追い払えた。逃げた獣の落とし物をひろった。', tone: 'good', effects: [{ type: 'food', amount: 5 }] },
+          { text: '獣に押されて、ケガ人が出てしまった。', tone: 'bad', effects: [{ type: 'injure', count: 2 }] },
+        ],
+      },
+      {
+        label: 'みんなで逃げる', hint: '食料をおいていく',
+        outcomes: [{ text: '蓄えをおいて逃げた。獣は食料をあさって去っていった。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -15 }] }],
+      },
     ],
   },
   {
@@ -26,17 +38,55 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: 'wanderer', title: '迷い人', weight: 5, condition: { minPopulation: 2 },
-    outcomes: [{ text: '道に迷った旅人がやってきて、そのまま仲間になった。', tone: 'good', effects: [{ type: 'join', count: 1 }] }],
+    text: '道に迷った旅人が、野営地の前でうずくまっている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '迎え入れる', hint: '食料 10 が必要', requires: { food: 10 },
+        outcomes: [{ text: '旅人にあたたかい食事をふるまった。そのまま仲間になった。', tone: 'good', effects: [{ type: 'food', amount: -10 }, { type: 'join', count: 1 }] }],
+      },
+      {
+        label: '断る',
+        outcomes: [{ text: '旅人は何度も頭を下げて、去っていった。', tone: 'info', effects: [] }],
+      },
+    ],
   },
   {
     id: 'flood', title: '川の氾濫', weight: 5, condition: { seasons: ['spring', 'summer'] },
-    outcomes: [{ text: '川があふれて、蓄えの一部が流されてしまった。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -25 }, { type: 'abundance', amount: -0.1 }] }],
+    text: '大雨で川がふくれあがって、野営地に水が迫ってきた！',
+    outcomes: [],
+    choices: [
+      {
+        label: '蓄えを運び出す', hint: 'ケガ人が出るかもしれない',
+        outcomes: [
+          { chance: 0.7, text: '総出で運び出した。少しぬれたけれど、ほとんど無事だった。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -10 }, { type: 'abundance', amount: -0.1 }] },
+          { text: '足をとられて転んだ人がいた。蓄えも少し流されてしまった。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -10 }, { type: 'injure', count: 1 }, { type: 'abundance', amount: -0.1 }] },
+        ],
+      },
+      {
+        label: '高台へ逃げる', hint: '蓄えをおいていく',
+        outcomes: [{ text: '全員で高台へ逃げた。蓄えの多くが流されてしまった…。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -25 }, { type: 'abundance', amount: -0.1 }] }],
+      },
+    ],
   },
   {
     id: 'herd', title: '獣の群れ', weight: 8, condition: { seasons: ['autumn'] },
-    outcomes: [
-      { when: { assigned: { command: 'hunt', min: 1 } }, text: '獣の群れが通りかかった！狩人たちが大物をしとめた。', tone: 'good', effects: [{ type: 'food', amount: 20 }] },
-      { text: '獣の群れが通りかかったけれど、狩りに出ていなかったので見送った。', tone: 'info', effects: [] },
+    text: '遠くの草原を、獣の大きな群れが通っていく。',
+    outcomes: [],
+    choices: [
+      {
+        label: '総出で追う', hint: '狩人が多いほど当たりやすい。はずれるとケガ人が出る',
+        outcomes: [
+          { when: { assigned: { command: 'hunt', min: 2 } }, chance: 0.8, text: '狩人たちが息を合わせて、大物をしとめた！', tone: 'good', effects: [{ type: 'food', amount: 25 }] },
+          { when: { assigned: { command: 'hunt', min: 2 } }, text: '追いかけたけれど、逃げられた。転んでケガをした人がいる。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+          { chance: 0.5, text: '人手は少なかったけれど、運よく大物をしとめた！', tone: 'good', effects: [{ type: 'food', amount: 25 }] },
+          { text: '追いかけたけれど、逃げられた。転んでケガをした人がいる。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+        ],
+      },
+      {
+        label: '見送る',
+        outcomes: [{ text: '群れが遠ざかるのを、みんなでながめていた。', tone: 'info', effects: [] }],
+      },
     ],
   },
   {
@@ -44,8 +94,22 @@ export const EVENTS: EventDef[] = [
     outcomes: [{ text: '使っていた道具が割れてしまった。', tone: 'bad', effects: [{ type: 'tools', amount: -1 }] }],
   },
   {
-    id: 'lightning_fire', title: '落雷の火', weight: 4, condition: { lacksInvention: 'fire' },
-    outcomes: [{ text: '雷が木に落ちて火がついた！ふしぎな赤い光に、みんな見入った。', tone: 'event', effects: [{ type: 'wisdom', amount: 4 }] }],
+    id: 'ember', title: '雷の火種', weight: 4, condition: { lacksInvention: 'fire' },
+    text: '雷が木に落ちて、赤い火が燃えている。ふしぎな光に、みんな見入っている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '火を持ち帰る', hint: 'ケガをするかもしれない',
+        outcomes: [
+          { chance: 0.6, text: '燃える枝を慎重に持ち帰った。火のあつかいが、少しわかってきた！', tone: 'good', effects: [{ type: 'wisdom', amount: 8 }] },
+          { text: '火の粉がはねて、ケガ人が出てしまった。それでも、火のことがわかってきた。', tone: 'bad', effects: [{ type: 'wisdom', amount: 3 }, { type: 'injure', count: 1 }] },
+        ],
+      },
+      {
+        label: '遠くから眺める',
+        outcomes: [{ text: '遠くから、燃える木をじっと観察した。', tone: 'event', effects: [{ type: 'wisdom', amount: 3 }] }],
+      },
+    ],
   },
   {
     id: 'bitter_night', title: '極寒の夜', weight: 10, condition: { seasons: ['winter'] },
@@ -57,5 +121,133 @@ export const EVENTS: EventDef[] = [
   {
     id: 'elder_tale', title: '長老の語り', weight: 8, condition: { hasElder: true },
     outcomes: [{ text: '長老が昔の話を聞かせてくれた。たくさんのことを学んだ。', tone: 'good', effects: [{ type: 'wisdom', amount: 2 }] }],
+  },
+  {
+    id: 'injured_traveler', title: '傷ついた旅人', weight: 4, condition: { minWeek: 6 },
+    text: '傷ついた旅人が、野営地のそばでたおれている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '手当てする', hint: '食料 8 が必要', requires: { food: 8 },
+        outcomes: [
+          { chance: 0.6, text: '手当てをすると、旅人は元気になった。お礼に、旅の話を教えてくれて、そのまま仲間になった。', tone: 'good', effects: [{ type: 'food', amount: -8 }, { type: 'wisdom', amount: 2 }, { type: 'join', count: 1 }] },
+          { text: '手当てをすると、旅人は元気になった。お礼に、遠い土地の話を教えてくれて、去っていった。', tone: 'good', effects: [{ type: 'food', amount: -8 }, { type: 'wisdom', amount: 3 }] },
+        ],
+      },
+      {
+        label: 'そっとしておく',
+        outcomes: [{ text: '旅人は、朝には姿を消していた。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
+  {
+    id: 'cave_noise', title: '洞窟の物音', weight: 5,
+    text: '近くの洞窟から、なにかの物音が聞こえてくる。',
+    outcomes: [],
+    choices: [
+      {
+        label: '見に行く', hint: 'ケガをするかもしれない',
+        outcomes: [
+          { chance: 0.5, text: '洞窟の奥で、古い道具と不思議な絵を見つけた！', tone: 'good', effects: [{ type: 'wisdom', amount: 5 }, { type: 'tools', amount: 1 }] },
+          { chance: 0.6, text: '洞窟には、だれかがためておいた食べ物があった。ありがたくいただいた。', tone: 'good', effects: [{ type: 'food', amount: 10 }] },
+          { text: '暗がりから獣が飛び出してきた！ケガ人が出てしまった。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+        ],
+      },
+      {
+        label: '近づかない',
+        outcomes: [{ text: '物音はやがて聞こえなくなった。なんだったのだろう。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
+  {
+    id: 'strange_fruit', title: '見知らぬ実', weight: 5, condition: { seasons: ['spring', 'summer', 'autumn'] },
+    text: 'いままで見たことのない、赤い実がなっている。食べられるのだろうか。',
+    outcomes: [],
+    choices: [
+      {
+        label: '食べてみる', hint: 'おなかをこわすかもしれない',
+        outcomes: [
+          { chance: 0.55, text: 'あまくて、おいしい実だった！あたりに生えている分を集めてきた。', tone: 'good', effects: [{ type: 'food', amount: 12 }, { type: 'abundance', amount: 0.05 }] },
+          { text: '食べたら、おなかをこわしてしまった…。', tone: 'bad', effects: [{ type: 'healthAll', amount: -8 }] },
+        ],
+      },
+      {
+        label: '長老に聞く', hint: '老人がいれば',
+        outcomes: [
+          { when: { hasElder: true }, text: '長老が「これは食べられる」と教えてくれた。安心して集めた。', tone: 'good', effects: [{ type: 'food', amount: 6 }] },
+          { text: '聞ける人がいなくて、けっきょくわからなかった。', tone: 'info', effects: [] },
+        ],
+      },
+      {
+        label: '捨てる',
+        outcomes: [{ text: 'あぶないものには近づかない。実はそのままにした。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
+  {
+    id: 'wolf_pup', title: 'オオカミの子', weight: 4, condition: { minWeek: 24, lacksFlag: 'wolf_pup' },
+    text: '親とはぐれたオオカミの子が、野営地のそばでふるえている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '育てる', hint: '食料 10 が必要', requires: { food: 10 },
+        outcomes: [{ text: 'オオカミの子に食べ物をあげた。すっかりなついて、みんなの人気者になった。', tone: 'good', effects: [{ type: 'food', amount: -10 }, { type: 'wisdom', amount: 2 }, { type: 'flag', flag: 'wolf_pup' }] }],
+      },
+      {
+        label: '森に返す',
+        outcomes: [{ text: 'オオカミの子を森へ連れていった。親が迎えにきたようだ。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
+  {
+    id: 'storm_warning', title: '嵐の前ぶれ', weight: 5, condition: { seasons: ['summer', 'autumn'] },
+    text: '西の空が黒くなってきた。風も強くなってきた。嵐がくるかもしれない。',
+    outcomes: [],
+    choices: [
+      {
+        label: '備えをする', hint: '道具 1 が必要', requires: { tools: 1 },
+        outcomes: [{ text: '道具を使って、屋根と壁をしっかり補強した。みんな安心して休めた。', tone: 'good', effects: [{ type: 'tools', amount: -1 }, { type: 'healthAll', amount: 5 }] }],
+      },
+      {
+        label: '気にしない', hint: '体力を失うかもしれない',
+        outcomes: [
+          { chance: 0.5, text: '嵐はそれて、なにごともなかった。', tone: 'info', effects: [] },
+          { text: '夜中に嵐がきた！みんなずぶぬれで、体力を失ってしまった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -8 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'frozen_river', title: '凍った川', weight: 5, condition: { seasons: ['winter'] },
+    text: '川が分厚く凍っている。氷の下に、魚の影が見える。',
+    outcomes: [],
+    choices: [
+      {
+        label: '氷を割って魚をとる', hint: 'ケガをするかもしれない',
+        outcomes: [
+          { chance: 0.6, text: '氷に穴をあけて、魚をたくさんつかまえた！', tone: 'good', effects: [{ type: 'food', amount: 12 }] },
+          { text: '氷がわれて、川に落ちた人がいた。ケガをしてしまった。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+        ],
+      },
+      {
+        label: '近づかない',
+        outcomes: [{ text: '氷の上は、あぶない。みんなで火のそばにいた。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
+  {
+    id: 'elder_request', title: '長老の頼み', weight: 4, condition: { hasElder: true },
+    text: '長老が、みんなを集めて言った。「わしの話を、聞いてくれんか」',
+    outcomes: [],
+    choices: [
+      {
+        label: '話を聞く', hint: '食料 5 が必要', requires: { food: 5 },
+        outcomes: [{ text: '食べ物を囲んで、長老の昔話に耳をかたむけた。たくさんのことを学んで、みんな元気になった。', tone: 'good', effects: [{ type: 'food', amount: -5 }, { type: 'wisdom', amount: 4 }, { type: 'healthAll', amount: 3 }] }],
+      },
+      {
+        label: '今はいそがしい',
+        outcomes: [{ text: '長老は少しさびしそうに、うなずいた。', tone: 'info', effects: [] }],
+      },
+    ],
   },
 ];

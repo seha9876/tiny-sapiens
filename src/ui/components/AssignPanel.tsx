@@ -1,4 +1,4 @@
-import { clampAssignments, getAssignableCount, getNamedAssignedCounts, getNamedRows, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { clampAssignments, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
@@ -128,8 +128,8 @@ export function AssignPanel() {
             </button>
           ) : null}
         </div>
-        <button type="button" class="btn btn-primary btn-end" onClick={endTurn}>
-          ターン終了
+        <button type="button" class="btn btn-primary btn-end" disabled={isAwaitingChoice(s)} onClick={endTurn}>
+          {isAwaitingChoice(s) ? 'できごとに答えてください' : 'ターン終了'}
         </button>
       </div>
     </section>

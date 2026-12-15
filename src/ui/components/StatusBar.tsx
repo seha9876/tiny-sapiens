@@ -1,7 +1,7 @@
 import { forecastFood, getCalendar, getRegionInfo } from '../../core';
 import { WEATHERS as weathers } from '../../data/weather';
 import { Sprite } from '../art/Sprite';
-import { draft, game, regionSheet } from '../store';
+import { chronicleSheetOpen, draft, game, regionSheet } from '../store';
 
 export function StatusBar() {
   const s = game.value;
@@ -18,6 +18,9 @@ export function StatusBar() {
       <div class="status-top">
         <div class="status-date">
           {cal.year}年目 {cal.seasonName} {cal.weekOfSeason}週
+          <button type="button" class="chronicle-btn" onClick={() => (chronicleSheetOpen.value = true)} aria-label="年代記を開く">
+            <Sprite id="icon.chronicle" size={18} /> 年代記
+          </button>
         </div>
         <div class="status-weather">
           <Sprite id={`weather.${s.weather}`} size={28} title={weather?.name} />

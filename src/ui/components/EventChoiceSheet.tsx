@@ -1,0 +1,32 @@
+import { getPendingEvent } from '../../core';
+import { BottomSheet } from './BottomSheet';
+import { doResolveEvent, game, pendingLog, playback } from '../store';
+
+/** 選択肢つきイベント。閉じられない。演出と結果シートが終わってから出す */
+export function EventChoiceSheet() {
+  const s = game.value;
+  if (!s || s.status !== 'playing' || !s.pendingEvent) return null;
+  if (playback.value !== null || pendingLog.value.length > 0) return null;
+  const ev = getPendingEvent(s);
+  if (!ev) return null;
+  return (
+    <BottomSheet title={ev.title}>
+      <p class="event-text">{ev.text}</p>
+      <ul class="choice-list">
+        {ev.choices.map((c, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              class={`choice${c.ok ? '' : ' choice-off'}`}
+              disabled={!c.ok}
+              onClick={() => doResolveEvent(i)}
+            >
+              <span class="choice-label">{c.label}</span>
+              {c.ok ? (c.hint ? <small class="choice-hint">{c.hint}</small> : null) : <small class="choice-hint choice-reason">{c.reason}</small>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </BottomSheet>
+  );
+}

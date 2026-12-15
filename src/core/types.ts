@@ -87,7 +87,7 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 3;
+  schemaVersion: 4;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -112,6 +112,21 @@ export interface GameState {
   stats: GameStats;
   /** 前ターンの割り振り（UI の初期値に使う） */
   lastAssignments: Assignments;
+  /** 選択待ちのイベント。あるあいだ advanceTurn は進まない（SPEC §8.1） */
+  pendingEvent: { id: string } | null;
+  /** イベントで立てた印（例: 'wolf_pup'）。重複しない */
+  flags: string[];
+  /** 部族の歴史（SPEC §8.2）。古いものから並ぶ */
+  chronicle: ChronicleEntry[];
+}
+
+export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event';
+
+export interface ChronicleEntry {
+  /** 記録した通算週 */
+  week: number;
+  kind: ChronicleKind;
+  text: string;
 }
 
 // ---------- ログ ----------
@@ -234,6 +249,8 @@ export interface EventCondition {
   hasElder?: boolean;
   assigned?: { command: CommandId; min: number };
   minTools?: number;
+  hasFlag?: string;
+  lacksFlag?: string;
 }
 
 export type EventEffect =
@@ -245,13 +262,28 @@ export type EventEffect =
   | { type: 'kill'; count: number }
   | { type: 'healthAll'; amount: number }
   | { type: 'join'; count: number }
-  | { type: 'abundance'; amount: number };
+  | { type: 'abundance'; amount: number }
+  | { type: 'scout'; amount: number }
+  | { type: 'flag'; flag: string };
 
 export interface EventOutcome {
   when?: EventCondition;
   text: string;
   tone: LogTone;
   effects: EventEffect[];
+  /** 0〜1。あれば、when を満たしたうえでこの確率に当たったときだけ成立する */
+  chance?: number;
+}
+
+/** 選択肢つきイベントの選択肢（SPEC §8.1） */
+export interface EventChoice {
+  /** ボタンの文 */
+  label: string;
+  /** 小さく添える見込み（「危険あり」など） */
+  hint?: string;
+  /** 足りなければ選べない */
+  requires?: { food?: number; tools?: number };
+  outcomes: EventOutcome[];
 }
 
 export interface EventDef {
@@ -259,5 +291,9 @@ export interface EventDef {
   title: string;
   weight: number;
   condition?: EventCondition;
+  /** 選択式の説明文 */
+  text?: string;
+  /** あれば選択式。outcomes は使わない（空でよい） */
+  choices?: EventChoice[];
   outcomes: EventOutcome[];
 }

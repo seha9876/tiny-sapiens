@@ -1,13 +1,17 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
+import { record } from './chronicle';
 import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
 import { rollPrey, rollRegionOptions } from './hunting';
 import { createRng, int, pick } from './rng';
 import type { GameState, LogEntry, RegionId } from './types';
 
+/** schemaVersion 3 のセーブ（選択待ちのイベント・フラグ・年代記がない） */
+export type GameStateV3 = Omit<GameState, 'schemaVersion' | 'pendingEvent' | 'flags' | 'chronicle'> & { schemaVersion: 3 };
+
 /** schemaVersion 2 のセーブ（ネームドなし）。v1 → v2 の変換結果もこの形 */
-export type GameStateV2 = Omit<GameState, 'schemaVersion'> & { schemaVersion: 2 };
+export type GameStateV2 = Omit<GameStateV3, 'schemaVersion'> & { schemaVersion: 2 };
 
 export function newGame(seed: number): GameState {
   const rng = createRng(seed);
@@ -15,7 +19,7 @@ export function newGame(seed: number): GameState {
   const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const state: GameState = {
-    schemaVersion: 3,
+    schemaVersion: 4,
     rngState: 0,
     week: 0,
     weather: 'sunny',
@@ -38,12 +42,16 @@ export function newGame(seed: number): GameState {
     status: 'playing',
     stats: { births: 0, deaths: 0, peakPopulation: 0 },
     lastAssignments: { gather: 0, hunt: 0, craft: 0, scout: 0, rest: 0 },
+    pendingEvent: null,
+    flags: [],
+    chronicle: [],
   };
   const health = () => int(rng, I.healthMin, I.healthMax);
   for (let i = 0; i < I.adults; i++) addMember(state, rng, int(rng, I.adultAgeMin, I.adultAgeMax), health());
   for (let i = 0; i < I.elders; i++) addMember(state, rng, I.elderAge, health());
   for (let i = 0; i < I.children; i++) addMember(state, rng, I.childAge, health());
   state.stats.peakPopulation = state.members.length;
+  record(state, 'founding', `${start.name}で、${state.members.length} 人の部族の物語がはじまった。`);
   // 最初のネームド
   for (let i = 0; i < BALANCE.named.initial; i++) promoteRandom(state, rng, []);
   state.prey = rollPrey(rng, state.region.id, state.week);
@@ -84,14 +92,27 @@ export function upgradeStateV1(old: unknown): GameStateV2 {
  * schemaVersion 2 のセーブ（ネームドがいない）を 3 に変換する。
  * 人口に応じた目標数まで、ネームドでない大人から昇格させる。
  */
-export function upgradeStateV2(old: unknown): GameState {
+export function upgradeStateV2(old: unknown): GameStateV3 {
   const s = structuredClone(old) as GameStateV2;
-  const state = { ...s, schemaVersion: 3 } as GameState;
-  const rng = createRng(state.rngState);
+  // 昇格の記録先として、v4 の欄を一時的に足す（変換後は v3 の形に戻す）
+  const work = { ...s, schemaVersion: 3, pendingEvent: null, flags: [], chronicle: [] } as unknown as GameState & { schemaVersion: number };
+  const rng = createRng(work.rngState);
   const log: LogEntry[] = [];
-  while (promoteNamed(state, rng, log)) {
+  while (promoteNamed(work, rng, log)) {
     // 目標数に届くか、昇格できる大人がいなくなるまで
   }
-  state.rngState = rng.state;
+  work.rngState = rng.state;
+  const { pendingEvent: _p, flags: _f, chronicle: _c, ...rest } = work;
+  return rest as unknown as GameStateV3;
+}
+
+/**
+ * schemaVersion 3 のセーブ（年代記なし）を 4 に変換する。
+ * 選択待ちのイベントなし・フラグなし・年代記は最初の 1 件だけ。
+ */
+export function upgradeStateV3(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV3;
+  const state: GameState = { ...s, schemaVersion: 4, pendingEvent: null, flags: [], chronicle: [] };
+  record(state, 'founding', 'ここから記録がはじまる。');
   return state;
 }

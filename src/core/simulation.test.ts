@@ -2,12 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { INVENTIONS } from '../data/inventions';
 import { getAssignableCount } from './population';
 import { canResearch, research } from './inventions';
+import { getPendingEvent, resolveEvent } from './events';
 import { canMigrate, migrate } from './migration';
 import { newGame } from './setup';
 import { advanceTurn } from './turn';
 import type { Assignments, GameState } from './types';
 
 type Strategy = (s: GameState) => Assignments;
+
+/** 選択待ちのイベントがあれば、選べる最初の選択肢で解決する */
+function resolvePending(s: GameState): GameState {
+  if (!s.pendingEvent) return s;
+  const index = getPendingEvent(s)?.choices.findIndex((c) => c.ok) ?? -1;
+  return index >= 0 ? resolveEvent(s, index).state : s;
+}
 
 const allGather: Strategy = (s) => ({ gather: getAssignableCount(s), hunt: 0, craft: 0, scout: 0 });
 const balanced: Strategy = (s) => {
@@ -22,6 +30,7 @@ function play(seed: number, strat: Strategy, turns = 200): { state: GameState; w
   for (let i = 0; i < turns && s.status === 'playing'; i++) {
     for (const inv of INVENTIONS) if (canResearch(s, inv.id).ok) s = research(s, inv.id).state;
     if (canMigrate(s)) s = migrate(s, 0).state;
+    s = resolvePending(s);
     s = advanceTurn(s, strat(s)).state;
   }
   return { state: s, weeks: s.week };
@@ -45,6 +54,7 @@ describe('simulation smoke', () => {
         let s = newGame(seed);
         for (let i = 0; i < 200 && s.status === 'playing'; i++) {
           for (const inv of INVENTIONS) if (canResearch(s, inv.id).ok) s = research(s, inv.id).state;
+          s = resolvePending(s);
           s = advanceTurn(s, strat(s)).state;
           checkNumbers(s);
         }

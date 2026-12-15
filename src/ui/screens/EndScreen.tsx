@@ -1,4 +1,5 @@
 import { Sprite } from '../art/Sprite';
+import { ChronicleList } from '../components/ChronicleList';
 import { backToTitle, game } from '../store';
 
 export function EndScreen() {
@@ -47,6 +48,12 @@ export function EndScreen() {
           <dd>{s.stats.peakPopulation}</dd>
         </div>
       </dl>
+      <section class="end-chronicle">
+        <h2 class="end-chronicle-title">
+          <Sprite id="icon.chronicle" size={22} /> 年代記
+        </h2>
+        <ChronicleList state={s} />
+      </section>
       <button type="button" class="btn btn-primary btn-big" onClick={backToTitle}>
         はじめから
       </button>

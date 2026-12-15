@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame, upgradeStateV1, upgradeStateV2 } from './setup';
+export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3 } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -46,3 +46,9 @@ export { forecastFood } from './food';
 
 /** ターンのログを、演出で再生する場面にまとめる */
 export { toScenes, type Scene } from './scenes';
+
+/** 選択肢つきイベント（SPEC §8.1）。resolveEvent で選び、canChoose で選べるか、getPendingEvent で UI 用の表示データを得る */
+export { resolveEvent, canChoose, getPendingEvent, isAwaitingChoice, type PendingEventView } from './events';
+
+/** 年代記（SPEC §8.2）。年・季節ごとにまとめて新しい順に返す */
+export { getChronicle, type ChronicleGroup } from './chronicle';

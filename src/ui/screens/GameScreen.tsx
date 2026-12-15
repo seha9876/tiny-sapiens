@@ -1,4 +1,6 @@
 import { AssignPanel } from '../components/AssignPanel';
+import { ChronicleSheet } from '../components/ChronicleSheet';
+import { EventChoiceSheet } from '../components/EventChoiceSheet';
 import { InventionSheet } from '../components/InventionSheet';
 import { MemberSheet } from '../components/MemberSheet';
 import { NamedSheet } from '../components/NamedSheet';
@@ -18,6 +20,8 @@ export function GameScreen() {
       <RegionSheet />
       <NamedSheet />
       <MemberSheet />
+      <ChronicleSheet />
+      <EventChoiceSheet />
       <ResultSheet />
       <TurnPlayback />
     </div>

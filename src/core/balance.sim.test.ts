@@ -6,6 +6,7 @@ import { INVENTIONS } from '../data/inventions';
 import { getCalendar } from './calendar';
 import { computeConsumption, forecastFood } from './food';
 import { getRegionInfo, previewHunt } from './hunting';
+import { getPendingEvent, resolveEvent } from './events';
 import { canResearch, research } from './inventions';
 import { canMigrate, migrate } from './migration';
 import { setNamedJob } from './named';
@@ -15,6 +16,13 @@ import { advanceTurn } from './turn';
 import type { Assignments, GameState } from './types';
 
 type Strategy = (s: GameState) => Assignments;
+
+/** 選択待ちのイベントがあれば、選べる最初の選択肢で解決する */
+function resolvePending(s: GameState): GameState {
+  if (!s.pendingEvent) return s;
+  const index = getPendingEvent(s)?.choices.findIndex((c) => c.ok) ?? -1;
+  return index >= 0 ? resolveEvent(s, index).state : s;
+}
 
 const allGather: Strategy = (s) => ({ gather: getAssignableCount(s), hunt: 0, craft: 0, scout: 0 });
 
@@ -88,6 +96,8 @@ function play(seed: number, strat: Strategy, turns = 480, choose = pickRegion) {
     for (const inv of INVENTIONS) if (canResearch(s, inv.id).ok) s = research(s, inv.id).state;
     if (s.status !== 'playing') break;
     if (canMigrate(s) && s.region.abundance < 0.6 && getCalendar(s.week).season !== 'winter') s = migrate(s, choose(s)).state;
+    s = resolvePending(s);
+    if (s.status !== 'playing') break;
     s = assignNamed(s);
     s = advanceTurn(s, strat(s)).state;
   }
