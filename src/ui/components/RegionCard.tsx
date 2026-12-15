@@ -1,0 +1,36 @@
+import type { ComponentChildren } from 'preact';
+import type { RegionInfo } from '../../core';
+import { Sprite } from '../art/Sprite';
+import { stars } from './helpers';
+
+interface Props {
+  info: RegionInfo;
+  children?: ComponentChildren;
+}
+
+/** 土地の情報: 実り・危険度・出会う獲物 */
+export function RegionCard({ info, children }: Props) {
+  return (
+    <div class={`region-card region-${info.danger}`}>
+      <div class="region-head">
+        <span class="region-name">{info.name}</span>
+        <span class={`danger-badge danger-${info.danger}`}>{info.dangerLabel}</span>
+      </div>
+      <p class="region-desc">{info.description}</p>
+      <p class="region-rich">
+        木の実・草の実り: <b>{info.richnessLabel}</b>（豊かさ {info.abundance.toFixed(2)}）
+      </p>
+      <ul class="fauna-list" aria-label="出会う獲物">
+        {info.fauna.map(({ animal, percent }) => (
+          <li key={animal.id} class={`fauna ${animal.fatal > 0 ? 'fauna-deadly' : ''}`} title={animal.description}>
+            <Sprite id={`animal.${animal.id}`} size={40} title={animal.name} />
+            <span class="fauna-name">{animal.name}</span>
+            <span class="fauna-stars" aria-label={`難しさ ${animal.difficulty}`}>{stars(animal.difficulty)}</span>
+            <span class="fauna-pct">{percent}%</span>
+          </li>
+        ))}
+      </ul>
+      {children}
+    </div>
+  );
+}

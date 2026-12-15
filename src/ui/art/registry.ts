@@ -1,7 +1,17 @@
 import type { ComponentType } from 'preact';
-import type { CommandId, WeatherId } from '../../core';
+import type { AnimalId, CommandId, WeatherId } from '../../core';
 import type { SvgProps } from './svg/base';
-import { AnimalMammoth, AnimalWolf } from './svg/animals';
+import {
+  AnimalBear,
+  AnimalBoar,
+  AnimalDeer,
+  AnimalMammoth,
+  AnimalRabbit,
+  AnimalRhino,
+  AnimalSloth,
+  AnimalTiger,
+  AnimalWolf,
+} from './svg/animals';
 import { BgAutumn, BgSpring, BgSummer, BgWinter } from './svg/backgrounds';
 import {
   IconCraft,
@@ -30,8 +40,7 @@ export type SpriteId =
   | 'member.child'
   | 'member.adult'
   | 'member.elder'
-  | 'animal.mammoth'
-  | 'animal.wolf'
+  | `animal.${AnimalId}`
   | 'bg.spring'
   | 'bg.summer'
   | 'bg.autumn'
@@ -55,8 +64,15 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'member.child': { svg: MemberChild },
   'member.adult': { svg: MemberAdult },
   'member.elder': { svg: MemberElder },
-  'animal.mammoth': { svg: AnimalMammoth },
+  'animal.rabbit': { svg: AnimalRabbit },
+  'animal.deer': { svg: AnimalDeer },
+  'animal.boar': { svg: AnimalBoar },
   'animal.wolf': { svg: AnimalWolf },
+  'animal.sloth': { svg: AnimalSloth },
+  'animal.bear': { svg: AnimalBear },
+  'animal.rhino': { svg: AnimalRhino },
+  'animal.mammoth': { svg: AnimalMammoth },
+  'animal.tiger': { svg: AnimalTiger },
   'bg.spring': { svg: BgSpring },
   'bg.summer': { svg: BgSummer },
   'bg.autumn': { svg: BgAutumn },

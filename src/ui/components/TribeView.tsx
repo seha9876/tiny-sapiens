@@ -1,4 +1,4 @@
-import { ageYears, getAgeStage, getCalendar } from '../../core';
+import { ageYears, getAgeStage, getAnimalDef, getCalendar } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { game } from '../store';
 
@@ -12,6 +12,9 @@ export function TribeView() {
   return (
     <section class="tribe" aria-label="部族">
       <Sprite id={`bg.${season}`} width="100%" height="100%" class="tribe-bg" />
+      <div class="tribe-prey">
+        <Sprite id={`animal.${s.prey}`} size={64} title={`${getAnimalDef(s.prey).name}の気配`} />
+      </div>
       <div class="tribe-members">
         {s.members.map((m) => {
           const stage = getAgeStage(m);

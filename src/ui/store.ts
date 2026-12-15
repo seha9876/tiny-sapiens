@@ -5,6 +5,7 @@ import {
   migrate,
   newGame as createGame,
   research,
+  discardMigrationOptions,
   type Assignments,
   type GameState,
   type InventionId,
@@ -22,6 +23,8 @@ export const draft = signal<Assignments>({ gather: 0, hunt: 0, craft: 0, scout: 
 export const pendingLog = signal<LogEntry[]>([]);
 export const screen = signal<Screen>('title');
 export const inventionSheetOpen = signal(false);
+/** 'here' = 今いる土地の情報、'choose' = 移住先を選ぶ */
+export const regionSheet = signal<'here' | 'choose' | null>(null);
 /** タイトル画面が「つづきから」を出すかどうか */
 export const saveExists = signal(loadGame() !== null);
 
@@ -53,6 +56,7 @@ export function newGame() {
   clearSave();
   pendingLog.value = [];
   inventionSheetOpen.value = false;
+  regionSheet.value = null;
   commit(state);
   resetDraft(state);
   screen.value = 'game';
@@ -68,6 +72,7 @@ export function continueGame() {
   resetDraft(state);
   pendingLog.value = [];
   inventionSheetOpen.value = false;
+  regionSheet.value = null;
   screen.value = state.status === 'playing' ? 'game' : 'end';
 }
 
@@ -87,13 +92,22 @@ export function doResearch(id: InventionId) {
   const s = game.value;
   if (!s) return;
   inventionSheetOpen.value = false;
+  regionSheet.value = null;
   apply(research(s, id));
 }
 
-export function doMigrate() {
+export function doMigrate(index: number) {
   const s = game.value;
   if (!s) return;
-  apply(migrate(s));
+  regionSheet.value = null;
+  apply(migrate(s, index));
+}
+
+export function doDiscardMigrationOptions() {
+  const s = game.value;
+  if (!s) return;
+  regionSheet.value = null;
+  apply(discardMigrationOptions(s));
 }
 
 /** 結果シートを閉じる。ゲーム終了なら終了画面へ */

@@ -3,13 +3,18 @@ import { applyEvent } from './events';
 import { EVENTS } from '../data/events';
 import { forecastFood } from './food';
 import { canResearch, research } from './inventions';
-import { canMigrate, migrate } from './migration';
+import { canMigrate, discardMigrationOptions, migrate } from './migration';
+import { getRegionInfo, previewHunt, rollPrey } from './hunting';
+import { getAnimalDef, getRegionDef } from './defs';
+import { upgradeStateV1 } from './setup';
+import { ANIMALS } from '../data/animals';
+import { REGIONS } from '../data/regions';
 import { newGame } from './setup';
 import { advanceTurn } from './turn';
 import { advanceTurnWith } from './turn';
 import { clampAssignments } from './commands';
 import { createRng } from './rng';
-import type { Assignments, GameState, InventionId, LogEntry } from './types';
+import type { AnimalId, Assignments, GameState, InventionId, LogEntry } from './types';
 
 const none: Assignments = { gather: 0, hunt: 0, craft: 0, scout: 0 };
 
@@ -169,26 +174,126 @@ describe('research', () => {
 });
 
 describe('migration', () => {
-  it('needs 100 scout points', () => {
+  it('needs region options found by scouting', () => {
     const s = base();
     expect(canMigrate(s)).toBe(false);
-    expect(migrate(s).state).toBe(s);
+    expect(migrate(s, 0).state).toBe(s);
   });
-  it('scouting accumulates and migrate resets', () => {
+  it('scouting accumulates, finds 3 options, and migrate moves to the chosen one', () => {
     let s = base();
     const t = advanceTurnWith(s, { gather: 0, hunt: 0, craft: 0, scout: 4 }, { events: false }).state;
     expect(t.scoutProgress).toBeCloseTo(8 * 4 * (4 + 0.5) / 5);
-    s = { ...base(), scoutProgress: 100 };
-    expect(canMigrate(s)).toBe(true);
-    const snap = structuredClone(s);
-    const r = migrate(s);
-    expect(s).toEqual(snap);
+    expect(t.migrationOptions).toEqual([]);
+    s = { ...base(), scoutProgress: 95 };
+    const found = advanceTurnWith(s, { gather: 0, hunt: 0, craft: 0, scout: 2 }, { events: false });
+    const opts = found.state.migrationOptions;
+    expect(opts.length).toBe(3);
+    expect(new Set(opts.map((o) => o.id)).size).toBe(3);
+    expect(opts.some((o) => o.id === s.region.id)).toBe(false);
+    for (const o of opts) {
+      const def = getRegionDef(o.id);
+      expect(o.abundance).toBeGreaterThanOrEqual(def.abundanceMin);
+      expect(o.abundance).toBeLessThanOrEqual(def.abundanceMax);
+    }
+    expect(found.log.some((l) => l.tone === 'event')).toBe(true);
+    const ready = found.state;
+    expect(canMigrate(ready)).toBe(true);
+    const snap = structuredClone(ready);
+    const r = migrate(ready, 2);
+    expect(ready).toEqual(snap);
+    expect(r.state.region.id).toBe(opts[2]!.id);
+    expect(r.state.region.abundance).toBe(opts[2]!.abundance);
+    expect(r.state.region.maxAbundance).toBe(opts[2]!.abundance);
     expect(r.state.scoutProgress).toBe(0);
+    expect(r.state.migrationOptions).toEqual([]);
     expect(r.state.migrating).toBe(true);
-    expect(r.state.region.name).not.toBe(s.region.name);
-    expect(r.state.region.abundance).toBe(r.state.region.maxAbundance);
-    expect(r.state.region.abundance).toBeGreaterThanOrEqual(0.8);
-    expect(r.state.region.abundance).toBeLessThanOrEqual(1.2);
+    expect(getRegionDef(r.state.region.id).fauna.some((f) => f.animal === r.state.prey)).toBe(true);
+    expect(migrate(ready, 5).state).toBe(ready);
+  });
+  it('options can be discarded to scout again', () => {
+    const s = { ...base(), scoutProgress: 100, migrationOptions: [{ id: 'nut_hill' as const, abundance: 1.2 }] };
+    const r = discardMigrationOptions(s).state;
+    expect(r.migrationOptions).toEqual([]);
+    expect(r.scoutProgress).toBe(0);
+    expect(canMigrate(r)).toBe(false);
+  });
+});
+
+describe('hunting', () => {
+  const huntWith = (prey: AnimalId, hunters: number, extra: Partial<GameState> = {}) => {
+    const s: GameState = { ...base(), food: 100, prey, ...extra };
+    return { s, p: previewHunt(s, clampAssignments(s, { ...none, hunt: hunters })) };
+  };
+  it('has many prehistoric animals with different difficulty', () => {
+    expect(ANIMALS.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(ANIMALS.map((a) => a.difficulty)).size).toBeGreaterThanOrEqual(4);
+    for (const r of REGIONS) for (const f of r.fauna) expect(() => getAnimalDef(f.animal)).not.toThrow();
+  });
+  it('big game needs a bigger party', () => {
+    const one = huntWith('mammoth', 1).p;
+    const five = huntWith('mammoth', 5).p;
+    expect(one.shortHanded).toBe(true);
+    // 初期メンバーは大人 4 + 老人 1 なので平均効率 0.9。5 人出しても実効 4.5 人
+    expect(five.shortHanded).toBe(true);
+    expect(five.needed).toBe(6);
+    expect(huntWith('rhino', 5).p.shortHanded).toBe(false);
+    expect(five.success).toBeGreaterThan(one.success * 3);
+    expect(huntWith('rabbit', 1).p.success).toBeGreaterThan(five.success);
+  });
+  it('dangerous prey has fatal risk, spear lowers it and raises success', () => {
+    expect(huntWith('rabbit', 2).p.fatal).toBe(0);
+    const tiger = huntWith('tiger', 2).p;
+    expect(tiger.fatal).toBeGreaterThan(0);
+    const spear = huntWith('tiger', 2, { inventions: ['stone_tools', 'spear'] }).p;
+    expect(spear.fatal).toBeLessThan(tiger.fatal);
+    expect(spear.success).toBeGreaterThan(tiger.success);
+  });
+  it('forecast uses success chance × yield, and the real hunt either succeeds or fails', () => {
+    const { s } = huntWith('mammoth', 5);
+    const a = { ...none, hunt: 5 };
+    const f = forecastFood(s, a);
+    let wins = 0;
+    for (let seed = 0; seed < 60; seed++) {
+      const r = advanceTurnWith({ ...s, rngState: seed * 977 }, a, { events: false });
+      const t = r.log.find((l) => l.text.includes('マンモス'))!;
+      if (t.text.includes('しとめた')) wins++;
+      else expect(t.text).toContain('逃げられた');
+    }
+    expect(wins).toBeGreaterThan(10);
+    expect(wins).toBeLessThan(50);
+    expect(f.production).toBeGreaterThan(0);
+  });
+  it('next week prey comes from the region fauna', () => {
+    const s = base();
+    for (let seed = 0; seed < 20; seed++) {
+      const r = advanceTurnWith({ ...s, rngState: seed }, none, { events: false }).state;
+      expect(getRegionDef(r.region.id).fauna.some((f) => f.animal === r.prey)).toBe(true);
+    }
+  });
+  it('region info shows danger and fauna', () => {
+    expect(getRegionInfo('red_rocks', 0.7).danger).toBe('danger');
+    expect(getRegionInfo('lakeside', 1).danger).toBe('safe');
+    const info = getRegionInfo('grassland', 0.9);
+    expect(info.fauna.reduce((t, f) => t + f.percent, 0)).toBeGreaterThanOrEqual(99);
+    expect(info.fauna.some((f) => f.animal.id === 'mammoth')).toBe(true);
+  });
+  it('hibernating animals do not appear in winter', () => {
+    const winter = 36;
+    for (let seed = 0; seed < 50; seed++) {
+      expect(rollPrey(createRng(seed), 'sea_cave', winter)).not.toBe('bear');
+    }
+  });
+  it('upgrades v1 states', () => {
+    const v1 = { ...structuredClone(base()), schemaVersion: 1, scoutProgress: 100 } as Record<string, unknown>;
+    delete v1.prey;
+    delete v1.migrationOptions;
+    v1.region = { name: '広い草原', abundance: 0.7, maxAbundance: 1 };
+    const s = upgradeStateV1(v1);
+    expect(s.schemaVersion).toBe(2);
+    expect(s.region.id).toBe('grassland');
+    expect(s.region.abundance).toBe(0.7);
+    expect(s.migrationOptions.length).toBe(3);
+    expect(advanceTurn(s, { gather: 2, hunt: 2, craft: 0, scout: 0 }).state.week).toBe(s.week + 1);
   });
 });
 

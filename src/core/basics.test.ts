@@ -85,6 +85,7 @@ describe('modifiers', () => {
   it('multiplies same target', () => {
     expect(getModifier(['fire', 'fur_clothes'], 'weatherDamage')).toBeCloseTo(0.25);
     expect(getModifier([], 'hunt')).toBe(1);
-    expect(getModifier(['stone_tools', 'spear'], 'hunt')).toBeCloseTo(1.15 * 1.3);
+    expect(getModifier(['stone_tools', 'spear'], 'hunt')).toBeCloseTo(1.15 * 1.15);
+    expect(getModifier(['spear'], 'huntSuccess')).toBeCloseTo(1.2);
   });
 });

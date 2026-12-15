@@ -12,9 +12,9 @@ export const INVENTIONS: InventionDef[] = [
     modifiers: [{ target: 'consumption', mult: 0.9 }, { target: 'weatherDamage', mult: 0.5 }],
   },
   {
-    id: 'spear', name: '投げ槍', description: '遠くから獲物をしとめる。狩猟が大きく伸び、ケガも減る。',
+    id: 'spear', name: '投げ槍', description: '遠くから獲物をしとめる。狩りが成功しやすくなり、ケガも減る。',
     cost: 20, requires: ['stone_tools'],
-    modifiers: [{ target: 'hunt', mult: 1.3 }, { target: 'huntInjury', mult: 0.6 }],
+    modifiers: [{ target: 'hunt', mult: 1.15 }, { target: 'huntSuccess', mult: 1.2 }, { target: 'huntInjury', mult: 0.6 }],
   },
   {
     id: 'fur_clothes', name: '毛皮の服', description: '獲物の毛皮をまとう。冬の寒さがぐっと楽になる。',

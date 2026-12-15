@@ -21,7 +21,7 @@ function play(seed: number, strat: Strategy, turns = 200): { state: GameState; w
   let s = newGame(seed);
   for (let i = 0; i < turns && s.status === 'playing'; i++) {
     for (const inv of INVENTIONS) if (canResearch(s, inv.id).ok) s = research(s, inv.id).state;
-    if (canMigrate(s)) s = migrate(s).state;
+    if (canMigrate(s)) s = migrate(s, 0).state;
     s = advanceTurn(s, strat(s)).state;
   }
   return { state: s, weeks: s.week };

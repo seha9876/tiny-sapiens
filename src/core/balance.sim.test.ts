@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { INVENTIONS } from '../data/inventions';
 import { getCalendar } from './calendar';
-import { computeConsumption } from './food';
+import { computeConsumption, forecastFood } from './food';
+import { getRegionInfo, previewHunt } from './hunting';
 import { canResearch, research } from './inventions';
 import { canMigrate, migrate } from './migration';
 import { getAssignableCount, getAssignableMembers } from './population';
@@ -34,22 +35,48 @@ const thoughtful: Strategy = (s) => {
     a.scout = 1;
     n -= 1;
   }
-  if (season === 'winter') {
-    a.hunt = Math.ceil(n * 0.6);
-    a.gather = n - a.hunt;
-  } else {
-    a.hunt = Math.floor(n / 3);
-    a.gather = n - a.hunt;
+  // 狩人の人数は、期待できる食料からケガ・死亡のリスクを差し引いて決める
+  let best = -Infinity;
+  for (let k = 0; k <= n; k++) {
+    const t = { ...a, gather: n - k, hunt: k };
+    const h = previewHunt(s, { hunt: k });
+    const score = forecastFood(s, t).production - k * (h.injury * 8 + h.fatal * 60);
+    if (score > best + 1e-9) {
+      best = score;
+      a.hunt = k;
+      a.gather = n - k;
+    }
   }
   return a;
 };
 
-function play(seed: number, strat: Strategy, turns = 480) {
+/** 考えて遊ぶが、獲物を見ずに毎週 1/3 を狩りに出す（冬は 6 割）。移住先も選ばない */
+const preyBlind: Strategy = (s) => {
+  const a = thoughtful(s);
+  const n = a.gather + a.hunt;
+  a.hunt = getCalendar(s.week).season === 'winter' ? Math.ceil(n * 0.6) : Math.floor(n / 3);
+  a.gather = n - a.hunt;
+  return a;
+};
+
+/** 移住先は「豊かで危なくない」土地を選ぶ */
+function pickRegion(s: GameState): number {
+  const score = (i: number) => {
+    const o = s.migrationOptions[i]!;
+    const info = getRegionInfo(o.id, o.abundance);
+    return o.abundance - (info.danger === 'danger' ? 0.3 : info.danger === 'caution' ? 0.1 : 0);
+  };
+  let bi = 0;
+  for (let i = 1; i < s.migrationOptions.length; i++) if (score(i) > score(bi)) bi = i;
+  return bi;
+}
+
+function play(seed: number, strat: Strategy, turns = 480, choose = pickRegion) {
   let s = newGame(seed);
   for (let i = 0; i < turns && s.status === 'playing'; i++) {
     for (const inv of INVENTIONS) if (canResearch(s, inv.id).ok) s = research(s, inv.id).state;
     if (s.status !== 'playing') break;
-    if (canMigrate(s) && s.region.abundance < 0.6 && getCalendar(s.week).season !== 'winter') s = migrate(s).state;
+    if (canMigrate(s) && s.region.abundance < 0.6 && getCalendar(s.week).season !== 'winter') s = migrate(s, choose(s)).state;
     s = advanceTurn(s, strat(s)).state;
   }
   return s;
@@ -59,11 +86,12 @@ describe('balance simulation', () => {
   it('prints outcomes per strategy', () => {
     const seeds = Array.from({ length: 20 }, (_, i) => i + 1);
     const lines: string[] = [];
-    for (const [name, strat] of [
-      ['allGather', allGather],
-      ['thoughtful', thoughtful],
+    for (const [name, strat, choose] of [
+      ['allGather', allGather, pickRegion],
+      ['thoughtful', thoughtful, pickRegion],
+      ['preyBlind', preyBlind, () => 0],
     ] as const) {
-      const results = seeds.map((seed) => play(seed, strat));
+      const results = seeds.map((seed) => play(seed, strat, 480, choose));
       const won = results.filter((r) => r.status === 'won');
       const lost = results.filter((r) => r.status === 'lost');
       const avg = (xs: number[]) => (xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(0) : '-');
@@ -74,6 +102,6 @@ describe('balance simulation', () => {
       );
     }
     console.log(lines.join('\n'));
-    expect(lines.length).toBe(2);
+    expect(lines.length).toBe(3);
   });
 });

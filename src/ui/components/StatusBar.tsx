@@ -1,7 +1,7 @@
-import { forecastFood, getCalendar } from '../../core';
+import { forecastFood, getCalendar, getRegionInfo } from '../../core';
 import { WEATHERS as weathers } from '../../data/weather';
 import { Sprite } from '../art/Sprite';
-import { draft, game } from '../store';
+import { draft, game, regionSheet } from '../store';
 
 export function StatusBar() {
   const s = game.value;
@@ -11,6 +11,7 @@ export function StatusBar() {
   const net = forecastFood(s, draft.value).net;
   const netText = `${net >= 0 ? '+' : ''}${net.toFixed(1)}/週`;
   const netClass = net > 0.05 ? 'pos' : net < -0.05 ? 'neg' : '';
+  const region = getRegionInfo(s.region.id, s.region.abundance);
 
   return (
     <header class="status">
@@ -23,6 +24,13 @@ export function StatusBar() {
           <span>{weather?.name ?? s.weather}</span>
         </div>
       </div>
+      <button type="button" class="status-region" onClick={() => (regionSheet.value = 'here')}>
+        <Sprite id="icon.migrate" size={18} />
+        <span class="region-name">{region.name}</span>
+        <span class={`danger-badge danger-${region.danger}`}>{region.dangerLabel}</span>
+        <span class="region-rich-short">実り {region.richnessLabel}</span>
+        <span class="region-more">くわしく ›</span>
+      </button>
       <div class="status-stats">
         <div class="stat">
           <Sprite id="icon.population" size={20} />
