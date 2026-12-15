@@ -43,13 +43,14 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const craft = computeCraft(s, a);
   const scoutGain = computeScout(s, a);
   const crewEff = averageEfficiency(s);
-  if (a.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}` });
+  if (a.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}`, scene: 'gather', crew: a.gather, prelude: `${a.gather}人で木の実や草をさがしている…` });
   if (a.hunt > 0) {
+    const huntPrelude = `${a.hunt}人で${prey.name}を追っている…`;
     if (huntOk) {
-      log.push({ tone: 'good', text: `${prey.name}をしとめた！ 食料 +${fmt(prod.hunt)}` });
+      log.push({ tone: 'good', text: `${prey.name}をしとめた！ 食料 +${fmt(prod.hunt)}`, scene: 'hunt', animal: prey.id, crew: a.hunt, prelude: huntPrelude });
     } else {
       const short = a.hunt * crewEff < prey.minHunters ? '人手が足りなかった。' : '';
-      log.push({ tone: 'info', text: `${prey.name}に逃げられた…。${short}` });
+      log.push({ tone: 'info', text: `${prey.name}に逃げられた…。${short}`, scene: 'hunt', animal: prey.id, crew: a.hunt, prelude: huntPrelude });
     }
   }
   if (wasMigrating && a.gather + a.hunt > 0) {
@@ -67,22 +68,23 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   for (const h of hunters) {
     if (risk.fatal > 0 && chance(rng, risk.fatal)) {
       removeMember(s, h.id);
-      log.push({ tone: 'bad', text: `${h.name}が${prey.name}にやられて亡くなった…。` });
+      log.push({ tone: 'bad', text: `${h.name}が${prey.name}にやられて亡くなった…。`, scene: 'hunt' });
       continue;
     }
     if (chance(rng, risk.injury)) {
       h.injured = true;
       newlyInjured.add(h.id);
-      log.push({ tone: 'bad', text: `${h.name}が狩りでケガをした。` });
+      log.push({ tone: 'bad', text: `${h.name}が狩りでケガをした。`, scene: 'hunt' });
     }
   }
 
   if (a.craft > 0) {
     s.tools += craft.tools;
     s.wisdom += craft.wisdom;
-    log.push({ tone: 'good', text: `道具づくりで道具 +${fmt(craft.tools)}、知恵 +${fmt(craft.wisdom)}` });
+    log.push({ tone: 'good', text: `道具づくりで道具 +${fmt(craft.tools)}、知恵 +${fmt(craft.wisdom)}`, scene: 'craft', crew: a.craft, prelude: '石を打ち、道具をこしらえている…' });
   }
   if (a.scout > 0) {
+    const scoutPrelude = '仲間が遠くの土地を見に出かけた…';
     if (s.migrationOptions.length > 0) {
       log.push({ tone: 'info', text: '移住先の候補はもう見つかっている。これ以上の偵察はいらない。' });
     } else {
@@ -90,9 +92,9 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
       if (s.scoutProgress >= BALANCE.scout.threshold) {
         s.migrationOptions = rollRegionOptions(rng, s.region.id, BALANCE.scout.options);
         const names = s.migrationOptions.map((o) => getRegionDef(o.id).name).join('、');
-        log.push({ tone: 'event', text: `偵察から戻った仲間が、新しい土地を見つけてきた！（${names}）「移住」から行き先を選べる。` });
+        log.push({ tone: 'event', text: `偵察から戻った仲間が、新しい土地を見つけてきた！（${names}）「移住」から行き先を選べる。`, scene: 'scout', crew: a.scout, prelude: scoutPrelude });
       } else {
-        log.push({ tone: 'info', text: `新天地の偵察が進んだ（${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}）` });
+        log.push({ tone: 'info', text: `新天地の偵察が進んだ（${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}）`, scene: 'scout', crew: a.scout, prelude: scoutPrelude });
       }
     }
   }
@@ -116,7 +118,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     const loss = H.starvationScale * rate;
     const spread = H.starvationSpread;
     for (const m of s.members) m.health -= loss * float(rng, 1 - spread, 1 + spread);
-    log.push({ tone: 'bad', text: `食料が足りない！ みんなおなかをすかせている…（体力 -${fmt(loss)}）` });
+    log.push({ tone: 'bad', text: `食料が足りない！ みんなおなかをすかせている…（体力 -${fmt(loss)}）`, scene: 'hunger' });
   } else {
     log.push({ tone: 'info', text: `食料を ${fmt(consumption)} 食べた。` });
   }
@@ -137,7 +139,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
       log.push({ tone: 'good', text: `${m.name}のケガが治った。` });
     }
   }
-  if (weatherDamage > 0) log.push({ tone: 'bad', text: `${weather.name}で体力が少し削られた。` });
+  if (weatherDamage > 0) log.push({ tone: 'bad', text: `${weather.name}で体力が少し削られた。`, scene: 'weather' });
 
   // 7. ランダムイベント
   if (options.events !== false) rollEvent(s, rng, a, log);
@@ -145,7 +147,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   // 8. 衰弱死
   for (const m of s.members.filter((x) => x.health <= 0)) {
     removeMember(s, m.id);
-    log.push({ tone: 'bad', text: `${m.name}が衰弱で亡くなった。` });
+    log.push({ tone: 'bad', text: `${m.name}が衰弱で亡くなった。`, scene: 'death' });
   }
 
   // 9. 加齢と寿命
@@ -154,7 +156,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     const p = lifespanDeathChance(m.ageWeeks);
     if (p > 0 && (p >= 1 || chance(rng, p))) {
       removeMember(s, m.id);
-      log.push({ tone: 'bad', text: `${m.name}が寿命で亡くなった。` });
+      log.push({ tone: 'bad', text: `${m.name}が寿命で亡くなった。`, scene: 'death' });
     }
   }
 
@@ -168,7 +170,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     if (avg >= B.minAvgHealth && chance(rng, Math.min(B.maxChance, B.chancePerAdultPair * Math.floor(adults / B.minAdults)))) {
       const baby = addMember(s, rng, 0, B.newbornHealth);
       s.stats.births += 1;
-      log.push({ tone: 'good', text: `${baby.name}が生まれた！` });
+      log.push({ tone: 'good', text: `${baby.name}が生まれた！`, scene: 'birth' });
     }
   }
   s.stats.peakPopulation = Math.max(s.stats.peakPopulation, s.members.length);
@@ -193,7 +195,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   // 14. 全滅
   if (s.members.length === 0) {
     s.status = 'lost';
-    log.push({ tone: 'bad', text: '部族の最後のひとりがいなくなった…。' });
+    log.push({ tone: 'bad', text: '部族の最後のひとりがいなくなった…。', scene: 'death' });
   }
 
   s.rngState = rng.state;

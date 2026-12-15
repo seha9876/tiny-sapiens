@@ -322,3 +322,20 @@ describe('events', () => {
     expect(u.members.every((m) => m.health === 40)).toBe(true);
   });
 });
+
+describe('scene annotations', () => {
+  it('annotates gather, hunt, craft and scout lines but not routine eating', () => {
+    const s = base(5);
+    const r = advanceTurnWith(s, { gather: 1, hunt: 1, craft: 1, scout: 1 }, { events: false });
+    const find = (scene: string) => r.log.find((e) => e.scene === scene && e.prelude);
+    expect(find('gather')?.prelude).toContain('木の実');
+    const hunt = find('hunt');
+    expect(hunt?.prelude).toContain('追っている');
+    expect(hunt?.animal).toBeTruthy();
+    expect(hunt?.crew).toBe(1);
+    expect(find('craft')).toBeTruthy();
+    expect(find('scout')).toBeTruthy();
+    const ate = r.log.find((e) => e.text.startsWith('食料を '));
+    if (ate) expect(ate.scene).toBeUndefined();
+  });
+});

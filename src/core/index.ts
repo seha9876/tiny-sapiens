@@ -32,3 +32,6 @@ export { getAgeStage, ageYears, getAssignableCount } from './population';
 
 /** 割り振りから、今週の食料の見込み { production, consumption, net } を出す（狩猟の乱数は期待値 1.0、イベントは含めない） */
 export { forecastFood } from './food';
+
+/** ターンのログを、演出で再生する場面にまとめる */
+export { toScenes, type Scene } from './scenes';
