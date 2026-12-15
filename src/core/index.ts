@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame, upgradeStateV1 } from './setup';
+export { newGame, upgradeStateV1, upgradeStateV2 } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -29,6 +29,17 @@ export { getCalendar } from './calendar';
 
 /** メンバーの年齢段階、年齢（歳）、割り振れる人数 */
 export { getAgeStage, ageYears, getAssignableCount } from './population';
+
+/** ネームド（名のある仲間）。腕前・仕事の配置・詳細シート用のデータ（SPEC §3.1） */
+export {
+  setNamedJob,
+  getNamedRows,
+  getNamedAssignedCounts,
+  getMemberDetail,
+  type NamedRow,
+  type MemberDetail,
+  type SkillDetail,
+} from './named';
 
 /** 割り振りから、今週の食料の見込み { production, consumption, net } を出す（狩猟の乱数は期待値 1.0、イベントは含めない） */
 export { forecastFood } from './food';

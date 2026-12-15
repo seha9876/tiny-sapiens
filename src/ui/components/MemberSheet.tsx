@@ -1,0 +1,98 @@
+import { getMemberDetail } from '../../core';
+import { COMMANDS as commands } from '../../data/commands';
+import { Sprite } from '../art/Sprite';
+import { BottomSheet } from './BottomSheet';
+import { game, memberSheet } from '../store';
+
+const STAGE_LABELS = { child: '子ども', adult: '大人', elder: '老人' } as const;
+
+/** メンバーの詳細。ネームドは仕事ごとの腕前と戦績も出す */
+export function MemberSheet() {
+  const s = game.value;
+  const id = memberSheet.value;
+  if (!s || id === null) return null;
+  const d = getMemberDetail(s, id);
+  const close = () => (memberSheet.value = null);
+  if (!d) {
+    close();
+    return null;
+  }
+  const jobName = d.job ? (commands.find((c) => c.id === d.job)?.name ?? '') : '';
+
+  return (
+    <BottomSheet
+      title={d.name}
+      onClose={close}
+      footer={
+        <button type="button" class="btn btn-wide" onClick={close}>
+          とじる
+        </button>
+      }
+    >
+      <div class="member-head">
+        <Sprite id={`member.${d.stage}`} size={72} variant={d.injured ? 'injured' : undefined} title={d.name} />
+        <div class="member-facts">
+          {d.named ? (
+            <span class="named-tag">
+              <Sprite id="icon.named" size={18} /> ネームド
+            </span>
+          ) : null}
+          <span>
+            {STAGE_LABELS[d.stage]}（{d.years}歳）
+          </span>
+          <span>
+            体力 <b>{d.health}</b>
+            {d.injured ? <b class="member-injured"> ・ケガをしている</b> : null}
+          </span>
+          {d.named ? <span>今の仕事: <b>{jobName}</b></span> : null}
+        </div>
+      </div>
+
+      {d.named ? (
+        <>
+          <h3 class="member-h">うでまえ</h3>
+          <ul class="skill-list">
+            {d.skills.map((k) => (
+              <li class="skill-row" key={k.work}>
+                <Sprite id={`icon.cmd.${k.work}`} size={28} />
+                <div class="skill-main">
+                  <div class="skill-top">
+                    <span>
+                      {k.label}
+                      {k.specialty ? <em class="skill-special">得意</em> : null}
+                    </span>
+                    <b>Lv{k.level}</b>
+                  </div>
+                  <div class="skill-bar" role="progressbar" aria-valuenow={Math.round(k.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
+                    <div class="skill-bar-fill" style={{ width: `${Math.round(k.progress * 100)}%` }} />
+                  </div>
+                  <small>
+                    {k.nextExp === null ? 'いちばん上のレベル' : `次のレベルまで あと ${k.nextExp - k.exp}`}
+                  </small>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="member-h">せんせき</h3>
+          <p class="member-record">はたらいた週: <b>{d.weeksWorked}</b></p>
+          {d.kills.length > 0 ? (
+            <ul class="kill-list">
+              {d.kills.map((k) => (
+                <li key={k.animal.id}>
+                  <Sprite id={`animal.${k.animal.id}`} size={36} title={k.animal.name} />
+                  <span>{k.animal.name}</span>
+                  <b>×{k.count}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="member-record">まだ獲物をしとめていない。</p>
+          )}
+        </>
+      ) : (
+        <p class="sheet-note">まだ名前だけの仲間。人数がふえると、頭角をあらわす者が出てくる。</p>
+      )}
+    </BottomSheet>
+  );
+}

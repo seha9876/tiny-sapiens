@@ -349,3 +349,41 @@ svg, img { display: block; max-width: 100%; }
   .pb-fall { transform: rotate(90deg); }
   .pb-run-away { opacity: 0.3; }
 }
+
+/* ---- ネームド ---- */
+.member-named { position: relative; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+.member-named:active { transform: scale(0.94); }
+.named-badge { position: absolute; right: -2px; top: -4px; line-height: 0; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(60, 40, 25, 0.5)); }
+.named-section { margin: 2px 0 6px; padding: 6px 8px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; }
+.named-title { display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 0.85rem; color: var(--accent-ink); margin-bottom: 4px; }
+.named-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.named-row { display: flex; flex-direction: column; gap: 4px; }
+.named-who { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px; border: 0; background: none; font: inherit; font-weight: 800; text-align: left; cursor: pointer; color: var(--ink); }
+.named-who small { color: var(--ink-soft); font-weight: 700; }
+.job-chips { display: flex; gap: 4px; }
+.job-chip {
+  flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  padding: 2px 0; border: 2px solid var(--line); border-radius: 10px; background: var(--paper);
+  font: inherit; font-size: 0.68rem; font-weight: 700; color: var(--ink-soft); cursor: pointer; line-height: 1.1;
+}
+.job-chip > svg, .job-chip > img { flex: none; }
+.job-chip-on { border-color: var(--accent-ink); background: var(--accent); color: #fff; }
+.named-plus { margin-left: 6px; font-style: normal; font-size: 0.72rem; font-weight: 700; color: #b8861c; }
+
+.member-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.member-facts { display: flex; flex-direction: column; gap: 2px; }
+.named-tag { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: #b8861c; }
+.member-injured { color: var(--bad); }
+.member-h { margin: 12px 0 4px; font-size: 0.95rem; color: var(--accent-ink); }
+.skill-list, .kill-list { list-style: none; margin: 0; padding: 0; }
+.skill-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.skill-row > svg, .skill-row > img { flex: none; }
+.skill-main { flex: 1; min-width: 0; }
+.skill-top { display: flex; justify-content: space-between; font-weight: 800; }
+.skill-special { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #ffd95a; color: #7a5a10; font-style: normal; font-size: 0.7rem; }
+.skill-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 2px 0; }
+.skill-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+.skill-main small { color: var(--ink-soft); font-size: 0.72rem; }
+.member-record { margin: 2px 0 6px; }
+.kill-list { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.kill-list li { display: flex; align-items: center; gap: 4px; font-weight: 700; }

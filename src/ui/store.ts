@@ -5,6 +5,8 @@ import {
   migrate,
   newGame as createGame,
   research,
+  setNamedJob as setNamedJobCore,
+  type CommandId,
   discardMigrationOptions,
   type Assignments,
   type GameState,
@@ -27,6 +29,8 @@ export const pendingLog = signal<LogEntry[]>([]);
 export const playback = signal<Scene[] | null>(null);
 export const screen = signal<Screen>('title');
 export const inventionSheetOpen = signal(false);
+/** メンバー詳細シートで開いているメンバーの id */
+export const memberSheet = signal<number | null>(null);
 /** 'here' = 今いる土地の情報、'choose' = 移住先を選ぶ */
 export const regionSheet = signal<'here' | 'choose' | null>(null);
 /** タイトル画面が「つづきから」を出すかどうか */
@@ -64,6 +68,7 @@ export function newGame() {
   playback.value = null;
   inventionSheetOpen.value = false;
   regionSheet.value = null;
+  memberSheet.value = null;
   commit(state);
   resetDraft(state);
   screen.value = 'game';
@@ -81,6 +86,7 @@ export function continueGame() {
   playback.value = null;
   inventionSheetOpen.value = false;
   regionSheet.value = null;
+  memberSheet.value = null;
   screen.value = state.status === 'playing' ? 'game' : 'end';
 }
 
@@ -88,6 +94,14 @@ export function setAssignment(cmd: CommandKey, n: number) {
   const s = game.value;
   if (!s) return;
   draft.value = clampAssignments(s, { ...draft.value, [cmd]: Math.max(0, n) });
+}
+
+/** ネームドの仕事を変える（ターンをまたいで残る。自動セーブする） */
+export function setNamedJob(id: number, job: CommandId) {
+  const s = game.value;
+  if (!s || s.status !== 'playing') return;
+  const next = setNamedJobCore(s, id, job);
+  if (next !== s) commit(next);
 }
 
 export function endTurn() {

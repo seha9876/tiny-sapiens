@@ -6,7 +6,7 @@ import { canResearch, research } from './inventions';
 import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { getRegionInfo, previewHunt, rollPrey } from './hunting';
 import { getAnimalDef, getRegionDef } from './defs';
-import { upgradeStateV1 } from './setup';
+import { upgradeStateV1, upgradeStateV2 } from './setup';
 import { ANIMALS } from '../data/animals';
 import { REGIONS } from '../data/regions';
 import { newGame } from './setup';
@@ -18,8 +18,11 @@ import type { AnimalId, Assignments, GameState, InventionId, LogEntry } from './
 
 const none: Assignments = { gather: 0, hunt: 0, craft: 0, scout: 0 };
 
+/** 既存のテストは「全員が人数で割り振られる」前提なので、ネームドを外した状態から始める（ネームドは named.test.ts で試す） */
 function base(seed = 1): GameState {
-  return newGame(seed);
+  const s = newGame(seed);
+  for (const m of s.members) delete m.named;
+  return s;
 }
 
 describe('advanceTurn basics', () => {
@@ -288,9 +291,12 @@ describe('hunting', () => {
     delete v1.prey;
     delete v1.migrationOptions;
     v1.region = { name: '広い草原', abundance: 0.7, maxAbundance: 1 };
-    const s = upgradeStateV1(v1);
-    expect(s.schemaVersion).toBe(2);
+    const v2 = upgradeStateV1(v1);
+    expect(v2.schemaVersion).toBe(2);
+    const s = upgradeStateV2(v2);
+    expect(s.schemaVersion).toBe(3);
     expect(s.region.id).toBe('grassland');
+    // v1 のセーブには v2 → v3 でネームドが足される（再現のための元データは base() ですでにネームドを持つ）
     expect(s.region.abundance).toBe(0.7);
     expect(s.migrationOptions.length).toBe(3);
     expect(advanceTurn(s, { gather: 2, hunt: 2, craft: 0, scout: 0 }).state.week).toBe(s.week + 1);

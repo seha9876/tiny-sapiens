@@ -1,9 +1,13 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
+import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
 import { rollPrey, rollRegionOptions } from './hunting';
 import { createRng, int, pick } from './rng';
-import type { GameState, RegionId } from './types';
+import type { GameState, LogEntry, RegionId } from './types';
+
+/** schemaVersion 2 のセーブ（ネームドなし）。v1 → v2 の変換結果もこの形 */
+export type GameStateV2 = Omit<GameState, 'schemaVersion'> & { schemaVersion: 2 };
 
 export function newGame(seed: number): GameState {
   const rng = createRng(seed);
@@ -11,7 +15,7 @@ export function newGame(seed: number): GameState {
   const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const state: GameState = {
-    schemaVersion: 2,
+    schemaVersion: 3,
     rngState: 0,
     week: 0,
     weather: 'sunny',
@@ -40,6 +44,8 @@ export function newGame(seed: number): GameState {
   for (let i = 0; i < I.elders; i++) addMember(state, rng, I.elderAge, health());
   for (let i = 0; i < I.children; i++) addMember(state, rng, I.childAge, health());
   state.stats.peakPopulation = state.members.length;
+  // 最初のネームド
+  for (let i = 0; i < BALANCE.named.initial; i++) promoteRandom(state, rng, []);
   state.prey = rollPrey(rng, state.region.id, state.week);
   state.rngState = rng.state;
   return state;
@@ -49,7 +55,7 @@ export function newGame(seed: number): GameState {
  * schemaVersion 1 のセーブ（土地に id がなく、獲物・移住先の候補がない）を 2 に変換する。
  * 土地は名前から引き当て、見つからなければ開始地の先頭にする。
  */
-export function upgradeStateV1(old: unknown): GameState {
+export function upgradeStateV1(old: unknown): GameStateV2 {
   const s = structuredClone(old) as Omit<GameState, 'schemaVersion' | 'region' | 'prey' | 'migrationOptions'> & {
     schemaVersion: number;
     region: { id?: RegionId; name: string; abundance: number; maxAbundance: number };
@@ -59,7 +65,7 @@ export function upgradeStateV1(old: unknown): GameState {
   const def = REGIONS.find((r) => r.name === s.region.name) ?? REGIONS.find((r) => r.start) ?? REGIONS[0];
   if (!def) throw new Error('region table is empty');
   const rng = createRng(s.rngState);
-  const state: GameState = {
+  const state: GameStateV2 = {
     ...s,
     schemaVersion: 2,
     region: { ...s.region, id: def.id, name: def.name },
@@ -69,6 +75,22 @@ export function upgradeStateV1(old: unknown): GameState {
   state.prey = rollPrey(rng, def.id, state.week);
   if (state.scoutProgress >= BALANCE.scout.threshold) {
     state.migrationOptions = rollRegionOptions(rng, def.id, BALANCE.scout.options);
+  }
+  state.rngState = rng.state;
+  return state;
+}
+
+/**
+ * schemaVersion 2 のセーブ（ネームドがいない）を 3 に変換する。
+ * 人口に応じた目標数まで、ネームドでない大人から昇格させる。
+ */
+export function upgradeStateV2(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV2;
+  const state = { ...s, schemaVersion: 3 } as GameState;
+  const rng = createRng(state.rngState);
+  const log: LogEntry[] = [];
+  while (promoteNamed(state, rng, log)) {
+    // 目標数に届くか、昇格できる大人がいなくなるまで
   }
   state.rngState = rng.state;
   return state;

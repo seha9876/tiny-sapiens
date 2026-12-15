@@ -1,9 +1,9 @@
-import { clampAssignments, getAssignableCount, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { clampAssignments, getAssignableCount, getNamedAssignedCounts, getNamedRows, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
 import { canMigrateNow, stars } from './helpers';
-import { draft, endTurn, game, inventionSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
+import { draft, endTurn, game, inventionSheetOpen, memberSheet, regionSheet, setAssignment, setNamedJob, type CommandKey } from '../store';
 
 function HuntInfo({ h }: { h: HuntPreview }) {
   return (
@@ -28,6 +28,47 @@ function scoutNote(s: GameState): string {
   return `偵察 ${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}`;
 }
 
+const JOB_CHIPS = commands;
+
+function NamedSection({ s }: { s: GameState }) {
+  const rows = getNamedRows(s);
+  if (rows.length === 0) return null;
+  return (
+    <div class="named-section">
+      <div class="named-title">
+        <Sprite id="icon.named" size={18} /> ネームド（仕事は毎週そのまま）
+      </div>
+      <ul class="named-list">
+        {rows.map((r) => (
+          <li class="named-row" key={r.id}>
+            <button type="button" class="named-who" onClick={() => (memberSheet.value = r.id)} aria-label={`${r.name}の詳細`}>
+              <Sprite id={`member.${r.stage}`} size={32} variant={r.injured ? 'injured' : undefined} />
+              <span class="named-name">{r.name}</span>
+              <small>
+                {r.forcedRest ? (r.injured ? 'ケガで休み' : '休み') : r.level !== null ? `Lv${r.level}` : '休養'}
+              </small>
+            </button>
+            <div class="job-chips" role="group" aria-label={`${r.name}の仕事`}>
+              {JOB_CHIPS.map((c) => (
+                <button
+                  type="button"
+                  key={c.id}
+                  class={`job-chip${r.job === c.id ? ' job-chip-on' : ''}`}
+                  aria-pressed={r.job === c.id}
+                  onClick={() => setNamedJob(r.id, c.id)}
+                >
+                  <Sprite id={`icon.cmd.${c.id}`} size={18} />
+                  <span>{c.name}</span>
+                </button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function AssignPanel() {
   const s = game.value;
   if (!s) return null;
@@ -38,15 +79,17 @@ export function AssignPanel() {
   const clamped = clampAssignments(s, d);
   const remaining = clamped.rest;
   const hunt = previewHunt(s, clamped);
+  const namedCounts = getNamedAssignedCounts(s);
 
   return (
     <section class="assign">
       <div class="assign-summary">
-        <span>割り振れる人数: <b>{assignable}</b></span>
+        <span>ふつうの仲間の人数: <b>{assignable}</b></span>
         <span class="rest-count">
           <Sprite id="icon.cmd.rest" size={18} /> 休養: {remaining}人
         </span>
       </div>
+      <NamedSection s={s} />
       <ul class="assign-list">
         {rows.map((c) => {
           const id = c.id as CommandKey;
@@ -57,6 +100,7 @@ export function AssignPanel() {
               <div class="assign-name">
                 <span>
                   {c.name}
+                  {namedCounts[id] > 0 ? <em class="named-plus">＋ネームド {namedCounts[id]}人</em> : null}
                   {c.id === 'scout' ? <em class="scout-note">{scoutNote(s)}</em> : null}
                 </span>
                 <small>{c.description}</small>
