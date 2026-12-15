@@ -1,0 +1,148 @@
+import { BALANCE } from '../data/balance';
+import { REGIONS } from '../data/regions';
+import { getCalendar } from './calendar';
+import type { ClampedAssignments } from './commands';
+import { getAnimalDef, getRegionDef } from './defs';
+import { getModifier } from './modifiers';
+import { averageEfficiency } from './population';
+import { float, weightedPick, type Rng } from './rng';
+import type { AnimalDef, AnimalId, GameState, RegionDef, RegionId, RegionOption, SeasonId } from './types';
+
+export type DangerLevel = 'safe' | 'caution' | 'danger';
+
+export const DANGER_LABELS: Record<DangerLevel, string> = { safe: '安全', caution: '注意', danger: '危険' };
+
+/** その季節に出会える獲物と重み。いなければウサギ */
+export function seasonalFauna(regionId: RegionId, season: SeasonId): { animal: AnimalId; weight: number }[] {
+  const list = getRegionDef(regionId).fauna.filter(
+    (f) => !(getAnimalDef(f.animal).absentSeasons ?? []).includes(season),
+  );
+  return list.length > 0 ? list : [{ animal: 'rabbit', weight: 1 }];
+}
+
+/** その週の獲物を抽選する */
+export function rollPrey(rng: Rng, regionId: RegionId, week: number): AnimalId {
+  const list = seasonalFauna(regionId, getCalendar(week).season);
+  return weightedPick(rng, list, (f) => f.weight)?.animal ?? 'rabbit';
+}
+
+/** 狩人 1 人あたりのケガ・死亡の確率 */
+export function huntRisk(state: Pick<GameState, 'inventions'>, animal: AnimalDef, hunters: number): { injury: number; fatal: number } {
+  let m = getModifier(state.inventions, 'huntInjury');
+  if (hunters >= BALANCE.hunt.groupSize) m *= BALANCE.hunt.groupInjuryMult;
+  return { injury: animal.injury * m, fatal: animal.fatal * m };
+}
+
+/** 狩りの成功率。人数（実効）が minHunters に満たないと比例して下がる */
+export function huntSuccessChance(state: GameState, hunters: number): number {
+  const crew = hunters * averageEfficiency(state);
+  if (crew <= 0) return 0;
+  const animal = getAnimalDef(state.prey);
+  const p = animal.success * Math.min(1, crew / animal.minHunters) * getModifier(state.inventions, 'huntSuccess');
+  return Math.min(BALANCE.hunt.maxSuccess, p);
+}
+
+export interface HuntPreview {
+  animal: AnimalDef;
+  hunters: number;
+  /** 成功率（0〜1） */
+  success: number;
+  /** 成功率（%、整数。表示用） */
+  successPercent: number;
+  /** 人手が足りず成功率が下がっているか */
+  shortHanded: boolean;
+  /** 成功率が下がらない割り振り人数の目安（老人は半人前で数える） */
+  needed: number;
+  /** 1 人あたりのケガ・死亡の確率 */
+  injury: number;
+  fatal: number;
+}
+
+/** 今週の狩りの見込み（UI 表示用） */
+export function previewHunt(state: GameState, a: Pick<ClampedAssignments, 'hunt'>): HuntPreview {
+  const animal = getAnimalDef(state.prey);
+  const eff = averageEfficiency(state);
+  const crew = a.hunt * eff;
+  const risk = huntRisk(state, animal, a.hunt);
+  return {
+    animal,
+    hunters: a.hunt,
+    success: huntSuccessChance(state, a.hunt),
+    successPercent: Math.round(huntSuccessChance(state, a.hunt) * 100),
+    shortHanded: a.hunt > 0 && crew < animal.minHunters,
+    needed: eff > 0 ? Math.ceil(animal.minHunters / eff - 1e-9) : animal.minHunters,
+    injury: risk.injury,
+    fatal: risk.fatal,
+  };
+}
+
+/** 成功したときの収穫の揺れ */
+export function rollHuntYield(rng: Rng): number {
+  return float(rng, BALANCE.hunt.rollMin, BALANCE.hunt.rollMax);
+}
+
+/** 土地の危険度。獲物の (ケガ率 + 死亡率 × 重み) の加重平均で決める */
+export function regionDanger(def: RegionDef): DangerLevel {
+  const D = BALANCE.danger;
+  const total = def.fauna.reduce((t, f) => t + f.weight, 0);
+  if (total <= 0) return 'safe';
+  const score =
+    def.fauna.reduce((t, f) => {
+      const a = getAnimalDef(f.animal);
+      return t + f.weight * (a.injury + a.fatal * D.fatalWeight);
+    }, 0) / total;
+  return score >= D.danger ? 'danger' : score >= D.caution ? 'caution' : 'safe';
+}
+
+export type RichnessLevel = 'poor' | 'normal' | 'rich';
+export const RICHNESS_LABELS: Record<RichnessLevel, string> = { poor: '少ない', normal: 'ふつう', rich: '多い' };
+
+export function richness(abundance: number): RichnessLevel {
+  return abundance >= 1.05 ? 'rich' : abundance >= 0.85 ? 'normal' : 'poor';
+}
+
+export interface RegionInfo {
+  id: RegionId;
+  name: string;
+  description: string;
+  abundance: number;
+  richness: RichnessLevel;
+  richnessLabel: string;
+  danger: DangerLevel;
+  dangerLabel: string;
+  /** 出会う獲物。percent は 1 年を通した出現率（%、整数） */
+  fauna: { animal: AnimalDef; percent: number }[];
+}
+
+/** 土地の情報（移住先の比較・現在地の表示用） */
+export function getRegionInfo(id: RegionId, abundance: number): RegionInfo {
+  const def = getRegionDef(id);
+  const total = def.fauna.reduce((t, f) => t + f.weight, 0);
+  const danger = regionDanger(def);
+  const rich = richness(abundance);
+  return {
+    id,
+    name: def.name,
+    description: def.description,
+    abundance,
+    richness: rich,
+    richnessLabel: RICHNESS_LABELS[rich],
+    danger,
+    dangerLabel: DANGER_LABELS[danger],
+    fauna: [...def.fauna]
+      .sort((x, y) => y.weight - x.weight)
+      .map((f) => ({ animal: getAnimalDef(f.animal), percent: total > 0 ? Math.round((f.weight / total) * 100) : 0 })),
+  };
+}
+
+/** 移住先の候補を作る（今いる土地は除く） */
+export function rollRegionOptions(rng: Rng, currentId: RegionId, count: number): RegionOption[] {
+  const pool = REGIONS.filter((r) => r.id !== currentId);
+  const out: RegionOption[] = [];
+  while (out.length < count && pool.length > 0) {
+    const i = Math.floor(float(rng, 0, pool.length));
+    const def = pool.splice(Math.min(i, pool.length - 1), 1)[0]!;
+    out.push({ id: def.id, abundance: Math.round(float(rng, def.abundanceMin, def.abundanceMax) * 100) / 100 });
+  }
+  return out;
+}

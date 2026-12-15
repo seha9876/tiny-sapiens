@@ -27,18 +27,22 @@ export const BALANCE = {
   },
   gather: { yieldPerPerson: 1.7, abundanceCostPerPerson: 0.01 },
   hunt: {
+    /** 成功したときの、実効人数 1 人あたりの食料（獲物の yield を掛ける） */
     yieldPerPerson: 2.5,
     abundanceBase: 0.5,
     abundanceWeight: 0.5,
-    rollMin: 0.3,
-    rollMax: 1.7,
-    rollExpected: 1.0,
-    injuryChance: 0.08,
+    /** 成功したときの収穫の揺れ（期待値 1.0） */
+    rollMin: 0.8,
+    rollMax: 1.2,
+    /** 成功率の上限 */
+    maxSuccess: 0.95,
+    /** この人数以上で狩るとケガ・死亡の確率が groupInjuryMult 倍 */
     groupSize: 3,
     groupInjuryMult: 0.7,
   },
   craft: { toolsPerPerson: 0.5, wisdomPerPerson: 1.0 },
-  scout: { pointsPerPerson: 8, threshold: 100 },
+  /** threshold に達すると移住先の候補が options 件見つかる */
+  scout: { pointsPerPerson: 8, threshold: 100, options: 3 },
   tools: { bonusMax: 0.3, wearPerWorker: 0.1 },
   health: {
     max: 100,
@@ -54,11 +58,11 @@ export const BALANCE = {
   abundance: {
     min: 0.3,
     regrowthPerWeek: 0.02,
-    newRegionMin: 0.8,
-    newRegionMax: 1.2,
     initial: 1.0,
   },
   migration: { yieldMult: 0.3 },
+  /** 土地の危険度の目安。獲物の (ケガ率 + 死亡率 × fatalWeight) の加重平均がこの値以上なら「注意」「危険」 */
+  danger: { fatalWeight: 4, caution: 0.07, danger: 0.16 },
   event: { chance: 0.35 },
   /** 迷い人などで加わる大人 */
   joiner: { ageMin: 60, ageMax: 200, health: 80 },

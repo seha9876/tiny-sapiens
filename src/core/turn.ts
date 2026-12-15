@@ -1,7 +1,8 @@
 import { BALANCE } from '../data/balance';
 import { getCalendar } from './calendar';
 import { assignMembers, clampAssignments, computeCraft, computeScout } from './commands';
-import { getSeasonDef, getWeatherDef } from './defs';
+import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
+import { huntRisk, huntSuccessChance, rollHuntYield, rollPrey, rollRegionOptions } from './hunting';
 import { rollEvent } from './events';
 import { fmt } from './format';
 import { computeConsumption, computeProduction } from './food';
@@ -35,18 +36,21 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const weather = getWeatherDef(s.weather);
   const wasMigrating = s.migrating;
 
-  // 2. 採集・狩猟・道具づくり・移住
-  const huntRoll = a.hunt > 0 ? float(rng, BALANCE.hunt.rollMin, BALANCE.hunt.rollMax) : BALANCE.hunt.rollExpected;
-  const prod = computeProduction(s, a, huntRoll);
+  // 2. 採集・狩猟・道具づくり・偵察
+  const prey = getAnimalDef(s.prey);
+  const huntOk = a.hunt > 0 && chance(rng, huntSuccessChance(s, a.hunt));
+  const prod = computeProduction(s, a, huntOk ? rollHuntYield(rng) : 0);
   const craft = computeCraft(s, a);
   const scoutGain = computeScout(s, a);
   const crewEff = averageEfficiency(s);
   if (a.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}` });
   if (a.hunt > 0) {
-    log.push({
-      tone: prod.hunt > 0 ? 'good' : 'info',
-      text: `狩猟で食料 +${fmt(prod.hunt)}${huntRoll >= 1.3 ? '（大漁！）' : huntRoll <= 0.6 ? '（不猟…）' : ''}`,
-    });
+    if (huntOk) {
+      log.push({ tone: 'good', text: `${prey.name}をしとめた！ 食料 +${fmt(prod.hunt)}` });
+    } else {
+      const short = a.hunt * crewEff < prey.minHunters ? '人手が足りなかった。' : '';
+      log.push({ tone: 'info', text: `${prey.name}に逃げられた…。${short}` });
+    }
   }
   if (wasMigrating && a.gather + a.hunt > 0) {
     log.push({ tone: 'info', text: '移動のあとで、採集と狩猟は少ししか進まなかった。' });
@@ -56,13 +60,17 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const gatherCrew = a.gather * crewEff;
   s.region.abundance = Math.max(BALANCE.abundance.min, s.region.abundance - BALANCE.gather.abundanceCostPerPerson * gatherCrew);
 
-  // 狩猟のケガ
+  // 狩猟のケガと死亡（獲物ごとに危険度が違う）
   const hunters = groups.hunt;
-  let injuryP = BALANCE.hunt.injuryChance * getModifier(s.inventions, 'huntInjury');
-  if (hunters.length >= BALANCE.hunt.groupSize) injuryP *= BALANCE.hunt.groupInjuryMult;
+  const risk = huntRisk(s, prey, hunters.length);
   const newlyInjured = new Set<number>();
   for (const h of hunters) {
-    if (chance(rng, injuryP)) {
+    if (risk.fatal > 0 && chance(rng, risk.fatal)) {
+      removeMember(s, h.id);
+      log.push({ tone: 'bad', text: `${h.name}が${prey.name}にやられて亡くなった…。` });
+      continue;
+    }
+    if (chance(rng, risk.injury)) {
       h.injured = true;
       newlyInjured.add(h.id);
       log.push({ tone: 'bad', text: `${h.name}が狩りでケガをした。` });
@@ -75,8 +83,18 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     log.push({ tone: 'good', text: `道具づくりで道具 +${fmt(craft.tools)}、知恵 +${fmt(craft.wisdom)}` });
   }
   if (a.scout > 0) {
-    s.scoutProgress = Math.min(BALANCE.scout.threshold, s.scoutProgress + scoutGain);
-    log.push({ tone: 'info', text: `新天地の偵察が進んだ（${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}）` });
+    if (s.migrationOptions.length > 0) {
+      log.push({ tone: 'info', text: '移住先の候補はもう見つかっている。これ以上の偵察はいらない。' });
+    } else {
+      s.scoutProgress = Math.min(BALANCE.scout.threshold, s.scoutProgress + scoutGain);
+      if (s.scoutProgress >= BALANCE.scout.threshold) {
+        s.migrationOptions = rollRegionOptions(rng, s.region.id, BALANCE.scout.options);
+        const names = s.migrationOptions.map((o) => getRegionDef(o.id).name).join('、');
+        log.push({ tone: 'event', text: `偵察から戻った仲間が、新しい土地を見つけてきた！（${names}）「移住」から行き先を選べる。` });
+      } else {
+        log.push({ tone: 'info', text: `新天地の偵察が進んだ（${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}）` });
+      }
+    }
   }
   s.migrating = false;
 
@@ -169,7 +187,8 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const entries = Object.entries(nextSeason.weatherWeights) as [WeatherId, number][];
   const nextWeather = weightedPick(rng, entries, ([, w]) => w)?.[0] ?? 'sunny';
   s.weather = nextWeather;
-  log.push({ tone: 'info', text: `来週の天気は${getWeatherDef(nextWeather).name}。` });
+  s.prey = rollPrey(rng, s.region.id, s.week);
+  log.push({ tone: 'info', text: `来週の天気は${getWeatherDef(nextWeather).name}。${getAnimalDef(s.prey).name}の気配がする。` });
 
   // 14. 全滅
   if (s.members.length === 0) {

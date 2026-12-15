@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame } from './setup';
+export { newGame, upgradeStateV1 } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -15,8 +15,14 @@ export { clampAssignments } from './commands';
 /** 発明。canResearch は { ok, reason? } を返し、research は TurnResult を返す */
 export { research, canResearch } from './inventions';
 
-/** 移住。canMigrate は偵察ポイントが 100 以上か */
-export { migrate, canMigrate } from './migration';
+/** 移住。canMigrate は移住先の候補があるか。migrate(state, index) で候補の土地へ、discardMigrationOptions で見送り */
+export { migrate, canMigrate, discardMigrationOptions } from './migration';
+
+/** 狩りの見込み（獲物・成功率・危険）と、土地の情報（豊かさ・危険度・獲物の内訳） */
+export { previewHunt, getRegionInfo, type HuntPreview, type RegionInfo, type DangerLevel, type RichnessLevel } from './hunting';
+
+/** マスタデータの引き当て */
+export { getAnimalDef, getRegionDef } from './defs';
 
 /** 通算週 → { year, season, seasonName, weekOfSeason } */
 export { getCalendar } from './calendar';

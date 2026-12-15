@@ -1,7 +1,9 @@
+import { ANIMALS } from '../data/animals';
 import { INVENTIONS } from '../data/inventions';
+import { REGIONS } from '../data/regions';
 import { SEASONS } from '../data/seasons';
 import { WEATHERS } from '../data/weather';
-import type { InventionDef, InventionId, SeasonDef, SeasonId, WeatherDef, WeatherId } from './types';
+import type { AnimalDef, AnimalId, InventionDef, InventionId, RegionDef, RegionId, SeasonDef, SeasonId, WeatherDef, WeatherId } from './types';
 
 export function getSeasonDef(id: SeasonId): SeasonDef {
   const d = SEASONS.find((s) => s.id === id);
@@ -18,5 +20,17 @@ export function getWeatherDef(id: WeatherId): WeatherDef {
 export function getInventionDef(id: InventionId): InventionDef {
   const d = INVENTIONS.find((i) => i.id === id);
   if (!d) throw new Error(`unknown invention: ${id}`);
+  return d;
+}
+
+export function getAnimalDef(id: AnimalId): AnimalDef {
+  const d = ANIMALS.find((a) => a.id === id);
+  if (!d) throw new Error(`unknown animal: ${id}`);
+  return d;
+}
+
+export function getRegionDef(id: RegionId): RegionDef {
+  const d = REGIONS.find((r) => r.id === id);
+  if (!d) throw new Error(`unknown region: ${id}`);
   return d;
 }

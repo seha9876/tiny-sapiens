@@ -1,7 +1,8 @@
 import { BALANCE } from '../data/balance';
 import { getCalendar } from './calendar';
 import { clampAssignments, type ClampedAssignments } from './commands';
-import { getSeasonDef, getWeatherDef } from './defs';
+import { getAnimalDef, getSeasonDef, getWeatherDef } from './defs';
+import { huntSuccessChance } from './hunting';
 import { getModifier } from './modifiers';
 import { averageEfficiency, getAgeStage } from './population';
 import type { Assignments, GameState } from './types';
@@ -11,8 +12,11 @@ export interface Production {
   hunt: number;
 }
 
-/** 採集・狩猟の食料。huntRoll は狩猟の乱数（期待値 1.0）。clamp 済みの割り振りを渡す */
-export function computeProduction(state: GameState, a: ClampedAssignments, huntRoll: number): Production {
+/**
+ * 採集・狩猟の食料。clamp 済みの割り振りを渡す。
+ * huntFactor は「狩りが成功したときの収穫」に掛ける値: 実際のターンでは 成功なら収穫の揺れ・失敗なら 0、見込みでは成功率。
+ */
+export function computeProduction(state: GameState, a: ClampedAssignments, huntFactor: number): Production {
   const season = getSeasonDef(getCalendar(state.week).season);
   const weather = getWeatherDef(state.weather);
   const eff = averageEfficiency(state);
@@ -25,9 +29,9 @@ export function computeProduction(state: GameState, a: ClampedAssignments, huntR
     a.gather * eff * BALANCE.gather.yieldPerPerson * season.gather * weather.gather * toolBonus * ab *
     getModifier(state.inventions, 'gather') * mig;
   const hunt =
-    a.hunt * eff * BALANCE.hunt.yieldPerPerson * season.hunt * weather.hunt * toolBonus *
+    a.hunt * eff * BALANCE.hunt.yieldPerPerson * getAnimalDef(state.prey).yield * season.hunt * weather.hunt * toolBonus *
     (BALANCE.hunt.abundanceBase + BALANCE.hunt.abundanceWeight * ab) *
-    getModifier(state.inventions, 'hunt') * huntRoll * mig;
+    getModifier(state.inventions, 'hunt') * huntFactor * mig;
   return { gather, hunt };
 }
 
@@ -44,13 +48,13 @@ export function computeConsumption(state: GameState): number {
   return base * factor * getModifier(state.inventions, 'consumption');
 }
 
-/** 今週の食料の見込み。狩猟の乱数は期待値、イベント・腐敗は含めない */
+/** 今週の食料の見込み。狩猟は 成功率 × 成功時の収穫、イベント・腐敗は含めない */
 export function forecastFood(
   state: GameState,
   assignments: Assignments,
 ): { production: number; consumption: number; net: number } {
   const a = clampAssignments(state, assignments);
-  const p = computeProduction(state, a, BALANCE.hunt.rollExpected);
+  const p = computeProduction(state, a, huntSuccessChance(state, a.hunt));
   const production = p.gather + p.hunt;
   const consumption = computeConsumption(state);
   return { production, consumption, net: production - consumption };

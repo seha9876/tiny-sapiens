@@ -1,21 +1,43 @@
-import { clampAssignments, getAssignableCount } from '../../core';
+import { clampAssignments, getAssignableCount, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
-import { canMigrateNow } from './helpers';
-import { draft, endTurn, game, inventionSheetOpen, setAssignment, type CommandKey } from '../store';
+import { canMigrateNow, stars } from './helpers';
+import { draft, endTurn, game, inventionSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
 
-interface Props {
-  onMigrate: () => void;
+function HuntInfo({ h }: { h: HuntPreview }) {
+  return (
+    <div class="hunt-info">
+      <Sprite id={`animal.${h.animal.id}`} size={44} title={h.animal.name} />
+      <div class="hunt-text">
+        <span>
+          今週の獲物: <b>{h.animal.name}</b> <span class="fauna-stars">{stars(h.animal.difficulty)}</span>
+        </span>
+        <small>
+          {h.hunters > 0 ? `成功率 ${h.successPercent}%` : `${h.needed}人以上で挑みたい`}
+          {h.shortHanded ? `（人手不足：${h.needed}人ほしい）` : ''}
+          {h.animal.fatal > 0 ? <b class="hunt-deadly"> ・命の危険あり</b> : null}
+        </small>
+      </div>
+    </div>
+  );
 }
 
-export function AssignPanel({ onMigrate }: Props) {
+function scoutNote(s: GameState): string {
+  if (s.migrationOptions.length > 0) return '移住先の候補が見つかった！';
+  return `偵察 ${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}`;
+}
+
+export function AssignPanel() {
   const s = game.value;
   if (!s) return null;
   const d = draft.value;
   const assignable = getAssignableCount(s);
   const rows = commands.filter((c) => c.id !== 'rest');
   // 休養の人数は core が出す（UI では数えない）
-  const remaining = clampAssignments(s, d).rest;
+  const clamped = clampAssignments(s, d);
+  const remaining = clamped.rest;
+  const hunt = previewHunt(s, clamped);
 
   return (
     <section class="assign">
@@ -33,8 +55,12 @@ export function AssignPanel({ onMigrate }: Props) {
             <li class="assign-row" key={c.id}>
               <Sprite id={`icon.cmd.${c.id}`} size={36} />
               <div class="assign-name">
-                <span>{c.name}</span>
+                <span>
+                  {c.name}
+                  {c.id === 'scout' ? <em class="scout-note">{scoutNote(s)}</em> : null}
+                </span>
                 <small>{c.description}</small>
+                {c.id === 'hunt' ? <HuntInfo h={hunt} /> : null}
               </div>
               <div class="stepper">
                 <button
@@ -67,8 +93,8 @@ export function AssignPanel({ onMigrate }: Props) {
             <Sprite id="icon.invention" size={22} /> 発明
           </button>
           {canMigrateNow(s) ? (
-            <button type="button" class="btn" onClick={onMigrate}>
-              <Sprite id="icon.migrate" size={22} /> 移住する
+            <button type="button" class="btn btn-migrate" onClick={() => (regionSheet.value = 'choose')}>
+              <Sprite id="icon.migrate" size={22} /> 移住先をえらぶ
             </button>
           ) : null}
         </div>

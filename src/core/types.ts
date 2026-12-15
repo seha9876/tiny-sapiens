@@ -12,6 +12,19 @@ export type InventionId =
   | 'fur_clothes'
   | 'pottery'
   | 'agriculture';
+export type AnimalId = 'rabbit' | 'deer' | 'boar' | 'wolf' | 'rhino' | 'mammoth' | 'bear' | 'tiger' | 'sloth';
+export type RegionId =
+  | 'riverside_forest'
+  | 'rocky_foothills'
+  | 'grassland'
+  | 'lakeside'
+  | 'quiet_valley'
+  | 'sea_cave'
+  | 'highland_woods'
+  | 'wetland'
+  | 'red_rocks'
+  | 'nut_hill'
+  | 'frozen_plain';
 
 // ---------- 状態 ----------
 
@@ -25,11 +38,19 @@ export interface Member {
 }
 
 export interface Region {
+  id: RegionId;
   name: string;
   /** 土地の豊かさ。0.3〜max */
   abundance: number;
   /** 回復の上限（移住したときの初期値） */
   maxAbundance: number;
+}
+
+/** 偵察で見つけた移住先の候補 */
+export interface RegionOption {
+  id: RegionId;
+  /** 移住したときの豊かさ（= 回復の上限） */
+  abundance: number;
 }
 
 export type GameStatus = 'playing' | 'won' | 'lost';
@@ -45,13 +66,15 @@ export type Assignments = Record<Exclude<CommandId, 'rest'>, number> & { rest?: 
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 1;
+  schemaVersion: 2;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
   week: number;
   /** 今週の天候（ターン開始時に判明している） */
   weather: WeatherId;
+  /** 今週、狩りで出会う獲物（ターン開始時に判明している） */
+  prey: AnimalId;
   members: Member[];
   nextMemberId: number;
   food: number;
@@ -60,6 +83,8 @@ export interface GameState {
   inventions: InventionId[];
   scoutProgress: number;
   region: Region;
+  /** 偵察ポイントがたまったときに見つかる移住先の候補。空なら未発見 */
+  migrationOptions: RegionOption[];
   /** true なら次のターンは移動中（採集・狩猟 ×0.3） */
   migrating: boolean;
   status: GameStatus;
@@ -114,6 +139,7 @@ export type ModifierTarget =
   | 'hunt'
   | 'craft'
   | 'huntInjury'
+  | 'huntSuccess'
   | 'consumption'
   | 'winterConsumption'
   | 'weatherDamage'
@@ -133,6 +159,39 @@ export interface InventionDef {
   modifiers: Modifier[];
   /** true ならこの発明で勝利 */
   victory?: boolean;
+}
+
+export interface AnimalDef {
+  id: AnimalId;
+  name: string;
+  description: string;
+  /** 狩りの難しさ（1〜5）。表示用 */
+  difficulty: number;
+  /** 狩りの成功率（実効人数が minHunters 以上のとき） */
+  success: number;
+  /** この実効人数に満たないと、成功率が人数に比例して下がる */
+  minHunters: number;
+  /** 成功したときの、実効人数 1 人あたりの食料の倍率（基本値 hunt.yieldPerPerson に掛ける） */
+  yield: number;
+  /** 狩人 1 人ごとのケガの確率 */
+  injury: number;
+  /** 狩人 1 人ごとの死亡の確率 */
+  fatal: number;
+  /** 出現しない季節（例: 冬眠） */
+  absentSeasons?: SeasonId[];
+}
+
+export interface RegionDef {
+  id: RegionId;
+  name: string;
+  description: string;
+  /** 移住したときの豊かさの範囲 */
+  abundanceMin: number;
+  abundanceMax: number;
+  /** true ならゲーム開始時の土地の候補 */
+  start?: boolean;
+  /** 出会う獲物と出現の重み */
+  fauna: { animal: AnimalId; weight: number }[];
 }
 
 export interface EventCondition {
