@@ -55,7 +55,7 @@ describe('3 通りの勝利', () => {
     const r = research(s, 'agriculture');
     expect(r.state.status).toBe('won');
     expect(r.state.victory).toBe('agriculture');
-    expect(r.state.wisdom).toBe(410);
+    expect(r.state.wisdom).toBe(350);
     expect(r.state.chronicle.at(-1)!.text).toBe('『農耕』を発明し、部族は新しい時代へ踏み出した。');
   });
   it('牧畜（犬と住居、毛皮 4）', () => {
@@ -90,11 +90,13 @@ describe('割引と前提', () => {
   it('犬の家畜化は wolf_pup のフラグで知恵が半分', () => {
     const s = base();
     s.inventions = ['stone_tools', 'spear'];
-    expect(getResearchCost(s, 'dog')).toMatchObject({ wisdom: 40, discounted: false });
+    expect(getResearchCost(s, 'dog')).toMatchObject({ wisdom: 75, discounted: false });
     s.wisdom = 20;
     expect(canResearch(s, 'dog')).toEqual({ ok: false, reason: '知恵が足りない' });
     s.flags = ['wolf_pup'];
-    expect(getResearchCost(s, 'dog')).toMatchObject({ wisdom: 20, baseWisdom: 40, discounted: true });
+    // 75 の半分 37.5 を切り上げて 38
+    expect(getResearchCost(s, 'dog')).toMatchObject({ wisdom: 38, baseWisdom: 75, discounted: true });
+    s.wisdom = 38;
     expect(canResearch(s, 'dog').ok).toBe(true);
     expect(research(s, 'dog').state.wisdom).toBe(0);
   });
@@ -221,7 +223,7 @@ describe('getInventionTree', () => {
     s.flags = ['wolf_pup'];
     s.materials.bone = 1;
     const all = Object.fromEntries(getInventionTree(s).flatMap((t) => t.inventions).map((i) => [i.id, i]));
-    expect(all.dog).toMatchObject({ wisdomCost: 20, baseWisdomCost: 40, discounted: true });
+    expect(all.dog).toMatchObject({ wisdomCost: 38, baseWisdomCost: 75, discounted: true });
     expect(all.bone_needle!.materials).toEqual([{ id: 'bone', name: '骨', amount: 3, enough: false }]);
     expect(all.bow!.materials[0]).toMatchObject({ amount: 2, enough: false });
   });

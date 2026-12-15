@@ -1,8 +1,9 @@
 import { INVENTION_TIERS, INVENTIONS, VICTORIES } from '../data/inventions';
 import { record } from './chronicle';
 import { getInventionDef } from './defs';
+import { difficultyOf } from './difficulty';
 import { findShortMaterial, getMaterialCosts, spendMaterials, type MaterialAmounts, type MaterialCostView } from './materials';
-import type { GameState, InventionId, LogEntry, TurnResult, VictoryId } from './types';
+import type { Difficulty, GameState, InventionId, LogEntry, TurnResult, VictoryId } from './types';
 
 export interface ResearchCost {
   /** 実際に必要な知恵（割引をふくむ） */
@@ -14,11 +15,13 @@ export interface ResearchCost {
   materials: MaterialAmounts | undefined;
 }
 
-/** 発明の実際のコスト。割引のフラグが立っていれば知恵のコストに mult を掛ける（切り上げ。素材は割り引かない） */
-export function getResearchCost(state: Pick<GameState, 'flags'>, id: InventionId): ResearchCost {
+/** 発明の実際のコスト。割引のフラグが立っていれば知恵のコストに mult を、さらに難易度の倍率を掛ける（切り上げ。素材は割り引かない） */
+export function getResearchCost(state: Pick<GameState, 'flags'> & { difficulty?: Difficulty }, id: InventionId): ResearchCost {
   const def = getInventionDef(id);
   const discounted = !!def.discount && state.flags.includes(def.discount.flag);
-  const wisdom = discounted ? Math.ceil(def.cost * def.discount!.mult) : def.cost;
+  // 割引と難易度の倍率を続けて掛け、最後に切り上げる（浮動小数の誤差で 1 増えないよう丸めてから）
+  const raw = def.cost * (discounted ? def.discount!.mult : 1) * difficultyOf(state).research;
+  const wisdom = Math.ceil(Math.round(raw * 1e6) / 1e6);
   return { wisdom, baseWisdom: def.cost, discounted, materials: def.materials };
 }
 

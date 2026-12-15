@@ -1,0 +1,47 @@
+// 実績（SPEC §12.3）。判定は純粋関数で、解除の記録（meta）は persistence が持つ。
+import { ACHIEVEMENTS, type AchievementDef } from '../data/achievements';
+import { BALANCE } from '../data/balance';
+import type { AchievementId, GameState } from './types';
+
+export function listAchievements(): AchievementDef[] {
+  return ACHIEVEMENTS;
+}
+
+export function getAchievementDef(id: AchievementId): AchievementDef | undefined {
+  return ACHIEVEMENTS.find((a) => a.id === id);
+}
+
+/** 越えた冬の数。冬は 1 年の最後の季節で、年が明けた（週が 1 年ぶん進んだ）ときに越えたことになる。全滅した週は数えない */
+export function wintersSurvived(state: Pick<GameState, 'week' | 'status' | 'members'>): number {
+  const year = BALANCE.calendar.weeksPerSeason * BALANCE.calendar.seasonsPerYear;
+  const n = Math.floor(state.week / year);
+  return state.status === 'lost' && state.members.length === 0 && state.week % year === 0 ? Math.max(0, n - 1) : n;
+}
+
+/** いまの state で満たしている実績すべて（解除済みかどうかは見ない） */
+export function checkAchievements(state: GameState): AchievementId[] {
+  const k = state.stats.kills;
+  const st = state.stats;
+  const won = state.status === 'won';
+  const winters = wintersSurvived(state);
+  const rules: Record<AchievementId, boolean> = {
+    first_winter: winters >= 1,
+    three_winters: winters >= 3,
+    perfect_winter: st.perfectWinters >= 1,
+    mammoth: (k.mammoth ?? 0) >= 1,
+    mammoth10: (k.mammoth ?? 0) >= 10,
+    tiger: (k.tiger ?? 0) >= 1,
+    big_family: st.peakPopulation >= 20,
+    master: st.maxSkillLevel >= BALANCE.named.levelExp.length,
+    partners: st.partnerships >= 1,
+    heir: st.inheritances >= 1,
+    win_agriculture: won && state.victory === 'agriculture',
+    win_pastoralism: won && state.victory === 'pastoralism',
+    win_village: won && state.victory === 'village',
+    fast: won && state.week < 120,
+    hard_win: won && state.difficulty === 'hard',
+    merge: st.merges >= 1,
+    defender: st.raidsRepelled >= 1,
+  };
+  return ACHIEVEMENTS.filter((a) => rules[a.id]).map((a) => a.id);
+}

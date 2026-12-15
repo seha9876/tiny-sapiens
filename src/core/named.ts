@@ -184,6 +184,7 @@ export function updatePartners(state: GameState, worked: ReadonlyMap<number, Wor
         if (weeks >= BALANCE.bond.weeksToPartner) {
           an.partnerId = b.id;
           bn.partnerId = a.id;
+          state.stats.partnerships += 1;
           log.push({ tone: 'good', text: `${a.name}と${b.name}は相棒になった。` });
           record(state, 'named', `${a.name}と${b.name}は相棒になった。`);
         }
@@ -195,12 +196,13 @@ export function updatePartners(state: GameState, worked: ReadonlyMap<number, Wor
   }
 }
 
-/** 経験値を足す。レベルが上がったらログに書く */
-export function gainExp(m: Member, work: WorkId, amount: number, log: LogEntry[]): void {
+/** 経験値を足す。レベルが上がったらログに書き、最高レベルの記録（stats.maxSkillLevel）も更新する */
+export function gainExp(state: Pick<GameState, 'stats'>, m: Member, work: WorkId, amount: number, log: LogEntry[]): void {
   if (!m.named || amount <= 0) return;
   const before = skillLevel(m.named.skills[work]);
   m.named.skills[work] += amount;
   const after = skillLevel(m.named.skills[work]);
+  state.stats.maxSkillLevel = Math.max(state.stats.maxSkillLevel, after);
   if (after > before) {
     log.push({ tone: 'good', text: `${m.name}の${workLabel(work)}の腕が上がった！（Lv${after}）` });
   }

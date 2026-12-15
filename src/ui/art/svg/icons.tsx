@@ -228,3 +228,19 @@ export function IconTribe(props: SvgProps) {
     </Svg>
   );
 }
+
+/** トロフィー: 実績の印（金色の杯。色を失った状態は CSS で薄くする） */
+export function IconTrophy(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <ellipse cx="16" cy="29" rx="8" ry="2" fill="#000" opacity="0.12" />
+      <path d="M8 6 H4 Q3 14 10 16" stroke="#d99a1e" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <path d="M24 6 H28 Q29 14 22 16" stroke="#d99a1e" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <path d="M7 4 H25 Q25 18 16 20 Q7 18 7 4 Z" fill="#ffd95a" stroke="#d99a1e" stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M10.5 7 Q10.5 13 14 16" stroke="#fff6c4" stroke-width="2" fill="none" stroke-linecap="round" />
+      <rect x="14" y="19" width="4" height="5" fill="#e8b42e" />
+      <rect x="9.5" y="24" width="13" height="4.5" rx="2" fill={p.wood} />
+      <circle cx="16" cy="12" r="2.2" fill="#fff6c4" opacity="0.9" />
+    </Svg>
+  );
+}

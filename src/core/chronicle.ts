@@ -97,6 +97,7 @@ function inheritSkill(state: GameState, rng: Rng, m: Member, log: LogEntry[]): v
   }
   log.push({ tone: 'good', text });
   record(state, 'named', text);
+  state.stats.inheritances += 1;
 }
 
 export interface ChronicleGroup {

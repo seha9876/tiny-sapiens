@@ -165,7 +165,7 @@ describe('素材: 発明', () => {
     const r = research(s, 'fur_clothes');
     expect(r.state.inventions).toContain('fur_clothes');
     expect(r.state.materials).toEqual({ hide: 2, bone: 3, herb: 2 });
-    expect(r.state.wisdom).toBe(75);
+    expect(r.state.wisdom).toBe(50);
     expect(s.materials.hide).toBe(8);
   });
 

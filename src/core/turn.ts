@@ -70,6 +70,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     if (huntOk) {
       for (const [id, n] of Object.entries(prey.drops) as [keyof typeof s.materials, number][]) s.materials[id] += n;
       const dropText = formatMaterials(prey.drops);
+      s.stats.kills[prey.id] = (s.stats.kills[prey.id] ?? 0) + 1;
       log.push({ tone: 'good', text: `${prey.name}をしとめた！ 食料 +${fmt(prod.hunt)}${dropText ? `（${dropText}）` : ''}`, scene: 'hunt', animal: prey.id, crew: heads.hunt, prelude: huntPrelude });
       if (prey.difficulty >= 4) {
         const names = groups.hunt.filter((m) => m.named).map((m) => m.name);
@@ -115,10 +116,10 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     for (const m of members) {
       if (!m.named || !s.members.includes(m)) continue;
       m.named.record.weeksWorked += 1;
-      gainExp(m, work, 1, log);
+      gainExp(s, m, work, 1, log);
       if (work === 'hunt' && huntOk) {
         m.named.record.kills[prey.id] = (m.named.record.kills[prey.id] ?? 0) + 1;
-        gainExp(m, 'hunt', BALANCE.named.huntSuccessExp, log);
+        gainExp(s, m, 'hunt', BALANCE.named.huntSuccessExp, log);
       }
     }
   }
@@ -275,6 +276,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     const text = lost > 0
       ? `${nth} 回目の冬を越えた！（冬のあいだに亡くなったのは ${lost} 人）`
       : '誰も欠けずに冬を越えた！';
+    if (lost === 0) s.stats.perfectWinters += 1;
     log.push({ tone: 'good', text, scene: 'season', crew: s.members.length, prelude: '長い冬が、終わろうとしている…' });
     // 冬の最後の週の出来事として残す
     record(s, 'winter', text, s.week - 1);

@@ -122,7 +122,7 @@ export const BALANCE = {
   migration: { yieldMult: 0.3 },
   /** 土地の危険度の目安。獲物の (ケガ率 + 死亡率 × fatalWeight) の加重平均がこの値以上なら「注意」「危険」 */
   danger: { fatalWeight: 4, caution: 0.07, danger: 0.16 },
-  event: { chance: 0.35 },
+  event: { chance: 0.37 },
   /** 迷い人などで加わる大人 */
   joiner: { ageMin: 60, ageMax: 200, health: 80 },
   initial: {

@@ -1,6 +1,7 @@
 import { BALANCE } from '../data/balance';
 import { getCalendar } from './calendar';
 import { clampAssignments, crewPower, headcount, type ClampedAssignments } from './commands';
+import { difficultyOf } from './difficulty';
 import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
 import { huntSuccessChance } from './hunting';
 import { getBonus, getModifier } from './modifiers';
@@ -71,7 +72,7 @@ export function computeConsumption(state: GameState, ctx: FoodContext = currentF
   }
   const factor =
     1 + (season.consumption - 1) * getModifier(state.inventions, 'winterConsumption') + weather.consumptionAdd;
-  return base * factor * getModifier(state.inventions, 'consumption');
+  return base * factor * getModifier(state.inventions, 'consumption') * difficultyOf(state).consumption;
 }
 
 /** 今週の食料の見込み。狩猟は 成功率 × 成功時の収穫、イベント・腐敗は含めない */

@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7 } from './setup';
+export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7, upgradeStateV8 } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -32,7 +32,7 @@ export { migrate, canMigrate, discardMigrationOptions } from './migration';
 export { previewHunt, getRegionInfo, type HuntPreview, type RegionInfo, type DangerLevel, type RichnessLevel } from './hunting';
 
 /** マスタデータの引き当て */
-export { getAnimalDef, getRegionDef } from './defs';
+export { getAnimalDef, getRegionDef, getWeatherDef } from './defs';
 
 /** 通算週 → { year, season, seasonName, weekOfSeason } */
 export { getCalendar } from './calendar';
@@ -73,3 +73,14 @@ export { getWinterOutlook, type WinterOutlook } from './winter';
 
 /** 近くの部族（SPEC §4.4）。TribesSheet 用の表示データ、交易の申し出と交易、仲の言葉 */
 export { getTribesView, getTradeOffers, trade, relationLabel, type TribeInfo, type TradeOffer, type TradeItem } from './tribes';
+
+/** 難易度（SPEC §12.1）とシード。seedFromText は「シードを指定」欄の文字をシードにする */
+export { getDifficultyDef, listDifficulties, seedFromText } from './difficulty';
+export type { DifficultyDef } from '../data/difficulty';
+
+/** スコア（SPEC §12.2） */
+export { computeScore, type ScoreItem, type ScoreResult } from './score';
+
+/** 実績（SPEC §12.3）。checkAchievements は今の state で満たしているものすべて */
+export { checkAchievements, listAchievements, getAchievementDef, wintersSurvived } from './achievements';
+export type { AchievementDef } from '../data/achievements';

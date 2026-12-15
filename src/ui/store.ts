@@ -1,7 +1,12 @@
 import { signal } from '@preact/signals';
 import {
   advanceTurn,
+  checkAchievements,
   clampAssignments,
+  computeScore,
+  seedFromText,
+  type AchievementId,
+  type Difficulty,
   isAwaitingChoice,
   migrate,
   newGame as createGame,
@@ -20,6 +25,7 @@ import {
   type Scene,
   type TurnResult,
 } from '../core';
+import { loadMeta, recordBest, unlockAchievements, type Meta } from '../persistence/meta';
 import { clearAllData, clearSave, loadGame, saveGame } from '../persistence/save';
 
 export type Screen = 'title' | 'game' | 'end';
@@ -45,6 +51,14 @@ export const namedSheetOpen = signal(false);
 export const regionSheet = signal<'here' | 'choose' | null>(null);
 /** タイトル画面が「つづきから」を出すかどうか */
 export const saveExists = signal(loadGame() !== null);
+/** セーブとは別に残す記録（解除した実績・難易度ごとの最高点） */
+export const meta = signal<Meta>(loadMeta());
+/** 解除したばかりで、まだトーストに出していない実績（先頭から順に出す） */
+export const achievementToasts = signal<AchievementId[]>([]);
+/** 実績シート（タイトル画面）を開いているか */
+export const achievementsSheetOpen = signal(false);
+/** 今回のゲームの終了で、その難易度の最高点を更新したか */
+export const newBest = signal(false);
 
 function resetDraft(state: GameState) {
   draft.value = clampAssignments(state, state.lastAssignments);
@@ -63,16 +77,48 @@ function showOrFinish(log: LogEntry[]) {
   else if (s && s.status !== 'playing') screen.value = 'end';
 }
 
+/** 状態が変わったあと: 実績を判定して meta に足し、ゲームが終わったら最高点を更新する */
+function trackProgress(prev: GameState | null, state: GameState) {
+  const unlocked = unlockAchievements(meta.value, checkAchievements(state), Date.now());
+  meta.value = unlocked.meta;
+  if (unlocked.added.length > 0) achievementToasts.value = [...achievementToasts.value, ...unlocked.added];
+  if (state.status !== 'playing' && prev?.status === 'playing') {
+    const best = recordBest(meta.value, state.difficulty, computeScore(state).total);
+    meta.value = best.meta;
+    newBest.value = best.isNewBest;
+  }
+}
+
+/** 先頭のトーストを消す */
+export function dismissAchievementToast() {
+  achievementToasts.value = achievementToasts.value.slice(1);
+}
+
+/** 文字をクリップボードへ写す。できなかったら false（何も起こさない） */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function apply(result: TurnResult) {
+  const prev = game.value;
   commit(result.state);
+  trackProgress(prev, result.state);
   resetDraft(result.state);
   const scenes = toScenes(result.log);
   playback.value = scenes.length > 0 ? scenes : null;
   showOrFinish(result.log);
 }
 
-export function newGame() {
-  const state = createGame(Date.now() % 2147483647);
+/** はじめから。seedText が空ならランダムなシード、あればその文字からシードを作る */
+export function newGame(difficulty: Difficulty = 'normal', seedText = '') {
+  const seed = seedText.trim() === '' ? Date.now() % 2147483647 : seedFromText(seedText);
+  const state = createGame(seed, difficulty);
+  newBest.value = false;
   clearSave();
   pendingLog.value = [];
   playback.value = null;
@@ -178,6 +224,9 @@ export function closeResult() {
 /** タイトル画面から: このゲームの保存データをすべて消す */
 export function deleteAllData() {
   clearAllData();
+  // 実績・最高点も一緒に消える（キーが同じ接頭辞のため）
+  meta.value = loadMeta();
+  achievementToasts.value = [];
   saveExists.value = false;
   game.value = null;
   pendingLog.value = [];

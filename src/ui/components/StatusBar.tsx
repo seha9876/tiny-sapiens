@@ -1,5 +1,4 @@
-import { forecastFood, getCalendar, getMaterialDef, getRegionInfo, type MaterialId } from '../../core';
-import { WEATHERS as weathers } from '../../data/weather';
+import { forecastFood, getCalendar, getMaterialDef, getRegionInfo, type MaterialId, getWeatherDef } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { chronicleSheetOpen, draft, game, regionSheet, tribesSheetOpen } from '../store';
 
@@ -9,7 +8,7 @@ export function StatusBar() {
   const s = game.value;
   if (!s) return null;
   const cal = getCalendar(s.week);
-  const weather = weathers.find((w) => w.id === s.weather);
+  const weather = getWeatherDef(s.weather);
   const net = forecastFood(s, draft.value).net;
   const netText = `${net >= 0 ? '+' : ''}${net.toFixed(1)}/週`;
   const netClass = net > 0.05 ? 'pos' : net < -0.05 ? 'neg' : '';

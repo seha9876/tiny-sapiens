@@ -3,6 +3,7 @@ import { EVENTS } from '../data/events';
 import { getCalendar } from './calendar';
 import { onDeath, record } from './chronicle';
 import { clampAssignments, headcounts, type ClampedAssignments } from './commands';
+import { difficultyOf } from './difficulty';
 import { rollRegionOptions } from './hunting';
 import { findShortMaterial } from './materials';
 import { getRegionDef, getTribeDef } from './defs';
@@ -137,6 +138,7 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ct
       if (!ctx.tribeId) break;
       record(s, 'tribe', `${getTribeDef(ctx.tribeId).name}と合流して、ひとつの部族になった。`);
       removeNeighbor(s, ctx.tribeId);
+      s.stats.merges += 1;
       break;
     }
     case 'meetTribe':
@@ -160,6 +162,7 @@ function applyRaidFight(s: GameState, rng: Rng, log: LogEntry[], ctx: EffectCont
   const name = getTribeDef(id).name;
   if (chance(rng, raidWinChance(s, id, ctx.a))) {
     applyRaidWin(s, id);
+    s.stats.raidsRepelled += 1;
     log.push({ tone: 'good', text: `${name}を追い払った！ しばらくは近づいてこないだろう。`, scene: 'event' });
     record(s, 'tribe', `${name}の略奪を追い払った。`);
     return;
@@ -193,7 +196,7 @@ export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssi
 /**
  * 確率でイベントを 1 件抽選する。選択式なら pendingEvent にするだけで、効果は resolveEvent で適用する。
  * 乱数の順番（部族のイベントがなければ従来どおり 2 回だけ）:
- *  1. 発生するか（35%）
+ *  1. 発生するか（37%）
  *  2. 条件を満たすイベントそれぞれについて、部族のイベントなら相手を 1 つ選ぶ（イベントの並び順に 1 回ずつ）。
  *     相手の候補（出会っていて条件を満たす部族）がいなければ、そのイベントはここに残らない
  *  3. （イベント, 相手）の組を重みで 1 回抽選。略奪（warlikeBoost）は、相手が好戦的なら重みが 2 倍
@@ -204,8 +207,9 @@ export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: Lo
     def,
     tribe: def.condition?.tribe ? pick(rng, eligibleNeighbors(s, def.condition.tribe)) : undefined,
   }));
+  const diff = difficultyOf(s);
   const weightOf = (c: { def: EventDef; tribe?: Neighbor }) =>
-    c.def.weight * (c.def.warlikeBoost && c.tribe && getTribeDef(c.tribe.id).temperament === 'warlike' ? BALANCE.tribe.warlikeWeightMult : 1);
+    c.def.weight * (c.def.bad ? diff.badEvent : 1) * (c.def.id === 'tribe_raid' ? diff.raid : 1) * (c.def.warlikeBoost && c.tribe && getTribeDef(c.tribe.id).temperament === 'warlike' ? BALANCE.tribe.warlikeWeightMult : 1);
   const picked = weightedPick(rng, candidates, weightOf);
   if (!picked) return;
   const { def, tribe } = picked;

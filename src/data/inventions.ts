@@ -67,50 +67,50 @@ export const INVENTIONS: InventionDef[] = [
   // ---------- 段 3: 腕をみがく ----------
   {
     id: 'fur_clothes', name: '毛皮の服', description: '獲物の毛皮をまとう。冬の寒さがぐっと楽になる。',
-    tier: 3, cost: 25, requires: ['fire', 'bone_needle'], materials: { hide: 6 },
+    tier: 3, cost: 50, requires: ['fire', 'bone_needle'], materials: { hide: 6 },
     modifiers: [{ target: 'winterConsumption', mult: 0.6 }, { target: 'weatherDamage', mult: 0.5 }],
   },
   {
     id: 'bow', name: '弓', description: '矢を放って遠くの獲物をねらう。狩りが成功しやすく、ケガも減る。',
-    tier: 3, cost: 35, requires: ['spear'], materials: { bone: 2 },
+    tier: 3, cost: 70, requires: ['spear'], materials: { bone: 2 },
     modifiers: [{ target: 'hunt', mult: 1.1 }, { target: 'huntSuccess', mult: 1.15 }, { target: 'huntInjury', mult: 0.7 }],
   },
   {
     id: 'pottery', name: '土器', description: '食料をしまっておける器。備蓄が腐りにくくなる。',
-    tier: 3, cost: 30, requires: ['fire'],
+    tier: 3, cost: 60, requires: ['fire'],
     modifiers: [{ target: 'spoilage', mult: 0.4 }],
   },
   {
     id: 'dog', name: '犬の家畜化', description: 'オオカミの子を育てて、頼れる相棒にする。狩りも偵察もはかどる。',
-    tier: 3, cost: 40, requires: ['spear'],
+    tier: 3, cost: 75, requires: ['spear'],
     discount: { flag: 'wolf_pup', mult: 0.5 },
     modifiers: [{ target: 'huntSuccess', mult: 1.15 }, { target: 'huntInjury', mult: 0.8 }, { target: 'scout', mult: 1.3 }],
   },
   {
     id: 'cave_painting', name: '壁画', description: '洞窟の壁に、狩りやくらしの絵をえがく。見るたびに、みんなの知恵が深まる。',
-    tier: 3, cost: 30, requires: ['fire'],
+    tier: 3, cost: 65, requires: ['fire'],
     modifiers: [], bonuses: [{ type: 'wisdomPerWeek', amount: 0.5 }],
   },
   // ---------- 段 4: 住まい ----------
   {
     id: 'shelter', name: '住居', description: '骨組みに毛皮をかけた、しっかりした住まい。風も雪もしのげる。',
-    tier: 4, cost: 45, requires: ['bone_needle', 'fire'], materials: { hide: 8, bone: 6 },
+    tier: 4, cost: 90, requires: ['bone_needle', 'fire'], materials: { hide: 8, bone: 6 },
     modifiers: [{ target: 'weatherDamage', mult: 0.6 }, { target: 'winterConsumption', mult: 0.8 }],
   },
   // ---------- 段 5: 新しい時代（勝利） ----------
   {
     id: 'agriculture', name: '農耕', description: '種をまいて育てる。部族は新石器時代へ踏み出す。',
-    tier: 5, cost: 90, requires: ['pottery', 'herbalism'],
+    tier: 5, cost: 150, requires: ['pottery', 'herbalism'],
     modifiers: [], victory: 'agriculture',
   },
   {
     id: 'pastoralism', name: '牧畜', description: '獣を飼いならし、群れとともに暮らす。部族は牧畜の民になる。',
-    tier: 5, cost: 90, requires: ['dog', 'shelter'], materials: { hide: 4 },
+    tier: 5, cost: 125, requires: ['dog', 'shelter'], materials: { hide: 4 },
     modifiers: [], victory: 'pastoralism',
   },
   {
     id: 'village', name: '村づくり', description: '大勢で力を合わせて住まいを並べる。部族は、はじまりの村をつくる。',
-    tier: 5, cost: 80, requires: ['shelter', 'cave_painting'], materials: { hide: 10, bone: 10 },
+    tier: 5, cost: 110, requires: ['shelter', 'cave_painting'], materials: { hide: 10, bone: 10 },
     minPopulation: 15,
     modifiers: [], victory: 'village',
   },

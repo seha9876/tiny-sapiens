@@ -1,9 +1,9 @@
-import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7, type GameState } from '../core';
+import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7, upgradeStateV8, type GameState } from '../core';
 
 /** このゲームが localStorage に書くキーはすべてこの接頭辞で始める */
 export const STORAGE_PREFIX = 'tiny-sapiens/';
 export const SAVE_KEY = `${STORAGE_PREFIX}save/v1`;
-export const CURRENT_SAVE_VERSION = 8;
+export const CURRENT_SAVE_VERSION = 9;
 
 export interface SaveData {
   version: number;
@@ -20,6 +20,7 @@ export interface SaveData {
  * v5 → v6: 勝ち方 victory を足す（勝っていれば農耕）。
  * v6 → v7: ネームドに性格を抽選して付ける（相棒・親・悲しみ・継承は空）。
  * v7 → v8: 近くの部族 neighbors を空で足す。
+ * v8 → v9: 難易度（ふつう）・シード（0）・実績用の stats を足す。
  */
 export const migrations: Record<number, (data: SaveData) => SaveData> = {
   1: (d) => ({ ...d, version: 2, state: upgradeStateV1(d.state) as unknown as GameState }),
@@ -28,7 +29,8 @@ export const migrations: Record<number, (data: SaveData) => SaveData> = {
   4: (d) => ({ ...d, version: 5, state: upgradeStateV4(d.state) as unknown as GameState }),
   5: (d) => ({ ...d, version: 6, state: upgradeStateV5(d.state) as unknown as GameState }),
   6: (d) => ({ ...d, version: 7, state: upgradeStateV6(d.state) as unknown as GameState }),
-  7: (d) => ({ ...d, version: 8, state: upgradeStateV7(d.state) }),
+  7: (d) => ({ ...d, version: 8, state: upgradeStateV7(d.state) as unknown as GameState }),
+  8: (d) => ({ ...d, version: 9, state: upgradeStateV8(d.state) }),
 };
 
 function getStorage(): Storage | null {
@@ -52,7 +54,7 @@ function upgrade(raw: unknown): SaveData | null {
     data = step(data);
   }
   if (data.version !== CURRENT_SAVE_VERSION) return null;
-  if (!isRecord(data.state) || data.state.schemaVersion !== 8) return null;
+  if (!isRecord(data.state) || data.state.schemaVersion !== 9) return null;
   return data;
 }
 

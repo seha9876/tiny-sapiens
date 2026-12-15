@@ -7,7 +7,7 @@ export const EVENTS: EventDef[] = [
     outcomes: [{ text: '木の実がたわわに実っていた！みんなで拾い集めた。', tone: 'good', effects: [{ type: 'food', amount: 15 }, { type: 'abundance', amount: 0.1 }] }],
   },
   {
-    id: 'beast_attack', title: '獣の襲来', weight: 8, condition: { minPopulation: 3 },
+    id: 'beast_attack', title: '獣の襲来', weight: 8, bad: true, condition: { minPopulation: 3 },
     text: '大きな獣が、野営地に近づいてきた！どうする？',
     outcomes: [],
     choices: [
@@ -26,7 +26,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'plague', title: '流行り病', weight: 5, condition: { minWeek: 24, minPopulation: 3 },
+    id: 'plague', title: '流行り病', weight: 5, bad: true, condition: { minWeek: 24, minPopulation: 3 },
     outcomes: [
       { when: { hasInvention: 'fire' }, text: '病がはやったけれど、火のおかげで軽くすんだ。', tone: 'bad', effects: [{ type: 'healthAll', amount: -5 }] },
       { text: '病がはやって、みんなの具合が悪くなった…。', tone: 'bad', effects: [{ type: 'healthAll', amount: -12 }] },
@@ -52,7 +52,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'flood', title: '川の氾濫', weight: 5, condition: { seasons: ['spring', 'summer'] },
+    id: 'flood', title: '川の氾濫', weight: 5, bad: true, condition: { seasons: ['spring', 'summer'] },
     text: '大雨で川がふくれあがって、野営地に水が迫ってきた！',
     outcomes: [],
     choices: [
@@ -90,7 +90,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'tool_break', title: '道具の破損', weight: 6, condition: { minTools: 1 },
+    id: 'tool_break', title: '道具の破損', weight: 6, bad: true, condition: { minTools: 1 },
     outcomes: [{ text: '使っていた道具が割れてしまった。', tone: 'bad', effects: [{ type: 'tools', amount: -1 }] }],
   },
   {
@@ -112,7 +112,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'bitter_night', title: '極寒の夜', weight: 10, condition: { seasons: ['winter'] },
+    id: 'bitter_night', title: '極寒の夜', weight: 10, bad: true, condition: { seasons: ['winter'] },
     outcomes: [
       { when: { hasInvention: 'fur_clothes' }, text: '凍える夜だったけれど、毛皮の服のおかげでへっちゃらだった。', tone: 'info', effects: [] },
       { text: '凍えるような夜で、みんなの体力が削られた…。', tone: 'bad', effects: [{ type: 'healthAll', amount: -10 }] },
@@ -200,7 +200,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'storm_warning', title: '嵐の前ぶれ', weight: 5, condition: { seasons: ['summer', 'autumn'] },
+    id: 'storm_warning', title: '嵐の前ぶれ', weight: 5, bad: true, condition: { seasons: ['summer', 'autumn'] },
     text: '西の空が黒くなってきた。風も強くなってきた。嵐がくるかもしれない。',
     outcomes: [],
     choices: [
@@ -251,7 +251,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'cold_wind', title: '冷たい風', weight: 6, condition: { seasons: ['winter'] },
+    id: 'cold_wind', title: '冷たい風', weight: 6, bad: true, condition: { seasons: ['winter'] },
     text: '北から冷たい風が吹きつけてきた。みんな身をちぢめている。',
     outcomes: [],
     choices: [
@@ -412,7 +412,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'tribe_quarrel', title: 'いざこざ', weight: 4, condition: { tribe: {} },
+    id: 'tribe_quarrel', title: 'いざこざ', weight: 4, bad: true, condition: { tribe: {} },
     text: '{tribe}との間で、獲物の取りあいからいざこざが起きた。',
     outcomes: [],
     choices: [

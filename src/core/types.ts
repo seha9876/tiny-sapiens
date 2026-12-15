@@ -117,10 +117,47 @@ export interface RegionOption {
 
 export type GameStatus = 'playing' | 'won' | 'lost';
 
+/** 難易度（SPEC §12.1） */
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
+/** 実績の id（SPEC §12.3） */
+export type AchievementId =
+  | 'first_winter'
+  | 'three_winters'
+  | 'perfect_winter'
+  | 'mammoth'
+  | 'mammoth10'
+  | 'tiger'
+  | 'big_family'
+  | 'master'
+  | 'partners'
+  | 'heir'
+  | 'win_agriculture'
+  | 'win_pastoralism'
+  | 'win_village'
+  | 'fast'
+  | 'hard_win'
+  | 'merge'
+  | 'defender';
+
 export interface GameStats {
   births: number;
   deaths: number;
   peakPopulation: number;
+  /** しとめた獲物ごとの回数（狩りの成功 1 回につき 1） */
+  kills: Partial<Record<AnimalId, number>>;
+  /** ネームドの腕前の最高レベル */
+  maxSkillLevel: number;
+  /** 相棒ができた回数 */
+  partnerships: number;
+  /** 腕前を子が受け継いだ回数 */
+  inheritances: number;
+  /** 誰も亡くさずに冬を越えた回数 */
+  perfectWinters: number;
+  /** ほかの部族と合流した回数 */
+  merges: number;
+  /** 略奪を迎え撃って追い払った回数 */
+  raidsRepelled: number;
 }
 
 /** 割り振り。ネームド以外の人数だけを表す。rest は省略可（残りは自動で休養） */
@@ -128,7 +165,11 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 8;
+  schemaVersion: 9;
+  /** 難易度（SPEC §12.1） */
+  difficulty: Difficulty;
+  /** 新しいゲームを作ったときのシード（表示・共有用。乱数の進みは rngState） */
+  seed: number;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -421,6 +462,8 @@ export interface EventDef {
   title: string;
   weight: number;
   condition?: EventCondition;
+  /** true なら悪いイベント。難易度で重みが変わる（SPEC §12.1） */
+  bad?: boolean;
   /** true なら、相手の部族が好戦的なとき重みが BALANCE.tribe.warlikeWeightMult 倍になる（略奪用） */
   warlikeBoost?: boolean;
   /** 選択式の説明文。部族のイベントでは {tribe} が相手の名前になる */
