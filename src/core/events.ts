@@ -38,7 +38,7 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
         const target = pick(rng, s.members.filter((m) => !m.injured));
         if (!target) break;
         target.injured = true;
-        log.push({ tone: 'bad', text: `${target.name}がケガをした。` });
+        log.push({ tone: 'bad', text: `${target.name}がケガをした。`, scene: 'event' });
       }
       break;
     }
@@ -47,7 +47,7 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
         const target = pick(rng, s.members);
         if (!target) break;
         removeMember(s, target.id);
-        log.push({ tone: 'bad', text: `${target.name}が亡くなった。` });
+        log.push({ tone: 'bad', text: `${target.name}が亡くなった。`, scene: 'event' });
       }
       break;
     }
@@ -61,7 +61,7 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
           int(rng, BALANCE.joiner.ageMin, BALANCE.joiner.ageMax),
           BALANCE.joiner.health,
         );
-        log.push({ tone: 'good', text: `${m.name}が仲間に加わった。` });
+        log.push({ tone: 'good', text: `${m.name}が仲間に加わった。`, scene: 'event' });
       }
       break;
     }
@@ -78,7 +78,7 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
 export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssignments, log: LogEntry[]): void {
   const outcome = def.outcomes.find((o) => meetsCondition(s, o.when, a));
   if (!outcome) return;
-  log.push({ tone: outcome.tone, text: `【${def.title}】${outcome.text}` });
+  log.push({ tone: outcome.tone, text: `【${def.title}】${outcome.text}`, scene: 'event', prelude: '……おや？' });
   for (const e of outcome.effects) applyEffect(s, rng, e, log);
 }
 

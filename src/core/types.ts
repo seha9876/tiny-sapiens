@@ -97,9 +97,19 @@ export interface GameState {
 
 export type LogTone = 'info' | 'good' | 'bad' | 'event';
 
+export type SceneKind = 'gather' | 'hunt' | 'craft' | 'scout' | 'hunger' | 'weather' | 'event' | 'death' | 'birth';
+
 export interface LogEntry {
   tone: LogTone;
   text: string;
+  /** あれば演出で場面として出す。なければ一覧にだけ出る */
+  scene?: SceneKind;
+  /** 溜めのあいだに出す文（あれば場面の先頭） */
+  prelude?: string;
+  /** 狩りの場面で描く獲物 */
+  animal?: AnimalId;
+  /** 場面に描く人数（狩人・採集者など） */
+  crew?: number;
 }
 
 export interface TurnResult {

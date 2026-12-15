@@ -3,6 +3,7 @@ import { InventionSheet } from '../components/InventionSheet';
 import { RegionSheet } from '../components/RegionSheet';
 import { ResultSheet } from '../components/ResultSheet';
 import { StatusBar } from '../components/StatusBar';
+import { TurnPlayback } from '../components/TurnPlayback';
 import { TribeView } from '../components/TribeView';
 
 export function GameScreen() {
@@ -14,6 +15,7 @@ export function GameScreen() {
       <InventionSheet />
       <RegionSheet />
       <ResultSheet />
+      <TurnPlayback />
     </div>
   );
 }

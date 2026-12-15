@@ -9,7 +9,9 @@ import {
   type Assignments,
   type GameState,
   type InventionId,
+  toScenes,
   type LogEntry,
+  type Scene,
   type TurnResult,
 } from '../core';
 import { clearAllData, clearSave, loadGame, saveGame } from '../persistence/save';
@@ -21,6 +23,8 @@ export const game = signal<GameState | null>(null);
 export const draft = signal<Assignments>({ gather: 0, hunt: 0, craft: 0, scout: 0 });
 /** 結果シートに出す未読のログ。空でなければシートを開く */
 export const pendingLog = signal<LogEntry[]>([]);
+/** ターン結果の演出（場面の列）。null でなければ再生中 */
+export const playback = signal<Scene[] | null>(null);
 export const screen = signal<Screen>('title');
 export const inventionSheetOpen = signal(false);
 /** 'here' = 今いる土地の情報、'choose' = 移住先を選ぶ */
@@ -48,6 +52,8 @@ function showOrFinish(log: LogEntry[]) {
 function apply(result: TurnResult) {
   commit(result.state);
   resetDraft(result.state);
+  const scenes = toScenes(result.log);
+  playback.value = scenes.length > 0 ? scenes : null;
   showOrFinish(result.log);
 }
 
@@ -55,6 +61,7 @@ export function newGame() {
   const state = createGame(Date.now() % 2147483647);
   clearSave();
   pendingLog.value = [];
+  playback.value = null;
   inventionSheetOpen.value = false;
   regionSheet.value = null;
   commit(state);
@@ -71,6 +78,7 @@ export function continueGame() {
   game.value = state;
   resetDraft(state);
   pendingLog.value = [];
+  playback.value = null;
   inventionSheetOpen.value = false;
   regionSheet.value = null;
   screen.value = state.status === 'playing' ? 'game' : 'end';
@@ -110,9 +118,15 @@ export function doDiscardMigrationOptions() {
   apply(discardMigrationOptions(s));
 }
 
+/** 演出を終えて一覧シートを出す */
+export function finishPlayback() {
+  playback.value = null;
+}
+
 /** 結果シートを閉じる。ゲーム終了なら終了画面へ */
 export function closeResult() {
   pendingLog.value = [];
+  playback.value = null;
   const s = game.value;
   if (s && s.status !== 'playing') screen.value = 'end';
 }
@@ -123,6 +137,7 @@ export function deleteAllData() {
   saveExists.value = false;
   game.value = null;
   pendingLog.value = [];
+  playback.value = null;
 }
 
 /** 終了画面から: セーブを消してタイトルへ */
@@ -131,5 +146,6 @@ export function backToTitle() {
   saveExists.value = false;
   game.value = null;
   pendingLog.value = [];
+  playback.value = null;
   screen.value = 'title';
 }

@@ -1,9 +1,9 @@
 import { BottomSheet } from './BottomSheet';
-import { closeResult, pendingLog } from '../store';
+import { closeResult, pendingLog, playback } from '../store';
 
 export function ResultSheet() {
   const log = pendingLog.value;
-  if (log.length === 0) return null;
+  if (log.length === 0 || playback.value !== null) return null;
   return (
     <BottomSheet
       title="今週のできごと"
