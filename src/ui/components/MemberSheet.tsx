@@ -4,6 +4,21 @@ import { Sprite } from '../art/Sprite';
 import { BottomSheet } from './BottomSheet';
 import { game, memberSheet } from '../store';
 
+/** 相手の名前。押すとその人の MemberSheet に移る */
+function Relatives({ label, list }: { label: string; list: { id: number; name: string }[] }) {
+  if (list.length === 0) return null;
+  return (
+    <li>
+      <span>{label}</span>
+      {list.map((r) => (
+        <button type="button" class="rel-link" key={r.id} onClick={() => (memberSheet.value = r.id)}>
+          {r.name}
+        </button>
+      ))}
+    </li>
+  );
+}
+
 const STAGE_LABELS = { child: '子ども', adult: '大人', elder: '老人' } as const;
 
 /** メンバーの詳細。ネームドは仕事ごとの腕前と戦績も出す */
@@ -45,8 +60,28 @@ export function MemberSheet() {
             {d.injured ? <b class="member-injured"> ・ケガをしている</b> : null}
           </span>
           {d.named ? <span>今の仕事: <b>{jobName}</b></span> : null}
+          {d.trait ? <span>性格: <b>{d.trait.name}</b></span> : null}
+          {d.griefWeeks > 0 ? <b class="member-injured">深い悲しみ（あと {d.griefWeeks} 週）</b> : null}
         </div>
       </div>
+      {d.trait ? <p class="sheet-note">{d.trait.description}</p> : null}
+
+      {d.partner || d.parents.length > 0 || d.children.length > 0 || d.heir ? (
+        <>
+          <h3 class="member-h">きずな</h3>
+          <ul class="rel-list">
+            {d.partner ? <Relatives label="相棒" list={[d.partner]} /> : null}
+            <Relatives label="親" list={d.parents} />
+            <Relatives label="子" list={d.children} />
+            {d.heir ? (
+              <li>
+                <span>受け継ぐ腕前</span>
+                <b>{d.heir.label} Lv{d.heir.level}</b>
+              </li>
+            ) : null}
+          </ul>
+        </>
+      ) : null}
 
       {d.named ? (
         <>

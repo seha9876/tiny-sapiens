@@ -40,7 +40,12 @@ export const BALANCE = {
     /** 昇格したときの得意な仕事の最初のレベル */
     specialtyStartLevel: 2,
   },
+  /** 絆と悲しみ（SPEC §3.2）。相棒は同じ仕事で働いた連続の週が weeksToPartner になるとできる */
+  bond: { weeksToPartner: 8, workMult: 1.1 },
+  grief: { weeks: 4, efficiencyMult: 0.7 },
   gather: { yieldPerPerson: 1.7, abundanceCostPerPerson: 0.01 },
+  /** 素材。薬草は 実効人数 × herbPerPerson × 季節の採集係数（移動中は ×migration.yieldMult） */
+  materials: { herbPerPerson: 0.15, herbCureChance: 0.7, herbPerInjured: 1, herbLogMin: 0.1 },
   hunt: {
     /** 成功したときの、実効人数 1 人あたりの食料（獲物の yield を掛ける） */
     yieldPerPerson: 2.5,
@@ -70,6 +75,45 @@ export const BALANCE = {
     starvationSpread: 0.5,
   },
   spoilage: 0.03,
+  /** 近くの部族（SPEC §4.4） */
+  tribe: {
+    /** 偵察の候補が出たとき、まだ出会っていない部族と出会う確率 */
+    meetChance: 0.5,
+    /** 仲の範囲と、言葉の段階のしきい値（未満）。敵対 < hostile ≤ 冷たい < cold ≤ ふつう < normal ≤ 友好 < friendly ≤ 親友 */
+    relation: { min: -100, max: 100, hostile: -40, cold: 0, normal: 30, friendly: 60 },
+    /** 毎週、仲が落ち着く仲へ近づく量 */
+    settleStep: 1,
+    /** 移住のとき、仲が残る割合と、離ればなれになる確率 */
+    migration: { relationKeep: 0.5, separateChance: 0.5 },
+    /** 好戦的な相手のとき、略奪の重みに掛ける倍率 */
+    warlikeWeightMult: 2,
+    /** 迎え撃ち。守りの力 = 狩猟 × hunt + 偵察 × scout + そのほかの働ける大人 × other（武器があれば、それぞれ weaponMult 倍） */
+    raid: {
+      hunt: 1.0, scout: 0.7, other: 0.3,
+      weapons: ['spear', 'bow'],
+      weaponMult: 1.2,
+      /** 勝つ確率 = clamp(守り ÷ (守り + 相手の強さ × strengthCoef), minChance, maxChance) */
+      strengthCoef: 0.6, minChance: 0.1, maxChance: 0.9,
+      /** 勝ったら: 相手の強さ −winStrength（最低 minStrength）、仲 +winRelation */
+      winStrength: 2, minStrength: 2, winRelation: 5,
+      /** 負けたら: ケガ人、死亡の確率、食料の増減（%）、仲 */
+      loseInjured: 2, loseDeathChance: 0.3, loseFoodPercent: -20, loseRelation: -5,
+    },
+    /** 交易。比率 r = 1 + 仲 ÷ relationDivisor */
+    trade: {
+      minRelation: 0,
+      relationDivisor: 200,
+      /** 渡す素材の数（申し出 1・2） */
+      materialBatch: 2,
+      /** 食料に換える 1 個あたりの食料: 好む素材 / それ以外 */
+      likedFood: 6, otherFood: 3.5,
+      /** 食料を渡して好む素材を受け取る（申し出 3）。素材 = round(materialReturn × r) */
+      foodBatch: 15, materialReturn: 2,
+      relationGain: 2,
+    },
+  },
+  /** 年代記の最大件数。超えたら founding を残して古い順に捨てる */
+  chronicle: { max: 300 },
   abundance: {
     min: 0.3,
     regrowthPerWeek: 0.02,
@@ -78,7 +122,7 @@ export const BALANCE = {
   migration: { yieldMult: 0.3 },
   /** 土地の危険度の目安。獲物の (ケガ率 + 死亡率 × fatalWeight) の加重平均がこの値以上なら「注意」「危険」 */
   danger: { fatalWeight: 4, caution: 0.07, danger: 0.16 },
-  event: { chance: 0.35 },
+  event: { chance: 0.37 },
   /** 迷い人などで加わる大人 */
   joiner: { ageMin: 60, ageMax: 200, health: 80 },
   initial: {
@@ -94,5 +138,6 @@ export const BALANCE = {
     food: 30,
     tools: 2,
     wisdom: 0,
+    materials: { hide: 0, bone: 0, herb: 0 },
   },
 } as const;

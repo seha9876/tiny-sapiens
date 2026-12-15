@@ -1,4 +1,4 @@
-import { clampAssignments, getAssignableCount, getNamedAssignedCounts, getNamedRows, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
@@ -17,6 +17,12 @@ function HuntInfo({ h }: { h: HuntPreview }) {
           {h.hunters > 0 ? `成功率 ${h.successPercent}%` : `${h.needed}人以上で挑みたい`}
           {h.shortHanded ? `（人手不足：${h.needed}人ほしい）` : ''}
           {h.animal.fatal > 0 ? <b class="hunt-deadly"> ・命の危険あり</b> : null}
+        </small>
+        <small class="hunt-drops" title={`しとめると ${formatMaterials(h.drops)}`}>
+          しとめると
+          {(['hide', 'bone'] as const).map((id) =>
+            h.drops[id] ? <span key={id}><Sprite id={`icon.material.${id}`} size={14} />{h.drops[id]}</span> : null,
+          )}
         </small>
       </div>
     </div>
@@ -41,11 +47,12 @@ function NamedSummary({ s }: { s: GameState }) {
         {rows.map((r) => {
           const special = r.job !== 'rest' && r.job === r.specialty;
           return (
-            <span class={`named-pill${r.forcedRest ? ' named-pill-off' : ''}`} key={r.id} title={r.name}>
+            <span class={`named-pill${r.forcedRest ? ' named-pill-off' : ''}`} key={r.id} title={r.traitName ? `${r.name}（${r.traitName}）` : r.name}>
               <Sprite id={`member.${r.stage}`} size={22} variant={r.injured ? 'injured' : undefined} />
               <Sprite id={`icon.cmd.${r.forcedRest ? 'rest' : r.job}`} size={18} />
               {!r.forcedRest && r.level !== null ? <b>Lv{r.level}</b> : null}
               {special && !r.forcedRest ? <span class="job-chip-star-inline">★</span> : null}
+              {r.traitName ? <small class="named-pill-trait">{r.traitName}</small> : null}
             </span>
           );
         })}
@@ -128,8 +135,8 @@ export function AssignPanel() {
             </button>
           ) : null}
         </div>
-        <button type="button" class="btn btn-primary btn-end" onClick={endTurn}>
-          ターン終了
+        <button type="button" class="btn btn-primary btn-end" disabled={isAwaitingChoice(s)} onClick={endTurn}>
+          {isAwaitingChoice(s) ? 'できごとに答えてください' : 'ターン終了'}
         </button>
       </div>
     </section>

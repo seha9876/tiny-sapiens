@@ -15,7 +15,7 @@ import { getAssignableCount } from './population';
 import { createRng } from './rng';
 import { newGame } from './setup';
 import { advanceTurnWith } from './turn';
-import type { Assignments, CommandId, GameState, LogEntry } from './types';
+import type { Assignments, CommandId, GameState, LogEntry, TraitId } from './types';
 
 const none: Assignments = { gather: 0, hunt: 0, craft: 0, scout: 0 };
 
@@ -23,7 +23,14 @@ const namedOf = (s: GameState) => s.members.filter((m) => m.named);
 const adultsUnnamed = (s: GameState) => s.members.filter((m) => !m.named && m.ageWeeks >= 48 && m.ageWeeks < 384);
 
 /** 全員をネームドでなくし、指定の人をネームドにする */
-function withNamed(s: GameState, ids: number[], job: CommandId, skills: Partial<Record<'gather' | 'hunt' | 'craft' | 'scout', number>> = {}): GameState {
+function withNamed(
+  s: GameState,
+  ids: number[],
+  job: CommandId,
+  skills: Partial<Record<'gather' | 'hunt' | 'craft' | 'scout', number>> = {},
+  // 既定は「性格なし」（倍率がすべて ×1）。性格の補正を見たいテストだけ指定する
+  trait: TraitId = 'none' as TraitId,
+): GameState {
   const t = structuredClone(s);
   for (const m of t.members) {
     delete m.named;
@@ -32,6 +39,8 @@ function withNamed(s: GameState, ids: number[], job: CommandId, skills: Partial<
         skills: { gather: 0, hunt: 0, craft: 0, scout: 0, ...skills },
         job,
         specialty: 'gather',
+        trait,
+        together: {},
         record: { weeksWorked: 0, kills: {} },
       };
     }
@@ -123,6 +132,8 @@ describe('仕事の維持', () => {
     let s = newGame(1);
     const id = namedOf(s)[0]!.id;
     s = setNamedJob(s, id, 'gather');
+    // ほかのネームドは採集に就かない
+    for (const o of namedOf(s)) if (o.id !== id) s = setNamedJob(s, o.id, 'rest');
     s.members.find((m) => m.id === id)!.injured = true;
     const a = clampAssignments(s, none);
     const groups = assignMembers(s, a);

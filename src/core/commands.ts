@@ -1,7 +1,7 @@
 import { BALANCE } from '../data/balance';
 import { getModifier } from './modifiers';
-import { effectiveJob, namedWorkers, skillLevel, skillMult } from './named';
-import { averageEfficiency, getAgeStage, getAssignableCount, getUnnamedAssignable, workEfficiency } from './population';
+import { effectiveJob, namedWorkPower, namedWorkers } from './named';
+import { averageEfficiency, getAgeStage, getAssignableCount, getUnnamedAssignable } from './population';
 import type { Assignments, CommandId, GameState, Member, WorkId } from './types';
 
 export type ClampedAssignments = Required<Assignments>;
@@ -78,15 +78,12 @@ export function headcounts(state: Pick<GameState, 'members'>, a: ClampedAssignme
 }
 
 /**
- * 実効人数。ネームド以外の人数 × ネームド以外の平均作業効率 + Σ ネームドの（作業効率 × 腕前倍率）。
+ * 実効人数。ネームド以外の人数 × ネームド以外の平均作業効率 + Σ ネームドの（作業効率 × 腕前倍率 × 性格 × 相棒 × 悲しみ。SPEC §3.2）。
  * 採集・狩猟の収穫、狩りの成功率、道具づくり、偵察、豊かさの減少はすべてこれを使う。
  */
 export function crewPower(state: Pick<GameState, 'members'>, a: Partial<Record<WorkId, number>>, work: WorkId): number {
   const unnamed = (a[work] ?? 0) * averageEfficiency(state);
-  const named = namedWorkers(state, work).reduce(
-    (t, m) => t + workEfficiency(m) * skillMult(skillLevel(m.named!.skills[work])),
-    0,
-  );
+  const named = namedWorkers(state, work).reduce((t, m) => t + namedWorkPower(state, m, work), 0);
   return unnamed + named;
 }
 
@@ -97,5 +94,5 @@ export function computeCraft(state: GameState, a: ClampedAssignments): { tools: 
 }
 
 export function computeScout(state: GameState, a: ClampedAssignments): number {
-  return BALANCE.scout.pointsPerPerson * crewPower(state, a, 'scout');
+  return BALANCE.scout.pointsPerPerson * crewPower(state, a, 'scout') * getModifier(state.inventions, 'scout');
 }

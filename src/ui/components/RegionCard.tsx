@@ -14,7 +14,10 @@ export function RegionCard({ info, children }: Props) {
     <div class={`region-card region-${info.danger}`}>
       <div class="region-head">
         <span class="region-name">{info.name}</span>
-        <span class={`danger-badge danger-${info.danger}`}>{info.dangerLabel}</span>
+        <span class="region-badges">
+          {info.water ? <span class="water-badge">水辺</span> : null}
+          <span class={`danger-badge danger-${info.danger}`}>{info.dangerLabel}</span>
+        </span>
       </div>
       <p class="region-desc">{info.description}</p>
       <p class="region-rich">

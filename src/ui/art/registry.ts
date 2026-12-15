@@ -1,5 +1,5 @@
 import type { ComponentType } from 'preact';
-import type { AnimalId, CommandId, WeatherId } from '../../core';
+import type { AnimalId, CommandId, MaterialId, WeatherId } from '../../core';
 import type { SvgProps } from './svg/base';
 import {
   AnimalBear,
@@ -14,17 +14,23 @@ import {
 } from './svg/animals';
 import { BgAutumn, BgSpring, BgSummer, BgWinter } from './svg/backgrounds';
 import {
+  IconChronicle,
   IconCraft,
   IconFood,
   IconGather,
   IconHunt,
   IconInvention,
+  IconMaterialBone,
+  IconMaterialHerb,
+  IconMaterialHide,
   IconMigrate,
   IconNamed,
   IconPopulation,
   IconRest,
   IconScout,
   IconTools,
+  IconTribe,
+  IconTrophy,
   IconWisdom,
 } from './svg/icons';
 import { MemberAdult, MemberChild, MemberElder } from './svg/members';
@@ -54,6 +60,12 @@ export type SpriteId =
   | 'icon.invention'
   | 'icon.migrate'
   | 'icon.named'
+  | 'icon.chronicle'
+  /** 実績のトロフィー */
+  | 'icon.trophy'
+  /** 部族の旗。色は Sprite の variant に '#rrggbb' で渡す（部族ごとの色は data/tribes.ts） */
+  | 'icon.tribe'
+  | `icon.material.${MaterialId}`
   | `icon.cmd.${CommandId}`;
 
 export interface SpriteEntry {
@@ -92,6 +104,12 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'icon.invention': { svg: IconInvention },
   'icon.migrate': { svg: IconMigrate },
   'icon.named': { svg: IconNamed },
+  'icon.chronicle': { svg: IconChronicle },
+  'icon.tribe': { svg: IconTribe },
+  'icon.trophy': { svg: IconTrophy },
+  'icon.material.hide': { svg: IconMaterialHide },
+  'icon.material.bone': { svg: IconMaterialBone },
+  'icon.material.herb': { svg: IconMaterialHerb },
   'icon.cmd.gather': { svg: IconGather },
   'icon.cmd.hunt': { svg: IconHunt },
   'icon.cmd.craft': { svg: IconCraft },

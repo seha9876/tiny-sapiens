@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame, upgradeStateV1, upgradeStateV2 } from './setup';
+export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7, upgradeStateV8 } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -13,7 +13,17 @@ export { advanceTurn } from './turn';
 export { clampAssignments } from './commands';
 
 /** 発明。canResearch は { ok, reason? } を返し、research は TurnResult を返す */
-export { research, canResearch } from './inventions';
+export {
+  research,
+  canResearch,
+  getResearchCost,
+  getInventionTree,
+  getVictoryInfo,
+  type ResearchCost,
+  type InventionView,
+  type InventionTier,
+  type InventionStatus,
+} from './inventions';
 
 /** 移住。canMigrate は移住先の候補があるか。migrate(state, index) で候補の土地へ、discardMigrationOptions で見送り */
 export { migrate, canMigrate, discardMigrationOptions } from './migration';
@@ -22,7 +32,7 @@ export { migrate, canMigrate, discardMigrationOptions } from './migration';
 export { previewHunt, getRegionInfo, type HuntPreview, type RegionInfo, type DangerLevel, type RichnessLevel } from './hunting';
 
 /** マスタデータの引き当て */
-export { getAnimalDef, getRegionDef } from './defs';
+export { getAnimalDef, getRegionDef, getWeatherDef } from './defs';
 
 /** 通算週 → { year, season, seasonName, weekOfSeason } */
 export { getCalendar } from './calendar';
@@ -38,6 +48,7 @@ export {
   getMemberDetail,
   type NamedRow,
   type MemberDetail,
+  type RelativeRef,
   type SkillDetail,
 } from './named';
 
@@ -46,3 +57,30 @@ export { forecastFood } from './food';
 
 /** ターンのログを、演出で再生する場面にまとめる */
 export { toScenes, type Scene } from './scenes';
+
+/** 選択肢つきイベント（SPEC §8.1）。resolveEvent で選び、canChoose で選べるか、getPendingEvent で UI 用の表示データを得る */
+export { resolveEvent, canChoose, getPendingEvent, isAwaitingChoice, type PendingEventView } from './events';
+
+/** 素材（SPEC §4.3）。発明などのコストを、名前・数・足りているかつきで返す */
+export { getMaterialCosts, formatMaterials, type MaterialCostView } from './materials';
+export { getMaterialDef } from './defs';
+
+/** 年代記（SPEC §8.2）。年・季節ごとにまとめて新しい順に返す */
+export { getChronicle, type ChronicleGroup } from './chronicle';
+
+/** 冬の見通し（SPEC §2.1）。秋の終わりと冬のあいだ、冬越しに必要な食料の目安を出す */
+export { getWinterOutlook, type WinterOutlook } from './winter';
+
+/** 近くの部族（SPEC §4.4）。TribesSheet 用の表示データ、交易の申し出と交易、仲の言葉 */
+export { getTribesView, getTradeOffers, trade, relationLabel, type TribeInfo, type TradeOffer, type TradeItem } from './tribes';
+
+/** 難易度（SPEC §12.1）とシード。seedFromText は「シードを指定」欄の文字をシードにする */
+export { getDifficultyDef, listDifficulties, seedFromText } from './difficulty';
+export type { DifficultyDef } from '../data/difficulty';
+
+/** スコア（SPEC §12.2） */
+export { computeScore, type ScoreItem, type ScoreResult } from './score';
+
+/** 実績（SPEC §12.3）。checkAchievements は今の state で満たしているものすべて */
+export { checkAchievements, listAchievements, getAchievementDef, wintersSurvived } from './achievements';
+export type { AchievementDef } from '../data/achievements';

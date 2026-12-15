@@ -8,10 +8,30 @@ export type AgeStage = 'child' | 'adult' | 'elder';
 export type InventionId =
   | 'stone_tools'
   | 'fire'
+  | 'trap'
   | 'spear'
+  | 'fishing'
+  | 'bone_needle'
+  | 'herbalism'
+  | 'smoking'
+  | 'burial'
   | 'fur_clothes'
+  | 'bow'
   | 'pottery'
-  | 'agriculture';
+  | 'dog'
+  | 'cave_painting'
+  | 'shelter'
+  | 'agriculture'
+  | 'pastoralism'
+  | 'village';
+/** 勝ち方（SPEC §7）。勝利の発明ごとに 1 つ */
+export type VictoryId = 'agriculture' | 'pastoralism' | 'village';
+/** 素材（SPEC §4.3）。毛皮・骨は狩り、薬草は採集で手に入る */
+export type MaterialId = 'hide' | 'bone' | 'herb';
+/** 近くの部族（SPEC §4.4） */
+export type TribeId = 'river_folk' | 'stone_clan' | 'wolf_fang' | 'shell_traders';
+/** 部族の気質: 友好・用心深い・好戦的・商い好き */
+export type Temperament = 'friendly' | 'wary' | 'warlike' | 'merchant';
 export type AnimalId = 'rabbit' | 'deer' | 'boar' | 'wolf' | 'rhino' | 'mammoth' | 'bear' | 'tiger' | 'sloth';
 export type RegionId =
   | 'riverside_forest'
@@ -31,6 +51,15 @@ export type RegionId =
 /** 仕事（休養をのぞく）。ネームドの腕前はこの単位で持つ */
 export type WorkId = Exclude<CommandId, 'rest'>;
 
+/** 性格（SPEC §3.2） */
+export type TraitId = 'brave' | 'careful' | 'diligent' | 'glutton' | 'scholar' | 'swift';
+
+/** 子どもが受け継ぐ腕前（親のネームドが亡くなったとき持たせ、大人になって昇格するときに使う） */
+export interface Heir {
+  work: WorkId;
+  exp: number;
+}
+
 /** ネームド（名のある仲間）だけが持つ情報 */
 export interface NamedInfo {
   /** 仕事ごとの経験値。レベルはしきい値から計算する */
@@ -39,6 +68,12 @@ export interface NamedInfo {
   job: CommandId;
   /** 得意な仕事（Lv2 から始まった） */
   specialty: WorkId;
+  /** 性格 */
+  trait: TraitId;
+  /** 相棒の id（1 人に 1 人まで） */
+  partnerId?: number;
+  /** 相手のネームドの id → 同じ仕事で働いた連続の週 */
+  together: Record<number, number>;
   record: {
     /** 働いた週の数（休養はふくまない） */
     weeksWorked: number;
@@ -56,6 +91,12 @@ export interface Member {
   injured: boolean;
   /** あればネームド */
   named?: NamedInfo;
+  /** 親の id（生まれたとき大人の中から 1〜2 人）。親が亡くなっても残る */
+  parentIds?: number[];
+  /** 悲しみの残りの週。0 より大きいあいだ作業効率が下がる */
+  griefWeeks?: number;
+  /** 受け継ぐ腕前。子どものうちに持ち、大人になったら優先して昇格する */
+  heir?: Heir;
 }
 
 export interface Region {
@@ -76,10 +117,47 @@ export interface RegionOption {
 
 export type GameStatus = 'playing' | 'won' | 'lost';
 
+/** 難易度（SPEC §12.1） */
+export type Difficulty = 'easy' | 'normal' | 'hard';
+
+/** 実績の id（SPEC §12.3） */
+export type AchievementId =
+  | 'first_winter'
+  | 'three_winters'
+  | 'perfect_winter'
+  | 'mammoth'
+  | 'mammoth10'
+  | 'tiger'
+  | 'big_family'
+  | 'master'
+  | 'partners'
+  | 'heir'
+  | 'win_agriculture'
+  | 'win_pastoralism'
+  | 'win_village'
+  | 'fast'
+  | 'hard_win'
+  | 'merge'
+  | 'defender';
+
 export interface GameStats {
   births: number;
   deaths: number;
   peakPopulation: number;
+  /** しとめた獲物ごとの回数（狩りの成功 1 回につき 1） */
+  kills: Partial<Record<AnimalId, number>>;
+  /** ネームドの腕前の最高レベル */
+  maxSkillLevel: number;
+  /** 相棒ができた回数 */
+  partnerships: number;
+  /** 腕前を子が受け継いだ回数 */
+  inheritances: number;
+  /** 誰も亡くさずに冬を越えた回数 */
+  perfectWinters: number;
+  /** ほかの部族と合流した回数 */
+  merges: number;
+  /** 略奪を迎え撃って追い払った回数 */
+  raidsRepelled: number;
 }
 
 /** 割り振り。ネームド以外の人数だけを表す。rest は省略可（残りは自動で休養） */
@@ -87,7 +165,11 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 3;
+  schemaVersion: 9;
+  /** 難易度（SPEC §12.1） */
+  difficulty: Difficulty;
+  /** 新しいゲームを作ったときのシード（表示・共有用。乱数の進みは rngState） */
+  seed: number;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -99,6 +181,8 @@ export interface GameState {
   members: Member[];
   nextMemberId: number;
   food: number;
+  /** 素材の持ち数（腐らない。表示は切り捨て） */
+  materials: Record<MaterialId, number>;
   tools: number;
   wisdom: number;
   inventions: InventionId[];
@@ -109,16 +193,48 @@ export interface GameState {
   /** true なら次のターンは移動中（採集・狩猟 ×0.3） */
   migrating: boolean;
   status: GameStatus;
+  /** 勝ったときの勝ち方（status が 'won' のとき入る） */
+  victory: VictoryId | null;
   stats: GameStats;
   /** 前ターンの割り振り（UI の初期値に使う） */
   lastAssignments: Assignments;
+  /** 出会った近くの部族（SPEC §4.4）。出会った順に並ぶ */
+  neighbors: Neighbor[];
+  /** 選択待ちのイベント。あるあいだ advanceTurn は進まない（SPEC §8.1）。tribeId は相手の部族（部族のイベントだけ） */
+  pendingEvent: { id: string; tribeId?: TribeId } | null;
+  /** イベントで立てた印（例: 'wolf_pup'）。重複しない */
+  flags: string[];
+  /** 部族の歴史（SPEC §8.2）。古いものから並ぶ */
+  chronicle: ChronicleEntry[];
+}
+
+/** 出会った部族ひとつぶんの状態 */
+export interface Neighbor {
+  id: TribeId;
+  /** 仲。-100〜100 */
+  relation: number;
+  /** 強さ。迎え撃ちに勝つと下がる */
+  strength: number;
+  /** 出会った通算週 */
+  metWeek: number;
+  /** 最後に交易した季節の通し番号（floor(週 ÷ 12)）。まだなら -1 */
+  lastTradePeriod: number;
+}
+
+export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter' | 'tribe';
+
+export interface ChronicleEntry {
+  /** 記録した通算週 */
+  week: number;
+  kind: ChronicleKind;
+  text: string;
 }
 
 // ---------- ログ ----------
 
 export type LogTone = 'info' | 'good' | 'bad' | 'event';
 
-export type SceneKind = 'gather' | 'hunt' | 'craft' | 'scout' | 'hunger' | 'weather' | 'event' | 'death' | 'birth';
+export type SceneKind = 'gather' | 'hunt' | 'craft' | 'scout' | 'hunger' | 'weather' | 'event' | 'death' | 'birth' | 'season';
 
 export interface LogEntry {
   tone: LogTone;
@@ -159,6 +275,23 @@ export interface WeatherDef {
   healthDamage: number;
 }
 
+/** 性格のマスタ。数値は倍率（なければ ×1） */
+export interface TraitDef {
+  id: TraitId;
+  name: string;
+  description: string;
+  /** 仕事ごとの寄与の倍率 */
+  work?: Partial<Record<WorkId, number>>;
+  /** 本人のケガ・死亡の確率の倍率 */
+  risk?: number;
+  /** 働いた週の健康の減りの倍率 */
+  fatigue?: number;
+  /** 本人の食料消費の倍率 */
+  foodUse?: number;
+  /** 老人になったときの長老の知恵の倍率 */
+  elderWisdom?: number;
+}
+
 export interface CommandDef {
   id: CommandId;
   name: string;
@@ -174,7 +307,18 @@ export type ModifierTarget =
   | 'consumption'
   | 'winterConsumption'
   | 'weatherDamage'
-  | 'spoilage';
+  | 'spoilage'
+  | 'waterGather'
+  | 'herbGather'
+  | 'scout';
+
+/** 発明のボーナス（倍率ではなく足し込む効果）。getBonus で合計する */
+export type BonusType = 'trapFood' | 'wisdomPerWeek' | 'burialWisdom' | 'herbCure';
+
+export interface Bonus {
+  type: BonusType;
+  amount: number;
+}
 
 export interface Modifier {
   target: ModifierTarget;
@@ -188,8 +332,24 @@ export interface InventionDef {
   cost: number;
   requires: InventionId[];
   modifiers: Modifier[];
-  /** true ならこの発明で勝利 */
-  victory?: boolean;
+  /** 発明するときに知恵と一緒に消費する素材 */
+  materials?: Partial<Record<MaterialId, number>>;
+  /** 段（1〜5）。InventionSheet は段ごとに並べる */
+  tier: number;
+  /** この人口以上のときだけ発明できる */
+  minPopulation?: number;
+  /** flag が立っているとき、知恵のコストに mult を掛ける（割引） */
+  discount?: { flag: string; mult: number };
+  /** 倍率ではない効果（罠の食料・毎週の知恵・埋葬の知恵・薬草の治癒） */
+  bonuses?: Bonus[];
+  /** あればこの発明で勝利し、この勝ち方になる */
+  victory?: VictoryId;
+}
+
+export interface MaterialDef {
+  id: MaterialId;
+  name: string;
+  description: string;
 }
 
 export interface AnimalDef {
@@ -208,6 +368,8 @@ export interface AnimalDef {
   injury: number;
   /** 狩人 1 人ごとの死亡の確率 */
   fatal: number;
+  /** 狩りに成功したときに手に入る素材（人数には比例しない） */
+  drops: Partial<Record<MaterialId, number>>;
   /** 出現しない季節（例: 冬眠） */
   absentSeasons?: SeasonId[];
 }
@@ -221,11 +383,26 @@ export interface RegionDef {
   abundanceMax: number;
   /** true ならゲーム開始時の土地の候補 */
   start?: boolean;
+  /** true なら水辺（釣りが効く） */
+  water?: boolean;
   /** 出会う獲物と出現の重み */
   fauna: { animal: AnimalId; weight: number }[];
 }
 
+/** 部族を相手にするイベントの条件（SPEC §4.4）。出会っている部族のうち満たすものから 1 つを相手に選ぶ */
+export interface TribeCondition {
+  minRelation?: number;
+  maxRelation?: number;
+  temperament?: Temperament;
+}
+
 export interface EventCondition {
+  /** 出会っている部族に、条件を満たす相手がいるときだけ。相手は pendingEvent.tribeId に入る */
+  tribe?: TribeCondition;
+  /** true ならまだ出会っていない部族がいるときだけ */
+  unmetTribe?: boolean;
+  /** true なら今の土地が水辺のときだけ（false なら水辺でないときだけ） */
+  water?: boolean;
   seasons?: SeasonId[];
   minWeek?: number;
   minPopulation?: number;
@@ -234,6 +411,8 @@ export interface EventCondition {
   hasElder?: boolean;
   assigned?: { command: CommandId; min: number };
   minTools?: number;
+  hasFlag?: string;
+  lacksFlag?: string;
 }
 
 export type EventEffect =
@@ -245,13 +424,37 @@ export type EventEffect =
   | { type: 'kill'; count: number }
   | { type: 'healthAll'; amount: number }
   | { type: 'join'; count: number }
-  | { type: 'abundance'; amount: number };
+  | { type: 'abundance'; amount: number }
+  | { type: 'scout'; amount: number }
+  | { type: 'flag'; flag: string }
+  | { type: 'material'; id: MaterialId; amount: number }
+  /** 相手の部族との仲を ± する */
+  | { type: 'relation'; amount: number }
+  /** 相手の部族と合流する（neighbors から外して年代記に残す） */
+  | { type: 'merge' }
+  /** 相手の部族の略奪を迎え撃つ判定 */
+  | { type: 'raidFight' }
+  /** まだ出会っていない部族からランダムに 1 つと出会う */
+  | { type: 'meetTribe' };
 
 export interface EventOutcome {
   when?: EventCondition;
   text: string;
   tone: LogTone;
   effects: EventEffect[];
+  /** 0〜1。あれば、when を満たしたうえでこの確率に当たったときだけ成立する */
+  chance?: number;
+}
+
+/** 選択肢つきイベントの選択肢（SPEC §8.1） */
+export interface EventChoice {
+  /** ボタンの文 */
+  label: string;
+  /** 小さく添える見込み（「危険あり」など） */
+  hint?: string;
+  /** 足りなければ選べない */
+  requires?: { food?: number; tools?: number; materials?: Partial<Record<MaterialId, number>> };
+  outcomes: EventOutcome[];
 }
 
 export interface EventDef {
@@ -259,5 +462,29 @@ export interface EventDef {
   title: string;
   weight: number;
   condition?: EventCondition;
+  /** true なら悪いイベント。難易度で重みが変わる（SPEC §12.1） */
+  bad?: boolean;
+  /** true なら、相手の部族が好戦的なとき重みが BALANCE.tribe.warlikeWeightMult 倍になる（略奪用） */
+  warlikeBoost?: boolean;
+  /** 選択式の説明文。部族のイベントでは {tribe} が相手の名前になる */
+  text?: string;
+  /** あれば選択式。outcomes は使わない（空でよい） */
+  choices?: EventChoice[];
   outcomes: EventOutcome[];
+}
+
+/** 近くの部族のマスタ（SPEC §4.4） */
+export interface TribeDef {
+  id: TribeId;
+  name: string;
+  description: string;
+  temperament: Temperament;
+  /** 好む素材（交易で高く買ってくれる） */
+  likes: MaterialId;
+  strength: number;
+  initialRelation: number;
+  /** 仲が毎週ここへ 1 ずつ近づく */
+  baseline: number;
+  /** 旗の色（#rrggbb） */
+  color: string;
 }

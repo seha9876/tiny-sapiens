@@ -1,13 +1,14 @@
-import { forecastFood, getCalendar, getRegionInfo } from '../../core';
-import { WEATHERS as weathers } from '../../data/weather';
+import { forecastFood, getCalendar, getMaterialDef, getRegionInfo, type MaterialId, getWeatherDef } from '../../core';
 import { Sprite } from '../art/Sprite';
-import { draft, game, regionSheet } from '../store';
+import { chronicleSheetOpen, draft, game, regionSheet, tribesSheetOpen } from '../store';
+
+const MATERIAL_IDS: MaterialId[] = ['hide', 'bone', 'herb'];
 
 export function StatusBar() {
   const s = game.value;
   if (!s) return null;
   const cal = getCalendar(s.week);
-  const weather = weathers.find((w) => w.id === s.weather);
+  const weather = getWeatherDef(s.weather);
   const net = forecastFood(s, draft.value).net;
   const netText = `${net >= 0 ? '+' : ''}${net.toFixed(1)}/週`;
   const netClass = net > 0.05 ? 'pos' : net < -0.05 ? 'neg' : '';
@@ -18,6 +19,14 @@ export function StatusBar() {
       <div class="status-top">
         <div class="status-date">
           {cal.year}年目 {cal.seasonName} {cal.weekOfSeason}週
+          <button type="button" class="chronicle-btn" onClick={() => (chronicleSheetOpen.value = true)} aria-label="年代記を開く">
+            <Sprite id="icon.chronicle" size={18} /> 年代記
+          </button>
+          {s.neighbors.length > 0 ? (
+            <button type="button" class="chronicle-btn" onClick={() => (tribesSheetOpen.value = true)} aria-label="近くの部族を開く">
+              <Sprite id="icon.tribe" size={18} /> 部族
+            </button>
+          ) : null}
         </div>
         <div class="status-weather">
           <Sprite id={`weather.${s.weather}`} size={28} title={weather?.name} />
@@ -50,6 +59,14 @@ export function StatusBar() {
           <Sprite id="icon.wisdom" size={20} />
           <span>知恵 {s.wisdom.toFixed(1)}</span>
         </div>
+      </div>
+      <div class="status-materials" aria-label="素材">
+        {MATERIAL_IDS.map((id) => (
+          <span class="material" key={id} title={getMaterialDef(id).description}>
+            <Sprite id={`icon.material.${id}`} size={18} />
+            {getMaterialDef(id).name} {Math.floor(s.materials[id])}
+          </span>
+        ))}
       </div>
     </header>
   );

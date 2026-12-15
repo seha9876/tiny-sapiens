@@ -1,28 +1,63 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
+import { record } from './chronicle';
+import { TRAITS } from '../data/traits';
 import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
 import { rollPrey, rollRegionOptions } from './hunting';
 import { createRng, int, pick } from './rng';
-import type { GameState, LogEntry, RegionId } from './types';
+import { getDifficultyDef } from './difficulty';
+import type { Difficulty, GameState, GameStats, LogEntry, Member, NamedInfo, RegionId } from './types';
+
+/** schemaVersion 8 のセーブ（難易度・シードがなく、stats は births / deaths / peakPopulation だけ） */
+export type GameStateV8 = Omit<GameState, 'schemaVersion' | 'difficulty' | 'seed' | 'stats'> & {
+  schemaVersion: 8;
+  stats: Pick<GameState['stats'], 'births' | 'deaths' | 'peakPopulation'>;
+};
+
+/** schemaVersion 7 のセーブ（近くの部族 neighbors がない） */
+export type GameStateV7 = Omit<GameStateV8, 'schemaVersion' | 'neighbors'> & { schemaVersion: 7 };
+
+/** schemaVersion 6 のセーブ（ネームドに性格・相棒・連続週がなく、メンバーに親・悲しみ・受け継ぐ腕前がない） */
+export type GameStateV6 = Omit<GameStateV7, 'schemaVersion' | 'members'> & {
+  schemaVersion: 6;
+  members: (Omit<Member, 'named'> & { named?: Omit<NamedInfo, 'trait' | 'together' | 'partnerId'> })[];
+};
+
+/** schemaVersion 5 のセーブ（勝ち方 victory がない） */
+export type GameStateV5 = Omit<GameStateV6, 'schemaVersion' | 'victory'> & { schemaVersion: 5 };
+
+/** schemaVersion 4 のセーブ（素材がない） */
+export type GameStateV4 = Omit<GameStateV5, 'schemaVersion' | 'materials'> & { schemaVersion: 4 };
+
+/** schemaVersion 3 のセーブ（選択待ちのイベント・フラグ・年代記がない） */
+export type GameStateV3 = Omit<GameStateV4, 'schemaVersion' | 'pendingEvent' | 'flags' | 'chronicle'> & { schemaVersion: 3 };
 
 /** schemaVersion 2 のセーブ（ネームドなし）。v1 → v2 の変換結果もこの形 */
-export type GameStateV2 = Omit<GameState, 'schemaVersion'> & { schemaVersion: 2 };
+export type GameStateV2 = Omit<GameStateV3, 'schemaVersion'> & { schemaVersion: 2 };
 
-export function newGame(seed: number): GameState {
+/** 0 から始まる統計 */
+function emptyStats(): GameStats {
+  return { births: 0, deaths: 0, peakPopulation: 0, kills: {}, maxSkillLevel: 0, partnerships: 0, inheritances: 0, perfectWinters: 0, merges: 0, raidsRepelled: 0 };
+}
+
+export function newGame(seed: number, difficulty: Difficulty = 'normal'): GameState {
   const rng = createRng(seed);
   const I = BALANCE.initial;
   const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const state: GameState = {
-    schemaVersion: 3,
+    schemaVersion: 9,
+    difficulty,
+    seed,
     rngState: 0,
     week: 0,
     weather: 'sunny',
     prey: 'rabbit',
     members: [],
     nextMemberId: 1,
-    food: I.food,
+    food: getDifficultyDef(difficulty).food,
+    materials: { ...I.materials },
     tools: I.tools,
     wisdom: I.wisdom,
     inventions: [],
@@ -36,14 +71,20 @@ export function newGame(seed: number): GameState {
     migrationOptions: [],
     migrating: false,
     status: 'playing',
-    stats: { births: 0, deaths: 0, peakPopulation: 0 },
+    victory: null,
+    stats: emptyStats(),
     lastAssignments: { gather: 0, hunt: 0, craft: 0, scout: 0, rest: 0 },
+    neighbors: [],
+    pendingEvent: null,
+    flags: [],
+    chronicle: [],
   };
   const health = () => int(rng, I.healthMin, I.healthMax);
   for (let i = 0; i < I.adults; i++) addMember(state, rng, int(rng, I.adultAgeMin, I.adultAgeMax), health());
   for (let i = 0; i < I.elders; i++) addMember(state, rng, I.elderAge, health());
   for (let i = 0; i < I.children; i++) addMember(state, rng, I.childAge, health());
   state.stats.peakPopulation = state.members.length;
+  record(state, 'founding', `${start.name}で、${state.members.length} 人の部族の物語がはじまった。`);
   // 最初のネームド
   for (let i = 0; i < BALANCE.named.initial; i++) promoteRandom(state, rng, []);
   state.prey = rollPrey(rng, state.region.id, state.week);
@@ -84,14 +125,87 @@ export function upgradeStateV1(old: unknown): GameStateV2 {
  * schemaVersion 2 のセーブ（ネームドがいない）を 3 に変換する。
  * 人口に応じた目標数まで、ネームドでない大人から昇格させる。
  */
-export function upgradeStateV2(old: unknown): GameState {
+export function upgradeStateV2(old: unknown): GameStateV3 {
   const s = structuredClone(old) as GameStateV2;
-  const state = { ...s, schemaVersion: 3 } as GameState;
-  const rng = createRng(state.rngState);
+  // 昇格の記録先として、v4 の欄を一時的に足す（変換後は v3 の形に戻す）
+  const work = { ...s, schemaVersion: 3, pendingEvent: null, flags: [], chronicle: [] } as unknown as GameState & { schemaVersion: number };
+  const rng = createRng(work.rngState);
   const log: LogEntry[] = [];
-  while (promoteNamed(state, rng, log)) {
+  while (promoteNamed(work, rng, log)) {
     // 目標数に届くか、昇格できる大人がいなくなるまで
   }
-  state.rngState = rng.state;
-  return state;
+  work.rngState = rng.state;
+  const { pendingEvent: _p, flags: _f, chronicle: _c, ...rest } = work;
+  return rest as unknown as GameStateV3;
+}
+
+/**
+ * schemaVersion 3 のセーブ（年代記なし）を 4 に変換する。
+ * 選択待ちのイベントなし・フラグなし・年代記は最初の 1 件だけ。
+ */
+export function upgradeStateV3(old: unknown): GameStateV4 {
+  const s = structuredClone(old) as GameStateV3;
+  // 年代記の記録先として、v5 の欄を一時的に足す（変換後は v4 の形に戻す）
+  const work = { ...s, schemaVersion: 4, pendingEvent: null, flags: [], chronicle: [], materials: { hide: 0, bone: 0, herb: 0 } } as unknown as GameState & { schemaVersion: number };
+  record(work, 'founding', 'ここから記録がはじまる。');
+  const { materials: _m, ...rest } = work;
+  return rest as unknown as GameStateV4;
+}
+
+/**
+ * schemaVersion 4 のセーブ（素材なし）を 5 に変換する。素材は 0 で足す。
+ */
+export function upgradeStateV4(old: unknown): GameStateV5 {
+  const s = structuredClone(old) as GameStateV4;
+  return { ...s, schemaVersion: 5, materials: { hide: 0, bone: 0, herb: 0 } };
+}
+
+/**
+ * schemaVersion 5 のセーブ（勝ち方なし）を 6 に変換する。
+ * すでに勝っていたら（当時の勝利は農耕だけ）'agriculture'、まだなら null。
+ */
+export function upgradeStateV5(old: unknown): GameStateV6 {
+  const s = structuredClone(old) as GameStateV5;
+  return { ...s, schemaVersion: 6, victory: s.status === 'won' ? 'agriculture' : null };
+}
+
+/**
+ * schemaVersion 6 のセーブ（ネームドに性格がない）を 7 に変換する。
+ * 今いるネームドに性格を抽選して付ける（すでにある者は残す）。
+ * together は空、partnerId / parentIds / griefWeeks / heir はなし。
+ */
+export function upgradeStateV6(old: unknown): GameStateV7 {
+  const s = structuredClone(old) as GameStateV6;
+  const rng = createRng(s.rngState);
+  const members = s.members.map((m): Member => {
+    if (!m.named) return m as Member;
+    const n = m.named as Partial<NamedInfo> & Omit<NamedInfo, 'trait' | 'together' | 'partnerId'>;
+    const trait = n.trait ?? pick(rng, TRAITS)?.id ?? 'diligent';
+    return { ...m, named: { ...n, trait, together: n.together ?? {} } };
+  });
+  return { ...s, schemaVersion: 7, members, rngState: rng.state };
+}
+
+/**
+ * schemaVersion 7 のセーブ（近くの部族がない）を 8 に変換する。出会った部族は 0（neighbors: []）。
+ */
+export function upgradeStateV7(old: unknown): GameStateV8 {
+  const s = structuredClone(old) as GameStateV7;
+  return { ...s, schemaVersion: 8, neighbors: [] };
+}
+
+/**
+ * schemaVersion 8 のセーブ（難易度・シードがない）を 9 に変換する。
+ * 難易度は 'normal'、シードは 0。新しい stats は 0 で、kills だけは生きているネームドの戦績の合計から始める。
+ */
+export function upgradeStateV8(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV8;
+  const stats = { ...emptyStats(), ...s.stats };
+  for (const m of s.members) {
+    if (!m.named) continue;
+    for (const [id, n] of Object.entries(m.named.record.kills) as [keyof GameStats['kills'], number][]) {
+      stats.kills[id] = (stats.kills[id] ?? 0) + n;
+    }
+  }
+  return { ...s, schemaVersion: 9, difficulty: 'normal', seed: 0, stats };
 }

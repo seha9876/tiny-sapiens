@@ -202,6 +202,16 @@ svg, img { display: block; max-width: 100%; }
 .invention p { margin: 2px 0 0; font-size: 0.85rem; }
 .invention-req { color: var(--ink-soft); }
 .invention-state { font-weight: 800; }
+.invention-tier { margin-bottom: 12px; }
+.invention-tier-title { margin: 6px 0; font-size: 0.9rem; color: var(--accent-ink); border-bottom: 2px dashed var(--line); padding-bottom: 2px; }
+.invention-victory { border-color: #d99a2b; border-width: 3px; background: linear-gradient(#fff6d8, #fdeab0); box-shadow: 0 0 0 2px #fff6d8 inset; }
+.invention-victory.invention-locked { opacity: 0.85; }
+.invention-victory-tag { display: inline-block; margin-bottom: 2px; padding: 0 8px; border-radius: 999px; background: #d99a2b; color: #fff; font-size: 0.72rem; font-weight: 800; }
+.invention-discount { color: var(--bad); }
+.req-done { color: var(--ink-soft); }
+.req-todo { color: #a9998a; text-decoration: underline dotted; }
+.region-badges { display: inline-flex; gap: 4px; align-items: center; }
+.water-badge { padding: 0 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: #fff; background: #4f9fc7; white-space: nowrap; }
 .invention-ready .invention-state { color: var(--primary-dark); }
 .invention-done .invention-state { color: var(--good); }
 .invention-locked .invention-state { color: var(--bad); }
@@ -235,6 +245,7 @@ svg, img { display: block; max-width: 100%; }
 .end-title { margin: 0; font-size: 2rem; }
 .end-won .end-title { color: var(--good); }
 .end-lost .end-title { color: var(--bad); }
+.end-art-crowd { flex-wrap: wrap; gap: 0; }
 .end-sub { margin: 4px 0 16px; color: var(--ink-soft); }
 .end-stats { width: 100%; margin: 0 0 20px; background: var(--paper); border-radius: var(--radius); padding: 8px 14px; border: 2px solid var(--line); }
 .end-stats > div { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--line); }
@@ -313,10 +324,12 @@ svg, img { display: block; max-width: 100%; }
 .playback-card.is-ok { border-color: var(--good); }
 .playback-card.is-ng { border-color: var(--bad); }
 .playback-event { border-color: var(--event); }
+.playback-season { border-color: #7fb6dc; }
 .pb-stage { min-height: 120px; display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
 .pb-hunt { width: 100%; justify-content: space-between; overflow: hidden; }
 .pb-crew { display: flex; gap: 2px; flex-wrap: wrap; max-width: 55%; }
 .pb-crew > span, .pb-animal { display: inline-flex; }
+.pb-season { align-items: center; }
 .pb-bang { font-size: 4.5rem; font-weight: 900; color: var(--event); line-height: 1; }
 .pb-gray { display: inline-flex; filter: grayscale(1) opacity(0.7); animation: pb-pop 0.4s ease-out; }
 .playback-text { width: 100%; min-height: 72px; display: flex; align-items: center; justify-content: center; }
@@ -383,6 +396,11 @@ svg, img { display: block; max-width: 100%; }
 .named-list .job-chips { padding-top: 4px; }
 .named-who .named-more { margin-left: auto; }
 .named-forced { color: var(--bad) !important; }
+.named-trait { padding: 0 6px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); font-size: 0.7rem; color: var(--accent-ink); }
+.rel-list { list-style: none; margin: 0; padding: 0; }
+.rel-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.rel-list li > span { min-width: 5.5em; color: var(--accent-ink); font-weight: 700; font-size: 0.85rem; }
+.rel-link { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper-2); font: inherit; font-weight: 700; color: var(--primary-dark); cursor: pointer; }
 .named-summary {
   display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin: 2px 0 6px; padding: 4px 8px;
   background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; text-align: left;
@@ -395,6 +413,7 @@ svg, img { display: block; max-width: 100%; }
   background: var(--paper); border: 1px solid var(--line); font-size: 0.72rem;
 }
 .named-pill-off { opacity: 0.6; }
+.named-pill-trait { margin-left: 3px; font-size: 0.6rem; color: var(--accent-ink); }
 .named-summary-go { flex: none; font-weight: 800; font-size: 0.8rem; color: var(--primary-dark); }
 .named-plus { margin-left: 6px; font-style: normal; font-size: 0.72rem; font-weight: 700; color: #b8861c; }
 
@@ -415,3 +434,156 @@ svg, img { display: block; max-width: 100%; }
 .member-record { margin: 2px 0 6px; }
 .kill-list { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .kill-list li { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+
+/* ---- 選択肢つきイベント ---- */
+.event-text { margin: 0 0 12px; font-size: 1rem; line-height: 1.6; }
+.choice-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.choice {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 52px;
+  padding: 10px 14px; text-align: left; font: inherit; color: inherit;
+  border: 2px solid var(--primary); border-radius: 14px; background: #fff2e3; cursor: pointer;
+}
+.choice:active { transform: scale(0.98); }
+.choice-label { font-weight: 800; font-size: 1.05rem; }
+.choice-hint { font-size: 0.8rem; color: var(--ink-soft); }
+/* 条件が足りなくて選べない選択肢は灰色にして、理由を出す */
+.choice-off { border-color: var(--line); background: #ece7dc; color: #8f8778; cursor: default; opacity: 0.8; }
+.choice-off:active { transform: none; }
+.choice-reason { color: var(--bad); font-weight: 700; }
+
+/* ---- 年代記 ---- */
+.status-date { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chronicle-btn {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 32px; padding: 0 10px;
+  font: inherit; font-size: 0.8rem; font-weight: 700; color: var(--ink);
+  border: 2px solid var(--line); border-radius: 999px; background: var(--paper); cursor: pointer;
+}
+.chronicle-list { text-align: left; }
+.chronicle-group { margin-bottom: 12px; }
+.chronicle-heading {
+  margin: 0 0 4px; padding: 2px 10px; font-size: 0.9rem; color: var(--accent-ink);
+  background: var(--paper-2); border-left: 5px solid var(--accent); border-radius: 6px;
+}
+.chronicle-entries { list-style: none; margin: 0; padding: 0; }
+.chronicle-entry { display: flex; gap: 8px; padding: 4px 6px; border-bottom: 1px dashed var(--line); font-size: 0.92rem; overflow-wrap: anywhere; }
+.chronicle-week { flex: none; min-width: 2.4em; color: var(--ink-soft); font-weight: 700; }
+.chronicle-death .chronicle-text { color: #9a2f1d; }
+.chronicle-birth .chronicle-text, .chronicle-invention .chronicle-text, .chronicle-named .chronicle-text { color: #24692f; }
+.end-chronicle { width: 100%; margin: 0 0 20px; padding: 8px 14px 4px; background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); }
+.end-chronicle-title { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 8px; font-size: 1.05rem; color: var(--accent-ink); }
+
+/* ---- 素材 ---- */
+.status-materials { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 0.85rem; }
+.material { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.hunt-drops { display: flex; align-items: center; gap: 6px; }
+.hunt-drops span { display: inline-flex; align-items: center; gap: 2px; }
+.invention-materials { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.material-cost { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.material-short { color: var(--bad); font-weight: 800; }
+
+/* ---- 冬の見通しの帯 ---- */
+.winter-banner {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; font-weight: 800; font-size: 0.9rem;
+  border-bottom: 2px solid transparent;
+}
+.winter-banner.is-short { background: #fbe9e3; color: #9a2f1d; border-bottom-color: #e8b4a6; }
+.winter-banner.is-enough { background: #e3effa; color: #1f4a6b; border-bottom-color: #a9cbe6; }
+
+/* ---- 近くの部族 ---- */
+.tribe-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.tribe-card { padding: 10px 12px; background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); }
+.tribe-head { display: flex; align-items: center; gap: 10px; }
+.tribe-title { display: flex; flex-direction: column; min-width: 0; }
+.tribe-name { font-size: 1.1rem; color: var(--accent-ink); }
+.tribe-meta { font-size: 0.82rem; color: var(--ink-soft); }
+.tribe-likes { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.tribe-relation { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.tribe-relation-label { flex: none; min-width: 6.5em; font-weight: 700; font-size: 0.9rem; }
+/* 仲のバー: 中央が 0。よければ右へ（緑）、悪ければ左へ（赤）伸びる */
+.relation-bar { position: relative; flex: 1; height: 12px; background: #ece7dc; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.relation-fill { position: absolute; top: 0; bottom: 0; }
+.relation-pos { background: #6fb368; }
+.relation-neg { background: #d26a52; }
+.relation-center { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--ink-soft); opacity: 0.6; }
+.trade-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.trade-offer { min-height: 44px; padding: 6px 14px; }
+.trade-offer .choice-label { font-size: 0.95rem; }
+.chronicle-tribe .chronicle-text { color: #2a5f9a; }
+
+/* ---- 難易度・シード・実績（SPEC §12） ---- */
+.title-setup { width: 100%; margin-bottom: 16px; text-align: left; }
+.difficulty-chips { display: flex; gap: 8px; }
+.difficulty-chip {
+  flex: 1; min-width: 0; min-height: 56px; padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--paper);
+  color: var(--ink); font: inherit; cursor: pointer;
+}
+.difficulty-chip:active { transform: scale(0.97); }
+.difficulty-chip-on { border-color: var(--primary-dark); background: var(--primary); color: #fff; }
+.difficulty-name { font-weight: 800; font-size: 1rem; }
+.difficulty-best { font-size: 0.7rem; color: var(--ink-soft); }
+.difficulty-chip-on .difficulty-best { color: #fff; }
+.difficulty-desc { margin: 6px 2px 0; font-size: 0.82rem; color: var(--ink-soft); text-align: center; }
+.seed-box { margin-top: 8px; font-size: 0.85rem; color: var(--ink-soft); }
+.seed-box summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 700; }
+.seed-box summary::before { content: '＋'; margin-right: 6px; }
+.seed-box[open] summary::before { content: '−'; }
+.seed-input {
+  width: 100%; min-height: 44px; padding: 6px 12px; margin-top: 4px;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--paper);
+  color: var(--ink); font: inherit; font-size: 1rem;
+}
+.seed-help { display: block; margin-top: 4px; }
+.btn-achievements { margin-top: 12px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-small { min-height: 36px; padding: 0 14px; font-size: 0.85rem; }
+
+.achievement-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.achievement {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border: 2px solid var(--line); border-radius: 12px; background: var(--paper-2);
+}
+.achievement-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.achievement-name { font-size: 1rem; }
+.achievement-desc { color: var(--ink-soft); font-size: 0.78rem; }
+.achievement-state { flex: none; font-size: 0.75rem; font-weight: 800; color: var(--ink-soft); }
+.achievement-done { border-color: #e0b43a; background: #fff6d6; }
+.achievement-done .achievement-state { color: #8a6a10; }
+.achievement-locked .achievement-name { color: #9b9184; }
+.achievement-locked svg, .achievement-locked img { filter: grayscale(1); opacity: 0.45; }
+
+.toast-root {
+  position: fixed; top: calc(10px + var(--safe-top)); left: 0; right: 0; z-index: 40;
+  display: flex; justify-content: center; pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px; max-width: 90%; padding: 8px 16px 8px 12px;
+  border: 2px solid #e0b43a; border-radius: 999px; background: #fff6d6; color: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  animation: toast-in 0.3s ease-out;
+}
+.toast-text { display: flex; flex-direction: column; line-height: 1.2; text-align: left; }
+.toast-text small { font-size: 0.7rem; font-weight: 700; color: #8a6a10; }
+.toast-text b { font-size: 1rem; }
+@keyframes toast-in { from { transform: translateY(-140%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+
+.end-section-title { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 6px; font-size: 1.05rem; color: var(--accent-ink); }
+.end-score, .end-achievements { width: 100%; margin: 0 0 16px; }
+.end-score-items { margin: 0; padding: 8px 14px; background: var(--paper); border-radius: var(--radius); border: 2px solid var(--line); }
+.end-score-items > div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.end-score-items dt { color: var(--ink-soft); font-weight: 700; }
+.end-score-items dd { margin: 0; font-weight: 800; }
+.end-score-items dd.neg { color: var(--bad); }
+.end-score-mult dt, .end-score-mult dd { color: var(--primary-dark); }
+.end-score-items > .end-score-total { border-bottom: none; font-size: 1.25rem; }
+.end-score-total dt { color: var(--ink); }
+.end-best { margin: 6px 0 0; min-height: 1.2em; font-weight: 800; color: var(--primary-dark); }
+.end-seed { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 0.85rem; color: var(--ink-soft); }
+.end-seed-value { color: var(--ink); overflow-wrap: anywhere; }
+.end-achievement-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.end-achievement-list li { display: flex; flex-direction: column; padding: 8px 12px; border: 2px solid #e0b43a; border-radius: 12px; background: #fff6d6; text-align: left; }
+.end-achievement-list small { color: var(--ink-soft); }

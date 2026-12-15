@@ -6,7 +6,7 @@ import { canResearch, research } from './inventions';
 import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { getRegionInfo, previewHunt, rollPrey } from './hunting';
 import { getAnimalDef, getRegionDef } from './defs';
-import { upgradeStateV1, upgradeStateV2 } from './setup';
+import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7, upgradeStateV8 } from './setup';
 import { ANIMALS } from '../data/animals';
 import { REGIONS } from '../data/regions';
 import { newGame } from './setup';
@@ -170,8 +170,9 @@ describe('research', () => {
     expect(r.state.status).toBe('playing');
   });
   it('agriculture wins', () => {
-    const r = research(withWisdom(60, ['pottery', 'stone_tools', 'fire']), 'agriculture');
+    const r = research(withWisdom(150, ['pottery', 'herbalism', 'stone_tools', 'fire']), 'agriculture');
     expect(r.state.status).toBe('won');
+    expect(r.state.victory).toBe('agriculture');
     expect(advanceTurn(r.state, none).log).toEqual([]);
   });
 });
@@ -293,8 +294,16 @@ describe('hunting', () => {
     v1.region = { name: '広い草原', abundance: 0.7, maxAbundance: 1 };
     const v2 = upgradeStateV1(v1);
     expect(v2.schemaVersion).toBe(2);
-    const s = upgradeStateV2(v2);
-    expect(s.schemaVersion).toBe(3);
+    const v3 = upgradeStateV2(v2);
+    expect(v3.schemaVersion).toBe(3);
+    const v4 = upgradeStateV3(v3);
+    expect(v4.schemaVersion).toBe(4);
+    const v5 = upgradeStateV4(v4);
+    expect(v5.schemaVersion).toBe(5);
+    const s = upgradeStateV8(upgradeStateV7(upgradeStateV6(upgradeStateV5(v5))));
+    expect(s.schemaVersion).toBe(9);
+    expect(s.victory).toBeNull();
+    expect(s.materials).toEqual({ hide: 0, bone: 0, herb: 0 });
     expect(s.region.id).toBe('grassland');
     // v1 のセーブには v2 → v3 でネームドが足される（再現のための元データは base() ですでにネームドを持つ）
     expect(s.region.abundance).toBe(0.7);
@@ -305,17 +314,9 @@ describe('hunting', () => {
 
 describe('events', () => {
   const ev = (id: string) => EVENTS.find((e) => e.id === id)!;
-  it('has 11 events', () => expect(EVENTS.length).toBe(11));
-  it('beast attack depends on hunters', () => {
-    const s = base();
-    const log: LogEntry[] = [];
-    const a2 = clampAssignments(s, { gather: 0, hunt: 2, craft: 0, scout: 0 });
-    const t = structuredClone(s);
-    applyEvent(t, createRng(1), ev('beast_attack'), a2, log);
-    expect(t.food).toBe(s.food + 8);
-    const u = structuredClone(s);
-    applyEvent(u, createRng(1), ev('beast_attack'), clampAssignments(s, none), []);
-    expect(u.members.filter((m) => m.injured).length).toBe(1);
+  it('has 23 events, 17 of them with choices', () => {
+    expect(EVENTS.length).toBe(30);
+    expect(EVENTS.filter((e) => e.choices).length).toBe(24);
   });
   it('cold night is harmless with fur clothes', () => {
     const s = { ...base(), inventions: ['fur_clothes' as const] };

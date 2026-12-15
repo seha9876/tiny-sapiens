@@ -157,3 +157,90 @@ export function IconNamed(props: SvgProps) {
     </Svg>
   );
 }
+
+/** 年代記の印（巻物） */
+export function IconChronicle(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <rect x="6" y="6" width="20" height="20" rx="2" fill="#f4ead2" stroke="#c9b48a" stroke-width="1.4" />
+      <ellipse cx="6" cy="16" rx="3" ry="11" fill="#e6d3a8" stroke="#c9b48a" stroke-width="1.4" />
+      <ellipse cx="26" cy="16" rx="3" ry="11" fill="#e6d3a8" stroke="#c9b48a" stroke-width="1.4" />
+      <path d="M11 12 H21 M11 16 H21 M11 20 H18" stroke={p.wood} stroke-width="1.8" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** 毛皮: 広げた獣の皮（足の先が出た、やわらかい茶色） */
+export function IconMaterialHide(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path d="M9 5 Q16 2 23 5 L28 4 L27 10 L29 15 L26 18 L27 25 L23 27 L22 22 Q16 24 10 22 L9 27 L5 25 L6 18 L3 15 L5 10 L4 4 Z" fill={p.furLight} stroke={p.furDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M10 10 Q16 8 22 10" stroke="#f0cf96" stroke-width="2" fill="none" stroke-linecap="round" />
+      <g stroke={p.furDark} stroke-width="1.5" stroke-linecap="round">
+        <path d="M13 15 l1.5 2" />
+        <path d="M18 14 l1.5 2" />
+        <path d="M15 19 l1.5 1.5" />
+      </g>
+    </Svg>
+  );
+}
+
+/** 骨: 両端がふくらんだ太い骨 */
+export function IconMaterialBone(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <g fill="#f4ead2" stroke="#b9a981" stroke-width="1.4" stroke-linejoin="round">
+        <path d="M9 21 L21 9 L23 11 L11 23 Z" />
+        <circle cx="7.5" cy="20" r="3.2" />
+        <circle cx="10.5" cy="25" r="3.2" />
+        <circle cx="21.5" cy="7" r="3.2" />
+        <circle cx="25" cy="10.5" r="3.2" />
+      </g>
+      <path d="M12 20 L19 13" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** 薬草: 3 枚の葉がのびた草 */
+export function IconMaterialHerb(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path d="M16 29 V14" stroke={p.leafDark} stroke-width="2.4" stroke-linecap="round" />
+      <path d="M16 15 Q16 4 16 3 Q22 8 16 15 Z" fill={p.leaf} stroke={p.leafDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M16 22 Q6 22 5 12 Q14 12 16 22 Z" fill="#8fc77a" stroke={p.leafDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M16 20 Q26 20 27 10 Q18 10 16 20 Z" fill={p.leaf} stroke={p.leafDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M9 14 Q12 16 14 19 M23 13 Q20 15 18 18" stroke="#d9f0c8" stroke-width="1.3" fill="none" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** 部族の旗: 木の棒に、色つきの布（色は variant に '#rrggbb' で渡す。なければ茶色） */
+export function IconTribe(props: SvgProps) {
+  const color = props.variant?.startsWith('#') ? props.variant : p.fur;
+  return (
+    <Svg props={props} viewBox={VB}>
+      <ellipse cx="9" cy="28.5" rx="6" ry="2" fill="#000" opacity="0.12" />
+      <rect x="7" y="3" width="3" height="26" rx="1.5" fill={p.wood} />
+      <circle cx="8.5" cy="3.5" r="2.4" fill={p.furLight} stroke={p.furDark} stroke-width="1" />
+      <path d="M10 6 Q16 3.5 21 6.5 Q26 9 29 7 L28 19 Q24 21 20 18.5 Q15 16 10 18 Z" fill={color} stroke={p.ink} stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M12 9 Q16 7.5 20 9.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.55" />
+      <circle cx="17.5" cy="13.5" r="2.2" fill="#fffaf0" opacity="0.85" />
+    </Svg>
+  );
+}
+
+/** トロフィー: 実績の印（金色の杯。色を失った状態は CSS で薄くする） */
+export function IconTrophy(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <ellipse cx="16" cy="29" rx="8" ry="2" fill="#000" opacity="0.12" />
+      <path d="M8 6 H4 Q3 14 10 16" stroke="#d99a1e" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <path d="M24 6 H28 Q29 14 22 16" stroke="#d99a1e" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <path d="M7 4 H25 Q25 18 16 20 Q7 18 7 4 Z" fill="#ffd95a" stroke="#d99a1e" stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M10.5 7 Q10.5 13 14 16" stroke="#fff6c4" stroke-width="2" fill="none" stroke-linecap="round" />
+      <rect x="14" y="19" width="4" height="5" fill="#e8b42e" />
+      <rect x="9.5" y="24" width="13" height="4.5" rx="2" fill={p.wood} />
+      <circle cx="16" cy="12" r="2.2" fill="#fff6c4" opacity="0.9" />
+    </Svg>
+  );
+}
