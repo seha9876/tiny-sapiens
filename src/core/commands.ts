@@ -1,7 +1,8 @@
 import { BALANCE } from '../data/balance';
 import { getModifier } from './modifiers';
-import { averageEfficiency, getAgeStage, getAssignableCount, getAssignableMembers } from './population';
-import type { Assignments, CommandId, GameState, Member } from './types';
+import { effectiveJob, namedWorkers, skillLevel, skillMult } from './named';
+import { averageEfficiency, getAgeStage, getAssignableCount, getUnnamedAssignable, workEfficiency } from './population';
+import type { Assignments, CommandId, GameState, Member, WorkId } from './types';
 
 export type ClampedAssignments = Required<Assignments>;
 
@@ -12,7 +13,7 @@ function clean(v: unknown): number {
   return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
 }
 
-/** 割り振りを補正する。超過分は scout, craft, hunt, gather の順に減らし、rest は残り全部 */
+/** 割り振りを補正する（人数はネームド以外の分）。超過分は scout, craft, hunt, gather の順に減らし、rest は残り全部 */
 export function clampAssignments(state: Pick<GameState, 'members'>, assignments: Assignments): ClampedAssignments {
   const cap = getAssignableCount(state);
   const r = {
@@ -32,7 +33,8 @@ export function clampAssignments(state: Pick<GameState, 'members'>, assignments:
 }
 
 /**
- * 実メンバーへ割り振る。大人 → 老人の順、同じ段階では健康が高い順（同じなら id 順）に
+ * 実メンバーへ割り振る。ネームドは自分の仕事（ケガ・子どもは休養）に就く。
+ * ネームド以外は、大人 → 老人の順、同じ段階では健康が高い順（同じなら id 順）に
  * gather, hunt, craft, scout を埋め、残りと子ども・ケガ人は rest。
  * 健康が低い者から自動的に休むので、プレイヤーは「何人休ませるか」だけを決めればよい。収穫量は平均効率で出すので、これは健康・ケガの対象を決めるためだけに使う。
  */
@@ -41,28 +43,59 @@ export function assignMembers(
   a: ClampedAssignments,
 ): Record<CommandId, Member[]> {
   const rank = (m: Member) => (getAgeStage(m) === 'adult' ? 0 : 1);
-  const workers = getAssignableMembers(state).sort((x, y) => rank(x) - rank(y) || y.health - x.health || x.id - y.id);
+  const workers = getUnnamedAssignable(state).sort((x, y) => rank(x) - rank(y) || y.health - x.health || x.id - y.id);
   let i = 0;
   const take = (n: number) => {
     const part = workers.slice(i, i + n);
     i += n;
     return part;
   };
-  const gather = take(a.gather);
-  const hunt = take(a.hunt);
-  const craft = take(a.craft);
-  const scout = take(a.scout);
+  const named = state.members.filter((m) => m.named);
+  const byJob = (job: CommandId) => named.filter((m) => effectiveJob(m) === job);
+  const gather = [...byJob('gather'), ...take(a.gather)];
+  const hunt = [...byJob('hunt'), ...take(a.hunt)];
+  const craft = [...byJob('craft'), ...take(a.craft)];
+  const scout = [...byJob('scout'), ...take(a.scout)];
   const assigned = new Set([...gather, ...hunt, ...craft, ...scout].map((m) => m.id));
   const rest = state.members.filter((m) => !assigned.has(m.id));
   return { gather, hunt, craft, scout, rest };
 }
 
+/** その仕事に就く人数（ネームドをふくむ。道具のすり減り・狩りのケガの人数・イベントの条件に使う） */
+export function headcount(state: Pick<GameState, 'members'>, a: Partial<Record<WorkId, number>>, work: WorkId): number {
+  return (a[work] ?? 0) + namedWorkers(state, work).length;
+}
+
+/** 全仕事の headcount（イベントの条件用） */
+export function headcounts(state: Pick<GameState, 'members'>, a: ClampedAssignments): ClampedAssignments {
+  return {
+    gather: headcount(state, a, 'gather'),
+    hunt: headcount(state, a, 'hunt'),
+    craft: headcount(state, a, 'craft'),
+    scout: headcount(state, a, 'scout'),
+    rest: a.rest,
+  };
+}
+
+/**
+ * 実効人数。ネームド以外の人数 × ネームド以外の平均作業効率 + Σ ネームドの（作業効率 × 腕前倍率）。
+ * 採集・狩猟の収穫、狩りの成功率、道具づくり、偵察、豊かさの減少はすべてこれを使う。
+ */
+export function crewPower(state: Pick<GameState, 'members'>, a: Partial<Record<WorkId, number>>, work: WorkId): number {
+  const unnamed = (a[work] ?? 0) * averageEfficiency(state);
+  const named = namedWorkers(state, work).reduce(
+    (t, m) => t + workEfficiency(m) * skillMult(skillLevel(m.named!.skills[work])),
+    0,
+  );
+  return unnamed + named;
+}
+
 /** 道具づくりの結果（予想値） */
 export function computeCraft(state: GameState, a: ClampedAssignments): { tools: number; wisdom: number } {
-  const eff = a.craft * averageEfficiency(state) * getModifier(state.inventions, 'craft');
+  const eff = crewPower(state, a, 'craft') * getModifier(state.inventions, 'craft');
   return { tools: BALANCE.craft.toolsPerPerson * eff, wisdom: BALANCE.craft.wisdomPerPerson * eff };
 }
 
 export function computeScout(state: GameState, a: ClampedAssignments): number {
-  return BALANCE.scout.pointsPerPerson * a.scout * averageEfficiency(state);
+  return BALANCE.scout.pointsPerPerson * crewPower(state, a, 'scout');
 }

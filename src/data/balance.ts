@@ -25,6 +25,21 @@ export const BALANCE = {
     maxChance: 0.5,
     newbornHealth: 80,
   },
+  /** ネームド（名のある仲間）。腕前は 1 + multPerLevel × (Lv − 1) 倍 */
+  named: {
+    /** 人口 ÷ perPopulation（切り捨て）が目標数。max が上限 */
+    perPopulation: 3,
+    max: 5,
+    /** ゲーム開始時に昇格させる人数 */
+    initial: 2,
+    /** Lv1〜5 になる経験値のしきい値 */
+    levelExp: [0, 4, 10, 18, 30],
+    multPerLevel: 0.1,
+    /** 狩りが成功したときの、狩人の追加の経験値 */
+    huntSuccessExp: 1,
+    /** 昇格したときの得意な仕事の最初のレベル */
+    specialtyStartLevel: 2,
+  },
   gather: { yieldPerPerson: 1.7, abundanceCostPerPerson: 0.01 },
   hunt: {
     /** 成功したときの、実効人数 1 人あたりの食料（獲物の yield を掛ける） */

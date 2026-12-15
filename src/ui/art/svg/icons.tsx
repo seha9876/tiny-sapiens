@@ -141,3 +141,19 @@ export function IconMigrate(props: SvgProps) {
     </Svg>
   );
 }
+
+/** ネームドの印（星） */
+export function IconNamed(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path
+        d="M16 2.5 L19.7 11.2 L29 12 L21.9 18.2 L24.1 27.4 L16 22.5 L7.9 27.4 L10.1 18.2 L3 12 L12.3 11.2 Z"
+        fill="#ffd95a"
+        stroke="#e0a526"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+      />
+      <path d="M12 12 Q16 8 20 12" stroke="#fff6c4" stroke-width="1.8" fill="none" stroke-linecap="round" />
+    </Svg>
+  );
+}

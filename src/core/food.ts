@@ -1,10 +1,10 @@
 import { BALANCE } from '../data/balance';
 import { getCalendar } from './calendar';
-import { clampAssignments, type ClampedAssignments } from './commands';
+import { clampAssignments, crewPower, headcount, type ClampedAssignments } from './commands';
 import { getAnimalDef, getSeasonDef, getWeatherDef } from './defs';
 import { huntSuccessChance } from './hunting';
 import { getModifier } from './modifiers';
-import { averageEfficiency, getAgeStage } from './population';
+import { getAgeStage } from './population';
 import type { Assignments, GameState } from './types';
 
 export interface Production {
@@ -19,17 +19,16 @@ export interface Production {
 export function computeProduction(state: GameState, a: ClampedAssignments, huntFactor: number): Production {
   const season = getSeasonDef(getCalendar(state.week).season);
   const weather = getWeatherDef(state.weather);
-  const eff = averageEfficiency(state);
-  const workers = a.gather + a.hunt;
+  const workers = headcount(state, a, 'gather') + headcount(state, a, 'hunt');
   const toolBonus =
     workers > 0 ? 1 + BALANCE.tools.bonusMax * Math.min(1, state.tools / workers) : 1;
   const mig = state.migrating ? BALANCE.migration.yieldMult : 1;
   const ab = state.region.abundance;
   const gather =
-    a.gather * eff * BALANCE.gather.yieldPerPerson * season.gather * weather.gather * toolBonus * ab *
+    crewPower(state, a, 'gather') * BALANCE.gather.yieldPerPerson * season.gather * weather.gather * toolBonus * ab *
     getModifier(state.inventions, 'gather') * mig;
   const hunt =
-    a.hunt * eff * BALANCE.hunt.yieldPerPerson * getAnimalDef(state.prey).yield * season.hunt * weather.hunt * toolBonus *
+    crewPower(state, a, 'hunt') * BALANCE.hunt.yieldPerPerson * getAnimalDef(state.prey).yield * season.hunt * weather.hunt * toolBonus *
     (BALANCE.hunt.abundanceBase + BALANCE.hunt.abundanceWeight * ab) *
     getModifier(state.inventions, 'hunt') * huntFactor * mig;
   return { gather, hunt };
@@ -54,7 +53,7 @@ export function forecastFood(
   assignments: Assignments,
 ): { production: number; consumption: number; net: number } {
   const a = clampAssignments(state, assignments);
-  const p = computeProduction(state, a, huntSuccessChance(state, a.hunt));
+  const p = computeProduction(state, a, huntSuccessChance(state, a));
   const production = p.gather + p.hunt;
   const consumption = computeConsumption(state);
   return { production, consumption, net: production - consumption };

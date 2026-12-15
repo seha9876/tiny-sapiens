@@ -22,8 +22,14 @@ export function getAssignableMembers(state: Pick<GameState, 'members'>): Member[
   return state.members.filter(isAssignable);
 }
 
+/** 人数で割り振る対象（ネームドでなく、ケガのない大人・老人） */
+export function getUnnamedAssignable(state: Pick<GameState, 'members'>): Member[] {
+  return state.members.filter((m) => !m.named && isAssignable(m));
+}
+
+/** 割り振りの人数の上限（ネームド以外の、割り振れる者の数） */
 export function getAssignableCount(state: Pick<GameState, 'members'>): number {
-  return getAssignableMembers(state).length;
+  return getUnnamedAssignable(state).length;
 }
 
 export function workEfficiency(member: Member): number {
@@ -33,9 +39,9 @@ export function workEfficiency(member: Member): number {
   return 0;
 }
 
-/** 割り振れる者の平均作業効率。割り振れる者がいなければ 0 */
+/** ネームド以外で割り振れる者の平均作業効率。いなければ 0 */
 export function averageEfficiency(state: Pick<GameState, 'members'>): number {
-  const list = getAssignableMembers(state);
+  const list = getUnnamedAssignable(state);
   if (list.length === 0) return 0;
   return list.reduce((s, m) => s + workEfficiency(m), 0) / list.length;
 }

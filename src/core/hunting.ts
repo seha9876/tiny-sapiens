@@ -1,7 +1,7 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
 import { getCalendar } from './calendar';
-import type { ClampedAssignments } from './commands';
+import { crewPower, headcount, type ClampedAssignments } from './commands';
 import { getAnimalDef, getRegionDef } from './defs';
 import { getModifier } from './modifiers';
 import { averageEfficiency } from './population';
@@ -33,9 +33,9 @@ export function huntRisk(state: Pick<GameState, 'inventions'>, animal: AnimalDef
   return { injury: animal.injury * m, fatal: animal.fatal * m };
 }
 
-/** 狩りの成功率。人数（実効）が minHunters に満たないと比例して下がる */
-export function huntSuccessChance(state: GameState, hunters: number): number {
-  const crew = hunters * averageEfficiency(state);
+/** 狩りの成功率。実効人数（crewPower）が minHunters に満たないと比例して下がる */
+export function huntSuccessChance(state: GameState, a: Pick<ClampedAssignments, 'hunt'>): number {
+  const crew = crewPower(state, a, 'hunt');
   if (crew <= 0) return 0;
   const animal = getAnimalDef(state.prey);
   const p = animal.success * Math.min(1, crew / animal.minHunters) * getModifier(state.inventions, 'huntSuccess');
@@ -44,6 +44,7 @@ export function huntSuccessChance(state: GameState, hunters: number): number {
 
 export interface HuntPreview {
   animal: AnimalDef;
+  /** 狩人の人数（ネームドをふくむ） */
   hunters: number;
   /** 成功率（0〜1） */
   success: number;
@@ -51,7 +52,7 @@ export interface HuntPreview {
   successPercent: number;
   /** 人手が足りず成功率が下がっているか */
   shortHanded: boolean;
-  /** 成功率が下がらない割り振り人数の目安（老人は半人前で数える） */
+  /** 成功率が下がらない、ネームド以外の割り振り人数の目安（ネームドの狩人の分は引く。老人は半人前で数える） */
   needed: number;
   /** 1 人あたりのケガ・死亡の確率 */
   injury: number;
@@ -62,15 +63,20 @@ export interface HuntPreview {
 export function previewHunt(state: GameState, a: Pick<ClampedAssignments, 'hunt'>): HuntPreview {
   const animal = getAnimalDef(state.prey);
   const eff = averageEfficiency(state);
-  const crew = a.hunt * eff;
-  const risk = huntRisk(state, animal, a.hunt);
+  const crew = crewPower(state, a, 'hunt');
+  const hunters = headcount(state, a, 'hunt');
+  const risk = huntRisk(state, animal, hunters);
+  const success = huntSuccessChance(state, a);
+  // ネームドの狩人がすでに出せる分を引いた、残りに必要なネームド以外の人数
+  const namedPower = crew - a.hunt * eff;
+  const remaining = animal.minHunters - namedPower;
   return {
     animal,
-    hunters: a.hunt,
-    success: huntSuccessChance(state, a.hunt),
-    successPercent: Math.round(huntSuccessChance(state, a.hunt) * 100),
-    shortHanded: a.hunt > 0 && crew < animal.minHunters,
-    needed: eff > 0 ? Math.ceil(animal.minHunters / eff - 1e-9) : animal.minHunters,
+    hunters,
+    success,
+    successPercent: Math.round(success * 100),
+    shortHanded: hunters > 0 && crew < animal.minHunters,
+    needed: remaining <= 1e-9 ? 0 : eff > 0 ? Math.ceil(remaining / eff - 1e-9) : Math.ceil(remaining),
     injury: risk.injury,
     fatal: risk.fatal,
   };

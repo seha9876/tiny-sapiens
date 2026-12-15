@@ -20,6 +20,7 @@ import {
   IconHunt,
   IconInvention,
   IconMigrate,
+  IconNamed,
   IconPopulation,
   IconRest,
   IconScout,
@@ -52,6 +53,7 @@ export type SpriteId =
   | 'icon.population'
   | 'icon.invention'
   | 'icon.migrate'
+  | 'icon.named'
   | `icon.cmd.${CommandId}`;
 
 export interface SpriteEntry {
@@ -89,6 +91,7 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'icon.population': { svg: IconPopulation },
   'icon.invention': { svg: IconInvention },
   'icon.migrate': { svg: IconMigrate },
+  'icon.named': { svg: IconNamed },
   'icon.cmd.gather': { svg: IconGather },
   'icon.cmd.hunt': { svg: IconHunt },
   'icon.cmd.craft': { svg: IconCraft },

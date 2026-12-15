@@ -28,6 +28,25 @@ export type RegionId =
 
 // ---------- 状態 ----------
 
+/** 仕事（休養をのぞく）。ネームドの腕前はこの単位で持つ */
+export type WorkId = Exclude<CommandId, 'rest'>;
+
+/** ネームド（名のある仲間）だけが持つ情報 */
+export interface NamedInfo {
+  /** 仕事ごとの経験値。レベルはしきい値から計算する */
+  skills: Record<WorkId, number>;
+  /** 今の仕事。ターンをまたいで維持する（休養を含む） */
+  job: CommandId;
+  /** 得意な仕事（Lv2 から始まった） */
+  specialty: WorkId;
+  record: {
+    /** 働いた週の数（休養はふくまない） */
+    weeksWorked: number;
+    /** しとめた獲物ごとの数 */
+    kills: Partial<Record<AnimalId, number>>;
+  };
+}
+
 export interface Member {
   id: number;
   name: string;
@@ -35,6 +54,8 @@ export interface Member {
   /** 0-100。0 以下で死亡 */
   health: number;
   injured: boolean;
+  /** あればネームド */
+  named?: NamedInfo;
 }
 
 export interface Region {
@@ -61,12 +82,12 @@ export interface GameStats {
   peakPopulation: number;
 }
 
-/** 割り振り。rest は省略可（残りは自動で休養） */
-export type Assignments = Record<Exclude<CommandId, 'rest'>, number> & { rest?: number };
+/** 割り振り。ネームド以外の人数だけを表す。rest は省略可（残りは自動で休養） */
+export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 2;
+  schemaVersion: 3;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */

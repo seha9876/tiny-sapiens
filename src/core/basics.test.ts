@@ -52,7 +52,10 @@ describe('setup / population', () => {
     expect(s.members.filter((m) => getAgeStage(m) === 'child').length).toBe(1);
     expect(new Set(s.members.map((m) => m.name)).size).toBe(6);
     expect(s).toMatchObject({ food: 30, tools: 2, wisdom: 0, week: 0, weather: 'sunny', status: 'playing' });
-    expect(getAssignableCount(s)).toBe(5);
+    // ネームド 2 人は人数の割り振りには入らない
+    expect(s.schemaVersion).toBe(3);
+    expect(s.members.filter((m) => m.named).length).toBe(2);
+    expect(getAssignableCount(s)).toBe(3);
     expect(newGame(1)).toEqual(s);
   });
   it('age stages and years', () => {
@@ -65,7 +68,8 @@ describe('setup / population', () => {
 });
 
 describe('clampAssignments', () => {
-  const s = newGame(1); // assignable 5
+  const s = newGame(1); // ネームドを外して、割り振れる人数を 5 にする
+  for (const m of s.members) delete m.named;
   it('floors, removes negatives, fills rest', () => {
     expect(clampAssignments(s, { gather: 1.9, hunt: -2, craft: 0, scout: 0 })).toEqual({ gather: 1, hunt: 0, craft: 0, scout: 0, rest: 4 });
   });

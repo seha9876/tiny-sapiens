@@ -8,7 +8,8 @@ import { computeConsumption, forecastFood } from './food';
 import { getRegionInfo, previewHunt } from './hunting';
 import { canResearch, research } from './inventions';
 import { canMigrate, migrate } from './migration';
-import { getAssignableCount, getAssignableMembers } from './population';
+import { setNamedJob } from './named';
+import { getAssignableCount, getUnnamedAssignable } from './population';
 import { newGame } from './setup';
 import { advanceTurn } from './turn';
 import type { Assignments, GameState } from './types';
@@ -19,7 +20,7 @@ const allGather: Strategy = (s) => ({ gather: getAssignableCount(s), hunt: 0, cr
 
 /** 考えて遊ぶプレイヤー: 疲れた者を休ませ、冬に備えて備蓄し、土地が痩せたら移住する */
 const thoughtful: Strategy = (s) => {
-  const able = getAssignableMembers(s);
+  const able = getUnnamedAssignable(s);
   const tired = able.filter((m) => m.health < 45).length;
   let n = Math.max(0, able.length - tired);
   const season = getCalendar(s.week).season;
@@ -71,12 +72,23 @@ function pickRegion(s: GameState): number {
   return bi;
 }
 
+/** ネームドの仕事: 疲れていれば休養、そうでなければ得意な仕事 */
+function assignNamed(state: GameState): GameState {
+  let s = state;
+  for (const m of state.members) {
+    if (!m.named) continue;
+    s = setNamedJob(s, m.id, m.health < 45 ? 'rest' : m.named.specialty);
+  }
+  return s;
+}
+
 function play(seed: number, strat: Strategy, turns = 480, choose = pickRegion) {
   let s = newGame(seed);
   for (let i = 0; i < turns && s.status === 'playing'; i++) {
     for (const inv of INVENTIONS) if (canResearch(s, inv.id).ok) s = research(s, inv.id).state;
     if (s.status !== 'playing') break;
     if (canMigrate(s) && s.region.abundance < 0.6 && getCalendar(s.week).season !== 'winter') s = migrate(s, choose(s)).state;
+    s = assignNamed(s);
     s = advanceTurn(s, strat(s)).state;
   }
   return s;

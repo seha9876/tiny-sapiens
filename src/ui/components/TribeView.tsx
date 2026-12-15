@@ -1,6 +1,6 @@
 import { ageYears, getAgeStage, getAnimalDef, getCalendar } from '../../core';
 import { Sprite } from '../art/Sprite';
-import { game } from '../store';
+import { game, memberSheet } from '../store';
 
 export function TribeView() {
   const s = game.value;
@@ -19,15 +19,35 @@ export function TribeView() {
         {s.members.map((m) => {
           const stage = getAgeStage(m);
           const label = `${m.name}（${Math.floor(ageYears(m))}歳${m.injured ? '・ケガ' : ''}）`;
+          const sprite = (
+            <Sprite
+              id={`member.${stage}`}
+              size={size}
+              variant={m.injured ? 'injured' : undefined}
+              title={label}
+            />
+          );
+          if (!m.named) {
+            return (
+              <div class="member" key={m.id} title={label}>
+                {sprite}
+              </div>
+            );
+          }
           return (
-            <div class="member" key={m.id} title={label}>
-              <Sprite
-                id={`member.${stage}`}
-                size={size}
-                variant={m.injured ? 'injured' : undefined}
-                title={label}
-              />
-            </div>
+            <button
+              type="button"
+              class="member member-named"
+              key={m.id}
+              title={label}
+              aria-label={`${label} 詳しく見る`}
+              onClick={() => (memberSheet.value = m.id)}
+            >
+              {sprite}
+              <span class="named-badge">
+                <Sprite id="icon.named" size={Math.round(size * 0.4)} />
+              </span>
+            </button>
           );
         })}
       </div>
