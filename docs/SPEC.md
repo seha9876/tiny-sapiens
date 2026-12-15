@@ -55,6 +55,37 @@
 - 秋: 晴 50 / 雨 30 / 嵐 15 / 寒波 5
 - 冬: 晴 25 / 寒波 30 / 雪 40 / 嵐 5
 
+### 2.1 冬の見通し（冬をボスにする）
+
+冬は 1 年でいちばんの山場。近づいたら、いつ来て、どれだけ蓄えればよいかを見せる。
+
+- `getWinterOutlook(state, assignments): WinterOutlook | null`（core/winter.ts）
+  - 秋の 7〜12 週（冬まで 6 週以内）は `phase: 'approaching'`、冬のあいだは `phase: 'winter'`、それ以外は null。
+  - `weeksUntil`: 冬が始まるまでの週（approaching のとき。秋 12 週なら 1）。
+  - `weeksLeft`: 冬の残りの週。approaching のときは 12、冬のときは今週をふくめた残り。
+  - `weeklyNet`: 今の割り振りのまま冬に過ごしたときの 1 週あたりの食料の増減。冬の季節係数を使い、天候は冬の重みの平均で計算する（採集・狩猟・消費加算）。狩りは期待値。罠もふくめる。
+  - `needFood`: `max(0, −weeklyNet × weeksLeft)` に、腐敗の分として `× (1 + 腐敗率 × 補正 × weeksLeft ÷ 2)` を掛けたもの（切り上げ）。
+  - `enough`: 今の食料 ≥ needFood。
+- 計算は food.ts の生産・消費の関数を使う。季節と天候は引数で差し替えられるようにする（`forecastFood` の結果は変えない）。
+- UI: StatusBar の下に帯を出す。
+  - approaching のとき: 「❄ 冬まであと 3 週 ・ 冬越しの目安 食料 120（足りない）」
+  - winter のとき: 「冬 のこり 8 週 ・ 目安 食料 60（足りる）」
+  - 足りないときは赤みの帯、足りるときは青みの帯。雪の結晶は `weather.snow` の小さい Sprite で描く。
+- 冬だけの選択肢イベント（3 件）:
+
+| id | 題名 | 条件 | 選択肢 → 結果 |
+| --- | --- | --- | --- |
+| cave_shelter | 洞窟ごもり ★ | 冬 | 身を寄せあう（食料 5 必要）: 食料 −5、健康 +6 ・ 外で過ごす: 健康 −4 |
+| storyteller | 語り部の夜 ★ | 冬、火あり、人口 4 以上 | 火を囲んで語る: 知恵 +4、健康 +3 ・ 早く寝る: 健康 +5 |
+| ice_fishing | 凍った湖の魚 ★ | 冬、水辺の土地 | 氷に穴を開けて釣る（道具 1 必要）: 70% で 食料 +15 / それ以外 1 人ケガ ・ やめておく: なにもなし |
+
+- 条件 `EventCondition.water?: boolean` を足す（今の土地が水辺か）。
+- **冬を越えたとき**: 手順 13 で週が冬から春に変わったら、次の 2 つを行う。
+  - ログ `{ tone: 'good', text: '1 回目の冬を越えた！（冬のあいだに亡くなったのは 2 人）', scene: 'season' }` を出す。0 人なら「誰も欠けずに冬を越えた！」。
+  - 年代記に `kind: 'winter'` で同じ文を残す（週は冬の最後の週にする）。
+- 回数は `floor(週 ÷ 48)`。亡くなった人数は、その冬の週の年代記の `death` を数える（状態は増やさない）。
+- 演出の場面の種類に `season` を足す。絵は `weather.snow` と部族の人々。
+
 ## 3. 部族メンバー
 
 `{ id, name, ageWeeks, health(0-100), injured, named? }`（`named` があればネームド。§3.1）
@@ -273,7 +304,7 @@
 ## 8. ランダムイベント
 
 - 毎ターン 35% の確率で 1 件発生する。条件を満たすものから重みで抽選する。
-- 条件 `EventCondition`: `seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
+- 条件 `EventCondition`: `water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
 - `outcomes` は上から順に見て、`when` を満たし、かつ `chance`（あれば。その確率で成立）に当たった最初の 1 つを適用する。`when` も `chance` もなければ常に成立。最後の 1 つは必ず成立するように書く。
 - 効果 `EventEffect`: `food` `foodPercent` `tools` `wisdom` `injure` `kill` `healthAll` `join` `abundance` `scout`（偵察ポイント。候補が出ているあいだは増えない。100 で頭打ちし、100 に達したら §4.2 と同じく候補を作る） `flag`（`state.flags` に文字列を足す。同じものは重複させない） `material`（素材 `{ id, amount }`。0 未満にしない）
 
@@ -298,7 +329,7 @@ interface EventChoice {
   5. 乱数は `state.rngState` から続けて使う。週は進めない。
 - `isAwaitingChoice(state)` は答え待ちかどうか。保存データに残った `pendingEvent` の id が今のイベントにないときは false で、次の `advanceTurn` で捨てる。
 - `getPendingEvent(state)` は UI 用に `{ title, text, choices: { label, hint?, ok, reason? }[] } | null` を返す。`reason` は「食料が 10 必要」「道具が 1 必要」。
-- 今のイベント（20 件、うち選択式 14 件。素材を使う 2 件は §4.3）。数値は `src/data/events.ts` が正。
+- 今のイベント（23 件、うち選択式 17 件。素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
 
 | id | 題名 | 条件 | 選択肢 → 結果 |
 | --- | --- | --- | --- |
@@ -328,7 +359,7 @@ interface EventChoice {
 部族の歴史を `state.chronicle: ChronicleEntry[]` に残す。ゲーム中にも終了画面でも読める。
 
 ```ts
-type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event';
+type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter';
 interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 ```
 
@@ -359,7 +390,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 10. 出生。そのあとネームドが目標数に届いていなければ、大人から 1 人昇格させる
 11. 備蓄が腐る
 12. 土地の豊かさが回復する
-13. 週を進め、翌週の天候と獲物を抽選する
+13. 週を進め、翌週の天候と獲物を抽選する。冬から春に変わったら「冬を越えた」を出す（§2.1）
 14. 人口が 0 ならゲームオーバー
 
 `pendingEvent` があるときは、手順 1 より前で何もせずに返す。
@@ -376,6 +407,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 ## 11. UI（スマホ縦画面が基準）
 
 - **上部 StatusBar**: 年・季節・週、天候、今いる土地（名前・危険度・実り。タップで土地の詳細シート）、人口、食料（1 週あたりの増減の見込み）、道具、知恵、素材（毛皮・骨・薬草を 1 行で）
+- **冬の帯**: StatusBar のすぐ下。秋の終わりと冬のあいだだけ（§2.1）
 - **中央 TribeView**: 季節の背景に、メンバーのイラストを並べる。右上に今週の獲物。ネームドには星のバッジが付き、タップで MemberSheet が開く
 - **MemberSheet**: メンバーの詳細シート。名前・年齢・段階・体力・ケガ・今の仕事。ネームドは得意な仕事、仕事ごとの Lv と次のレベルまでの経験値バー、戦績（働いた週、しとめた獲物の絵と数）も出す。数値は core の `getMemberDetail` から受け取る
 - **下部 AssignPanel**: 先頭に「ネームド」欄（1 行にまとめた要約。ネームドごとに絵・今の仕事のアイコン・その仕事の Lv、得意な仕事に就いていれば ★。ケガ・子どもで休む者は薄く休養アイコン。押すと NamedSheet が開く）。ネームドが増えても AssignPanel が長くならないよう、仕事の変更はシートに分ける。続けて、ネームド以外のコマンドごとの ＋／− と人数表示（ネームドが就いているコマンドには「＋ネームド n人」）、残りの人数、大きな「ターン終了」ボタン
@@ -384,7 +416,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 - 補助のボタン: 「発明」シート（§7 の段ごとのツリー表示）、候補があるときの「移住先をえらぶ」ボタン
 - **RegionSheet**: 移住先の候補ごとに 実り・危険度・獲物（絵・難しさ・出現率）を並べ、「〇〇へ移住する」（確認つき）/「見送って探し直す」/「今はここに残る」
 - **TurnPlayback**: 「ターン終了」のあと、結果を場面ごとに再生するオーバーレイ（ResultSheet より前に出る）。core が `LogEntry` に `scene` / `prelude` / `animal` / `crew` を付け、`toScenes`（`src/core/scenes.ts`）が場面にまとめる。UI は再生だけで計算しない。
-  - 場面の種類: gather / hunt / craft / scout / hunger / weather / event / death / birth。`scene` のない行（食事・ケガの回復・腐敗・来週の天気など）は一覧にだけ出る。同じ kind で prelude のない行は直前の場面に追記する（狩りの結果＋ケガ、イベント＋効果、連続した死亡）
+  - 場面の種類: gather / hunt / craft / scout / hunger / weather / event / death / birth / season（冬を越えた。§2.1）。`scene` のない行（食事・ケガの回復・腐敗・来週の天気など）は一覧にだけ出る。同じ kind で prelude のない行は直前の場面に追記する（狩りの結果＋ケガ、イベント＋効果、連続した死亡）
   - 流れ: 溜め（prelude の文。狩りは 2.0 秒、ほかは 1.6 秒）→ 発表（結果の文。1.6 秒）で自動で次の場面へ。prelude のない場面は発表から始まる。最後の場面のあとで ResultSheet を出す
   - 操作: タップで早送り（溜め中 → 発表、発表中 → 次の場面）。右上の「スキップ」で ResultSheet まで飛ぶ
   - 絵は既存の `Sprite` のみ。`prefers-reduced-motion` では動きを止め、溜め→発表の時間差は残す。文は `aria-live` で読み上げられる
@@ -403,11 +435,11 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 
 各戦略は、ネームドの仕事を毎週「健康 45 未満なら休養、そうでなければ得意な仕事」に設定する（ネームド以外の人数の割り振りは従来どおり）。選択式イベント（§8.1）は、選べる最初の選択肢を選ぶ。
 
-| 戦略 | 結果（発明ツリーの導入後） |
+| 戦略 | 結果（冬の見通しの導入後） |
 | --- | --- |
-| 全員で採集（何も考えない。研究できる一番安い発明を選ぶ） | 20 シード中 7 で勝利（平均 209 週、すべて農耕）、10 で全滅（平均 159 週） |
-| 考えて遊ぶ（勝利の発明への最短の道を優先して研究する。休養・備蓄・道具づくり、獲物を見て狩人の人数を決め、安全で豊かな土地へ移住） | 20 シード中 18 で勝利（平均 112 週、すべて農耕）、2 で全滅 |
-| 獲物を見ずに毎週 1/3 で狩り、移住先も選ばない（一番安い発明を選ぶ） | 20 シード中 14 で勝利（平均 183 週。農耕 5・村づくり 9）、6 で全滅 |
+| 全員で採集（何も考えない。研究できる一番安い発明を選ぶ） | 20 シード中 5 で勝利（平均 233 週、すべて農耕）、12 で全滅（平均 197 週） |
+| 考えて遊ぶ（勝利の発明への最短の道を優先して研究する。休養・備蓄・道具づくり、獲物を見て狩人の人数を決め、安全で豊かな土地へ移住） | 20 シード中 16 で勝利（平均 113 週、すべて農耕）、4 で全滅 |
+| 獲物を見ずに毎週 1/3 で狩り、移住先も選ばない（一番安い発明を選ぶ） | 20 シード中 13 で勝利（平均 197 週。農耕 4・村づくり 9）、7 で全滅 |
 
 最終の目標（段階 7 で調整）: ふつうで考えて遊ぶと勝率 70〜85%・平均約 150 週、何も考えないとほぼ全滅。
 

@@ -244,6 +244,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   s.region.abundance = Math.min(s.region.maxAbundance, s.region.abundance + BALANCE.abundance.regrowthPerWeek);
 
   // 13. 週を進めて翌週の天候
+  const prevSeason = getCalendar(s.week).season;
   s.week += 1;
   const nextSeason = getSeasonDef(getCalendar(s.week).season);
   const entries = Object.entries(nextSeason.weatherWeights) as [WeatherId, number][];
@@ -251,6 +252,19 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   s.weather = nextWeather;
   s.prey = rollPrey(rng, s.region.id, s.week);
   log.push({ tone: 'info', text: `来週の天気は${getWeatherDef(nextWeather).name}。${getAnimalDef(s.prey).name}の気配がする。` });
+
+  // 冬を越えた（全滅したターンでは出さない）
+  if (prevSeason === 'winter' && getCalendar(s.week).season === 'spring' && s.members.length > 0) {
+    const winterStart = s.week - BALANCE.calendar.weeksPerSeason;
+    const lost = s.chronicle.filter((e) => e.kind === 'death' && e.week >= winterStart && e.week < s.week).length;
+    const nth = Math.floor(s.week / (BALANCE.calendar.weeksPerSeason * BALANCE.calendar.seasonsPerYear));
+    const text = lost > 0
+      ? `${nth} 回目の冬を越えた！（冬のあいだに亡くなったのは ${lost} 人）`
+      : '誰も欠けずに冬を越えた！';
+    log.push({ tone: 'good', text, scene: 'season', crew: s.members.length, prelude: '長い冬が、終わろうとしている…' });
+    // 冬の最後の週の出来事として残す
+    record(s, 'winter', text, s.week - 1);
+  }
 
   // 14. 全滅
   if (s.members.length === 0) {

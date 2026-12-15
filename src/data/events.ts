@@ -280,4 +280,52 @@ export const EVENTS: EventDef[] = [
       },
     ],
   },
+  {
+    id: 'cave_shelter', title: '洞窟ごもり', weight: 5, condition: { seasons: ['winter'] },
+    text: '吹雪がひどくなってきた。近くに大きな洞窟がある。',
+    outcomes: [],
+    choices: [
+      {
+        label: '身を寄せあう', hint: '食料 5 が必要', requires: { food: 5 },
+        outcomes: [{ text: '洞窟の奥で、みんなで身を寄せあって夜をこした。少しの食べ物を分けあい、体があたたまった。', tone: 'good', effects: [{ type: 'food', amount: -5 }, { type: 'healthAll', amount: 6 }] }],
+      },
+      {
+        label: '外で過ごす',
+        outcomes: [{ text: '吹雪の中でひと晩をこした。体がすっかり冷えきってしまった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -4 }] }],
+      },
+    ],
+  },
+  {
+    id: 'storyteller', title: '語り部の夜', weight: 4, condition: { seasons: ['winter'], hasInvention: 'fire', minPopulation: 4 },
+    text: '長い冬の夜。火のまわりで、誰かが昔の話をはじめたそうにしている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '火を囲んで語る',
+        outcomes: [{ text: '火を囲んで、夜がふけるまで語りあった。たくさんのことを思い出し、心もからだもあたたまった。', tone: 'good', effects: [{ type: 'wisdom', amount: 4 }, { type: 'healthAll', amount: 3 }] }],
+      },
+      {
+        label: '早く寝る',
+        outcomes: [{ text: '今夜は早めに休むことにした。ぐっすり眠って、元気が出てきた。', tone: 'good', effects: [{ type: 'healthAll', amount: 5 }] }],
+      },
+    ],
+  },
+  {
+    id: 'ice_fishing', title: '凍った湖の魚', weight: 5, condition: { seasons: ['winter'], water: true },
+    text: '湖がすっかり凍っている。氷の下を、大きな魚の影が泳いでいく。',
+    outcomes: [],
+    choices: [
+      {
+        label: '氷に穴を開けて釣る', hint: '道具 1 が必要・ケガをするかもしれない', requires: { tools: 1 },
+        outcomes: [
+          { chance: 0.7, text: '氷に穴を開けて糸をたらすと、大きな魚がつぎつぎにかかった！', tone: 'good', effects: [{ type: 'food', amount: 15 }] },
+          { text: '氷がわれて、湖に落ちた人がいた。ケガをしてしまった。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+        ],
+      },
+      {
+        label: 'やめておく',
+        outcomes: [{ text: '氷の上は、あぶない。今日は見ているだけにした。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
 ];

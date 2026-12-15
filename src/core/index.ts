@@ -66,3 +66,6 @@ export { getMaterialDef } from './defs';
 
 /** 年代記（SPEC §8.2）。年・季節ごとにまとめて新しい順に返す */
 export { getChronicle, type ChronicleGroup } from './chronicle';
+
+/** 冬の見通し（SPEC §2.1）。秋の終わりと冬のあいだ、冬越しに必要な食料の目安を出す */
+export { getWinterOutlook, type WinterOutlook } from './winter';

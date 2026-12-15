@@ -68,6 +68,20 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
       </div>
     );
   }
+  if (scene.kind === 'season') {
+    return (
+      <div class="pb-stage pb-season">
+        <span class={waiting ? 'pb-bob' : 'pb-pop'}><Sprite id="weather.snow" size={72} /></span>
+        <div class="pb-crew">
+          {Array.from({ length: crew }, (_, i) => (
+            <span key={i} class={waiting ? 'pb-bob' : ''} style={{ animationDelay: `${i * 0.12}s` }}>
+              <Sprite id="member.adult" size={44} />
+            </span>
+          ))}
+        </div>
+      </div>
+    );
+  }
   const icon = SCENE_ICON[scene.kind] ?? 'icon.population';
   return (
     <div class="pb-stage">

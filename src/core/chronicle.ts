@@ -7,8 +7,9 @@ import { skillLevel, workLabel, WORK_IDS } from './named';
 import type { ChronicleKind, GameState, Member } from './types';
 
 /** 年代記に 1 件足す。300 件を超えたら、先頭の founding を残して古い順に捨てる（state は呼び出し側が所有するコピー） */
-export function record(state: GameState, kind: ChronicleKind, text: string): void {
-  state.chronicle.push({ week: state.week, kind, text });
+/** 年代記に 1 件足す。week を省くと今の週 */
+export function record(state: GameState, kind: ChronicleKind, text: string, week: number = state.week): void {
+  state.chronicle.push({ week, kind, text });
   while (state.chronicle.length > BALANCE.chronicle.max) {
     state.chronicle.splice(state.chronicle[0]?.kind === 'founding' ? 1 : 0, 1);
   }

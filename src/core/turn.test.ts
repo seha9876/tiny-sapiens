@@ -314,9 +314,9 @@ describe('hunting', () => {
 
 describe('events', () => {
   const ev = (id: string) => EVENTS.find((e) => e.id === id)!;
-  it('has 20 events, 14 of them with choices', () => {
-    expect(EVENTS.length).toBe(20);
-    expect(EVENTS.filter((e) => e.choices).length).toBe(14);
+  it('has 23 events, 17 of them with choices', () => {
+    expect(EVENTS.length).toBe(23);
+    expect(EVENTS.filter((e) => e.choices).length).toBe(17);
   });
   it('cold night is harmless with fur clothes', () => {
     const s = { ...base(), inventions: ['fur_clothes' as const] };

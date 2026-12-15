@@ -324,10 +324,12 @@ svg, img { display: block; max-width: 100%; }
 .playback-card.is-ok { border-color: var(--good); }
 .playback-card.is-ng { border-color: var(--bad); }
 .playback-event { border-color: var(--event); }
+.playback-season { border-color: #7fb6dc; }
 .pb-stage { min-height: 120px; display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
 .pb-hunt { width: 100%; justify-content: space-between; overflow: hidden; }
 .pb-crew { display: flex; gap: 2px; flex-wrap: wrap; max-width: 55%; }
 .pb-crew > span, .pb-animal { display: inline-flex; }
+.pb-season { align-items: center; }
 .pb-bang { font-size: 4.5rem; font-weight: 900; color: var(--event); line-height: 1; }
 .pb-gray { display: inline-flex; filter: grayscale(1) opacity(0.7); animation: pb-pop 0.4s ease-out; }
 .playback-text { width: 100%; min-height: 72px; display: flex; align-items: center; justify-content: center; }
@@ -472,3 +474,12 @@ svg, img { display: block; max-width: 100%; }
 .invention-materials { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
 .material-cost { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .material-short { color: var(--bad); font-weight: 800; }
+
+/* ---- 冬の見通しの帯 ---- */
+.winter-banner {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; font-weight: 800; font-size: 0.9rem;
+  border-bottom: 2px solid transparent;
+}
+.winter-banner.is-short { background: #fbe9e3; color: #9a2f1d; border-bottom-color: #e8b4a6; }
+.winter-banner.is-enough { background: #e3effa; color: #1f4a6b; border-bottom-color: #a9cbe6; }

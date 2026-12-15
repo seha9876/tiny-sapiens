@@ -140,7 +140,7 @@ export interface GameState {
   chronicle: ChronicleEntry[];
 }
 
-export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event';
+export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter';
 
 export interface ChronicleEntry {
   /** 記録した通算週 */
@@ -153,7 +153,7 @@ export interface ChronicleEntry {
 
 export type LogTone = 'info' | 'good' | 'bad' | 'event';
 
-export type SceneKind = 'gather' | 'hunt' | 'craft' | 'scout' | 'hunger' | 'weather' | 'event' | 'death' | 'birth';
+export type SceneKind = 'gather' | 'hunt' | 'craft' | 'scout' | 'hunger' | 'weather' | 'event' | 'death' | 'birth' | 'season';
 
 export interface LogEntry {
   tone: LogTone;
@@ -292,6 +292,8 @@ export interface RegionDef {
 }
 
 export interface EventCondition {
+  /** true なら今の土地が水辺のときだけ（false なら水辺でないときだけ） */
+  water?: boolean;
   seasons?: SeasonId[];
   minWeek?: number;
   minPopulation?: number;

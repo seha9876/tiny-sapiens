@@ -21,6 +21,7 @@ import type {
 
 export function meetsCondition(s: GameState, c: EventCondition | undefined, a: ClampedAssignments): boolean {
   if (!c) return true;
+  if (c.water !== undefined && (getRegionDef(s.region.id).water === true) !== c.water) return false;
   if (c.seasons && !c.seasons.includes(getCalendar(s.week).season)) return false;
   if (c.minWeek !== undefined && s.week < c.minWeek) return false;
   if (c.minPopulation !== undefined && s.members.length < c.minPopulation) return false;
