@@ -1,4 +1,4 @@
-import { clampAssignments, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
@@ -17,6 +17,12 @@ function HuntInfo({ h }: { h: HuntPreview }) {
           {h.hunters > 0 ? `成功率 ${h.successPercent}%` : `${h.needed}人以上で挑みたい`}
           {h.shortHanded ? `（人手不足：${h.needed}人ほしい）` : ''}
           {h.animal.fatal > 0 ? <b class="hunt-deadly"> ・命の危険あり</b> : null}
+        </small>
+        <small class="hunt-drops" title={`しとめると ${formatMaterials(h.drops)}`}>
+          しとめると
+          {(['hide', 'bone'] as const).map((id) =>
+            h.drops[id] ? <span key={id}><Sprite id={`icon.material.${id}`} size={14} />{h.drops[id]}</span> : null,
+          )}
         </small>
       </div>
     </div>

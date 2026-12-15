@@ -4,6 +4,7 @@ import { getCalendar } from './calendar';
 import { record, recordDeath } from './chronicle';
 import { clampAssignments, headcounts, type ClampedAssignments } from './commands';
 import { rollRegionOptions } from './hunting';
+import { findShortMaterial } from './materials';
 import { getRegionDef } from './defs';
 import { addMember, getAgeStage, removeMember } from './population';
 import { chance, createRng, int, pick, weightedPick, type Rng } from './rng';
@@ -97,6 +98,9 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
       }
       break;
     }
+    case 'material':
+      s.materials[e.id] = Math.max(0, s.materials[e.id] + e.amount);
+      break;
     case 'flag':
       if (!s.flags.includes(e.flag)) s.flags.push(e.flag);
       break;
@@ -151,6 +155,8 @@ export function canChoose(state: GameState, choice: EventChoice): { ok: boolean;
   const need = choice.requires;
   if (need?.food !== undefined && state.food < need.food) return { ok: false, reason: `食料が ${need.food} 必要` };
   if (need?.tools !== undefined && state.tools < need.tools) return { ok: false, reason: `道具が ${need.tools} 必要` };
+  const short = findShortMaterial(state, need?.materials);
+  if (short) return { ok: false, reason: `${short.name}が ${short.need} 必要` };
   return { ok: true };
 }
 

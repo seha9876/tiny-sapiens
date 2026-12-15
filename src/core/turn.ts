@@ -5,6 +5,7 @@ import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs'
 import { huntRisk, huntSuccessChance, rollHuntYield, rollPrey, rollRegionOptions } from './hunting';
 import { record, recordDeath } from './chronicle';
 import { isAwaitingChoice, rollEvent } from './events';
+import { formatMaterials } from './materials';
 import { fmt } from './format';
 import { computeConsumption, computeProduction } from './food';
 import { getModifier } from './modifiers';
@@ -50,11 +51,20 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const craft = computeCraft(s, a);
   const scoutGain = computeScout(s, a);
   const huntPower = crewPower(s, a, 'hunt');
-  if (heads.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}`, scene: 'gather', crew: heads.gather, prelude: `${heads.gather}人で木の実や草をさがしている…` });
+  // 薬草は 実効人数 × 係数 × 季節の採集係数（移動中は ×0.3）
+  const herbGain = heads.gather > 0
+    ? crewPower(s, a, 'gather') * BALANCE.materials.herbPerPerson * getSeasonDef(getCalendar(s.week).season).gather *
+      (s.migrating ? BALANCE.migration.yieldMult : 1)
+    : 0;
+  s.materials.herb += herbGain;
+  const herbText = herbGain >= BALANCE.materials.herbLogMin ? `・薬草 +${fmt(herbGain)}` : '';
+  if (heads.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}${herbText}`, scene: 'gather', crew: heads.gather, prelude: `${heads.gather}人で木の実や草をさがしている…` });
   if (heads.hunt > 0) {
     const huntPrelude = `${heads.hunt}人で${prey.name}を追っている…`;
     if (huntOk) {
-      log.push({ tone: 'good', text: `${prey.name}をしとめた！ 食料 +${fmt(prod.hunt)}`, scene: 'hunt', animal: prey.id, crew: heads.hunt, prelude: huntPrelude });
+      for (const [id, n] of Object.entries(prey.drops) as [keyof typeof s.materials, number][]) s.materials[id] += n;
+      const dropText = formatMaterials(prey.drops);
+      log.push({ tone: 'good', text: `${prey.name}をしとめた！ 食料 +${fmt(prod.hunt)}${dropText ? `（${dropText}）` : ''}`, scene: 'hunt', animal: prey.id, crew: heads.hunt, prelude: huntPrelude });
       if (prey.difficulty >= 4) {
         const names = groups.hunt.filter((m) => m.named).map((m) => m.name);
         record(s, 'hunt', `${names.length > 0 ? names.join('・') : '狩人'}たちが${prey.name}をしとめた！`);
@@ -160,13 +170,26 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     d -= weatherDamage;
     m.health = Math.min(H.max, m.health + d);
   }
+  // ケガ人 1 人につき薬草 1 つを使い、治る確率を上げる
+  const M = BALANCE.materials;
+  let herbUsed = 0;
+  const cureLog: LogEntry[] = [];
   for (const id of injuredAtStart) {
     const m = s.members.find((x) => x.id === id);
-    if (m && chance(rng, H.restCureChance)) {
+    if (!m) continue;
+    let p: number = H.restCureChance;
+    if (s.materials.herb >= M.herbPerInjured) {
+      s.materials.herb -= M.herbPerInjured;
+      herbUsed += 1;
+      p = M.herbCureChance;
+    }
+    if (chance(rng, p)) {
       m.injured = false;
-      log.push({ tone: 'good', text: `${m.name}のケガが治った。` });
+      cureLog.push({ tone: 'good', text: `${m.name}のケガが治った。` });
     }
   }
+  if (herbUsed > 0) log.push({ tone: 'info', text: `薬草でケガの手当てをした（${herbUsed}個）` });
+  log.push(...cureLog);
   if (weatherDamage > 0) log.push({ tone: 'bad', text: `${weather.name}で体力が少し削られた。`, scene: 'weather' });
 
   // 7. ランダムイベント

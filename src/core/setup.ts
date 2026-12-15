@@ -7,8 +7,11 @@ import { rollPrey, rollRegionOptions } from './hunting';
 import { createRng, int, pick } from './rng';
 import type { GameState, LogEntry, RegionId } from './types';
 
+/** schemaVersion 4 のセーブ（素材がない） */
+export type GameStateV4 = Omit<GameState, 'schemaVersion' | 'materials'> & { schemaVersion: 4 };
+
 /** schemaVersion 3 のセーブ（選択待ちのイベント・フラグ・年代記がない） */
-export type GameStateV3 = Omit<GameState, 'schemaVersion' | 'pendingEvent' | 'flags' | 'chronicle'> & { schemaVersion: 3 };
+export type GameStateV3 = Omit<GameStateV4, 'schemaVersion' | 'pendingEvent' | 'flags' | 'chronicle'> & { schemaVersion: 3 };
 
 /** schemaVersion 2 のセーブ（ネームドなし）。v1 → v2 の変換結果もこの形 */
 export type GameStateV2 = Omit<GameStateV3, 'schemaVersion'> & { schemaVersion: 2 };
@@ -19,7 +22,7 @@ export function newGame(seed: number): GameState {
   const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const state: GameState = {
-    schemaVersion: 4,
+    schemaVersion: 5,
     rngState: 0,
     week: 0,
     weather: 'sunny',
@@ -27,6 +30,7 @@ export function newGame(seed: number): GameState {
     members: [],
     nextMemberId: 1,
     food: I.food,
+    materials: { ...I.materials },
     tools: I.tools,
     wisdom: I.wisdom,
     inventions: [],
@@ -110,9 +114,19 @@ export function upgradeStateV2(old: unknown): GameStateV3 {
  * schemaVersion 3 のセーブ（年代記なし）を 4 に変換する。
  * 選択待ちのイベントなし・フラグなし・年代記は最初の 1 件だけ。
  */
-export function upgradeStateV3(old: unknown): GameState {
+export function upgradeStateV3(old: unknown): GameStateV4 {
   const s = structuredClone(old) as GameStateV3;
-  const state: GameState = { ...s, schemaVersion: 4, pendingEvent: null, flags: [], chronicle: [] };
-  record(state, 'founding', 'ここから記録がはじまる。');
-  return state;
+  // 年代記の記録先として、v5 の欄を一時的に足す（変換後は v4 の形に戻す）
+  const work = { ...s, schemaVersion: 4, pendingEvent: null, flags: [], chronicle: [], materials: { hide: 0, bone: 0, herb: 0 } } as unknown as GameState & { schemaVersion: number };
+  record(work, 'founding', 'ここから記録がはじまる。');
+  const { materials: _m, ...rest } = work;
+  return rest as unknown as GameStateV4;
+}
+
+/**
+ * schemaVersion 4 のセーブ（素材なし）を 5 に変換する。素材は 0 で足す。
+ */
+export function upgradeStateV4(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV4;
+  return { ...s, schemaVersion: 5, materials: { hide: 0, bone: 0, herb: 0 } };
 }

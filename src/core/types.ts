@@ -12,6 +12,8 @@ export type InventionId =
   | 'fur_clothes'
   | 'pottery'
   | 'agriculture';
+/** 素材（SPEC §4.3）。毛皮・骨は狩り、薬草は採集で手に入る */
+export type MaterialId = 'hide' | 'bone' | 'herb';
 export type AnimalId = 'rabbit' | 'deer' | 'boar' | 'wolf' | 'rhino' | 'mammoth' | 'bear' | 'tiger' | 'sloth';
 export type RegionId =
   | 'riverside_forest'
@@ -87,7 +89,7 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 4;
+  schemaVersion: 5;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -99,6 +101,8 @@ export interface GameState {
   members: Member[];
   nextMemberId: number;
   food: number;
+  /** 素材の持ち数（腐らない。表示は切り捨て） */
+  materials: Record<MaterialId, number>;
   tools: number;
   wisdom: number;
   inventions: InventionId[];
@@ -203,8 +207,16 @@ export interface InventionDef {
   cost: number;
   requires: InventionId[];
   modifiers: Modifier[];
+  /** 発明するときに知恵と一緒に消費する素材 */
+  materials?: Partial<Record<MaterialId, number>>;
   /** true ならこの発明で勝利 */
   victory?: boolean;
+}
+
+export interface MaterialDef {
+  id: MaterialId;
+  name: string;
+  description: string;
 }
 
 export interface AnimalDef {
@@ -223,6 +235,8 @@ export interface AnimalDef {
   injury: number;
   /** 狩人 1 人ごとの死亡の確率 */
   fatal: number;
+  /** 狩りに成功したときに手に入る素材（人数には比例しない） */
+  drops: Partial<Record<MaterialId, number>>;
   /** 出現しない季節（例: 冬眠） */
   absentSeasons?: SeasonId[];
 }
@@ -264,7 +278,8 @@ export type EventEffect =
   | { type: 'join'; count: number }
   | { type: 'abundance'; amount: number }
   | { type: 'scout'; amount: number }
-  | { type: 'flag'; flag: string };
+  | { type: 'flag'; flag: string }
+  | { type: 'material'; id: MaterialId; amount: number };
 
 export interface EventOutcome {
   when?: EventCondition;
@@ -282,7 +297,7 @@ export interface EventChoice {
   /** 小さく添える見込み（「危険あり」など） */
   hint?: string;
   /** 足りなければ選べない */
-  requires?: { food?: number; tools?: number };
+  requires?: { food?: number; tools?: number; materials?: Partial<Record<MaterialId, number>> };
   outcomes: EventOutcome[];
 }
 

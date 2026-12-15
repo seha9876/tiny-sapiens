@@ -1,9 +1,10 @@
 import { ANIMALS } from '../data/animals';
+import { MATERIALS } from '../data/materials';
 import { INVENTIONS } from '../data/inventions';
 import { REGIONS } from '../data/regions';
 import { SEASONS } from '../data/seasons';
 import { WEATHERS } from '../data/weather';
-import type { AnimalDef, AnimalId, InventionDef, InventionId, RegionDef, RegionId, SeasonDef, SeasonId, WeatherDef, WeatherId } from './types';
+import type { AnimalDef, AnimalId, InventionDef, InventionId, MaterialDef, MaterialId, RegionDef, RegionId, SeasonDef, SeasonId, WeatherDef, WeatherId } from './types';
 
 export function getSeasonDef(id: SeasonId): SeasonDef {
   const d = SEASONS.find((s) => s.id === id);
@@ -32,5 +33,11 @@ export function getAnimalDef(id: AnimalId): AnimalDef {
 export function getRegionDef(id: RegionId): RegionDef {
   const d = REGIONS.find((r) => r.id === id);
   if (!d) throw new Error(`unknown region: ${id}`);
+  return d;
+}
+
+export function getMaterialDef(id: MaterialId): MaterialDef {
+  const d = MATERIALS.find((m) => m.id === id);
+  if (!d) throw new Error(`unknown material: ${id}`);
   return d;
 }

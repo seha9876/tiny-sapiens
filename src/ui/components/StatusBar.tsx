@@ -1,7 +1,9 @@
-import { forecastFood, getCalendar, getRegionInfo } from '../../core';
+import { forecastFood, getCalendar, getMaterialDef, getRegionInfo, type MaterialId } from '../../core';
 import { WEATHERS as weathers } from '../../data/weather';
 import { Sprite } from '../art/Sprite';
 import { chronicleSheetOpen, draft, game, regionSheet } from '../store';
+
+const MATERIAL_IDS: MaterialId[] = ['hide', 'bone', 'herb'];
 
 export function StatusBar() {
   const s = game.value;
@@ -53,6 +55,14 @@ export function StatusBar() {
           <Sprite id="icon.wisdom" size={20} />
           <span>知恵 {s.wisdom.toFixed(1)}</span>
         </div>
+      </div>
+      <div class="status-materials" aria-label="素材">
+        {MATERIAL_IDS.map((id) => (
+          <span class="material" key={id} title={getMaterialDef(id).description}>
+            <Sprite id={`icon.material.${id}`} size={18} />
+            {getMaterialDef(id).name} {Math.floor(s.materials[id])}
+          </span>
+        ))}
       </div>
     </header>
   );

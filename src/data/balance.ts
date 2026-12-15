@@ -41,6 +41,8 @@ export const BALANCE = {
     specialtyStartLevel: 2,
   },
   gather: { yieldPerPerson: 1.7, abundanceCostPerPerson: 0.01 },
+  /** 素材。薬草は 実効人数 × herbPerPerson × 季節の採集係数（移動中は ×migration.yieldMult） */
+  materials: { herbPerPerson: 0.15, herbCureChance: 0.7, herbPerInjured: 1, herbLogMin: 0.1 },
   hunt: {
     /** 成功したときの、実効人数 1 人あたりの食料（獲物の yield を掛ける） */
     yieldPerPerson: 2.5,
@@ -96,5 +98,6 @@ export const BALANCE = {
     food: 30,
     tools: 2,
     wisdom: 0,
+    materials: { hide: 0, bone: 0, herb: 0 },
   },
 } as const;

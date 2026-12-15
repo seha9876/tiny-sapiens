@@ -1,4 +1,5 @@
-import { canResearch } from '../../core';
+import { canResearch, getMaterialCosts } from '../../core';
+import { Sprite } from '../art/Sprite';
 import { INVENTIONS as inventions } from '../../data/inventions';
 import { BottomSheet } from './BottomSheet';
 import { doResearch, game, inventionSheetOpen } from '../store';
@@ -38,6 +39,18 @@ export function InventionSheet() {
                   <span class="invention-cost">知恵 {inv.cost}</span>
                 </div>
                 <p class="invention-desc">{inv.description}</p>
+                {getMaterialCosts(s, inv.materials).length > 0 ? (
+                  <p class="invention-materials">
+                    素材:{' '}
+                    {getMaterialCosts(s, inv.materials).map((c) => (
+                      <span key={c.id} class={`material-cost${c.enough ? '' : ' material-short'}`}>
+                        <Sprite id={`icon.material.${c.id}`} size={16} />
+                        {c.name} {c.amount}
+                        {c.enough ? '' : `（持ち ${Math.floor(s.materials[c.id])}）`}
+                      </span>
+                    ))}
+                  </p>
+                ) : null}
                 {inv.requires.length > 0 ? (
                   <p class="invention-req">前提: {inv.requires.map(nameOf).join('、')}</p>
                 ) : null}

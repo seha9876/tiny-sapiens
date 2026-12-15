@@ -6,7 +6,7 @@ import { canResearch, research } from './inventions';
 import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { getRegionInfo, previewHunt, rollPrey } from './hunting';
 import { getAnimalDef, getRegionDef } from './defs';
-import { upgradeStateV1, upgradeStateV2, upgradeStateV3 } from './setup';
+import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4 } from './setup';
 import { ANIMALS } from '../data/animals';
 import { REGIONS } from '../data/regions';
 import { newGame } from './setup';
@@ -295,8 +295,11 @@ describe('hunting', () => {
     expect(v2.schemaVersion).toBe(2);
     const v3 = upgradeStateV2(v2);
     expect(v3.schemaVersion).toBe(3);
-    const s = upgradeStateV3(v3);
-    expect(s.schemaVersion).toBe(4);
+    const v4 = upgradeStateV3(v3);
+    expect(v4.schemaVersion).toBe(4);
+    const s = upgradeStateV4(v4);
+    expect(s.schemaVersion).toBe(5);
+    expect(s.materials).toEqual({ hide: 0, bone: 0, herb: 0 });
     expect(s.region.id).toBe('grassland');
     // v1 のセーブには v2 → v3 でネームドが足される（再現のための元データは base() ですでにネームドを持つ）
     expect(s.region.abundance).toBe(0.7);
@@ -307,9 +310,9 @@ describe('hunting', () => {
 
 describe('events', () => {
   const ev = (id: string) => EVENTS.find((e) => e.id === id)!;
-  it('has 18 events, 12 of them with choices', () => {
-    expect(EVENTS.length).toBe(18);
-    expect(EVENTS.filter((e) => e.choices).length).toBe(12);
+  it('has 20 events, 14 of them with choices', () => {
+    expect(EVENTS.length).toBe(20);
+    expect(EVENTS.filter((e) => e.choices).length).toBe(14);
   });
   it('cold night is harmless with fur clothes', () => {
     const s = { ...base(), inventions: ['fur_clothes' as const] };

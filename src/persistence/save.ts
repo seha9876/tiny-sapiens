@@ -1,9 +1,9 @@
-import { upgradeStateV1, upgradeStateV2, upgradeStateV3, type GameState } from '../core';
+import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, type GameState } from '../core';
 
 /** このゲームが localStorage に書くキーはすべてこの接頭辞で始める */
 export const STORAGE_PREFIX = 'tiny-sapiens/';
 export const SAVE_KEY = `${STORAGE_PREFIX}save/v1`;
-export const CURRENT_SAVE_VERSION = 4;
+export const CURRENT_SAVE_VERSION = 5;
 
 export interface SaveData {
   version: number;
@@ -16,11 +16,13 @@ export interface SaveData {
  * v1 → v2: 土地の id・今週の獲物・移住先の候補を足す。
  * v2 → v3: 人口に応じた数のネームドを昇格させる。
  * v3 → v4: 選択待ちのイベント・フラグ・年代記（最初の 1 件）を足す。
+ * v4 → v5: 素材（毛皮・骨・薬草）を 0 で足す。
  */
 export const migrations: Record<number, (data: SaveData) => SaveData> = {
   1: (d) => ({ ...d, version: 2, state: upgradeStateV1(d.state) as unknown as GameState }),
   2: (d) => ({ ...d, version: 3, state: upgradeStateV2(d.state) as unknown as GameState }),
-  3: (d) => ({ ...d, version: 4, state: upgradeStateV3(d.state) }),
+  3: (d) => ({ ...d, version: 4, state: upgradeStateV3(d.state) as unknown as GameState }),
+  4: (d) => ({ ...d, version: 5, state: upgradeStateV4(d.state) }),
 };
 
 function getStorage(): Storage | null {
@@ -44,7 +46,7 @@ function upgrade(raw: unknown): SaveData | null {
     data = step(data);
   }
   if (data.version !== CURRENT_SAVE_VERSION) return null;
-  if (!isRecord(data.state) || data.state.schemaVersion !== 4) return null;
+  if (!isRecord(data.state) || data.state.schemaVersion !== 5) return null;
   return data;
 }
 

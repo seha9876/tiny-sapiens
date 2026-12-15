@@ -169,3 +169,47 @@ export function IconChronicle(props: SvgProps) {
     </Svg>
   );
 }
+
+/** 毛皮: 広げた獣の皮（足の先が出た、やわらかい茶色） */
+export function IconMaterialHide(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path d="M9 5 Q16 2 23 5 L28 4 L27 10 L29 15 L26 18 L27 25 L23 27 L22 22 Q16 24 10 22 L9 27 L5 25 L6 18 L3 15 L5 10 L4 4 Z" fill={p.furLight} stroke={p.furDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M10 10 Q16 8 22 10" stroke="#f0cf96" stroke-width="2" fill="none" stroke-linecap="round" />
+      <g stroke={p.furDark} stroke-width="1.5" stroke-linecap="round">
+        <path d="M13 15 l1.5 2" />
+        <path d="M18 14 l1.5 2" />
+        <path d="M15 19 l1.5 1.5" />
+      </g>
+    </Svg>
+  );
+}
+
+/** 骨: 両端がふくらんだ太い骨 */
+export function IconMaterialBone(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <g fill="#f4ead2" stroke="#b9a981" stroke-width="1.4" stroke-linejoin="round">
+        <path d="M9 21 L21 9 L23 11 L11 23 Z" />
+        <circle cx="7.5" cy="20" r="3.2" />
+        <circle cx="10.5" cy="25" r="3.2" />
+        <circle cx="21.5" cy="7" r="3.2" />
+        <circle cx="25" cy="10.5" r="3.2" />
+      </g>
+      <path d="M12 20 L19 13" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** 薬草: 3 枚の葉がのびた草 */
+export function IconMaterialHerb(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path d="M16 29 V14" stroke={p.leafDark} stroke-width="2.4" stroke-linecap="round" />
+      <path d="M16 15 Q16 4 16 3 Q22 8 16 15 Z" fill={p.leaf} stroke={p.leafDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M16 22 Q6 22 5 12 Q14 12 16 22 Z" fill="#8fc77a" stroke={p.leafDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M16 20 Q26 20 27 10 Q18 10 16 20 Z" fill={p.leaf} stroke={p.leafDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M9 14 Q12 16 14 19 M23 13 Q20 15 18 18" stroke="#d9f0c8" stroke-width="1.3" fill="none" stroke-linecap="round" />
+    </Svg>
+  );
+}

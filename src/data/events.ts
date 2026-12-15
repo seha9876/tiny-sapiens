@@ -250,4 +250,34 @@ export const EVENTS: EventDef[] = [
       },
     ],
   },
+  {
+    id: 'cold_wind', title: '冷たい風', weight: 6, condition: { seasons: ['winter'] },
+    text: '北から冷たい風が吹きつけてきた。みんな身をちぢめている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '毛皮を配る', hint: '毛皮 3 が必要', requires: { materials: { hide: 3 } },
+        outcomes: [{ text: '蓄えた毛皮をみんなにまとわせた。体がぽかぽかして、元気が出てきた。', tone: 'good', effects: [{ type: 'material', id: 'hide', amount: -3 }, { type: 'healthAll', amount: 8 }] }],
+      },
+      {
+        label: 'がまんする',
+        outcomes: [{ text: '身をよせ合ってたえたけれど、風に体力を奪われてしまった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -6 }] }],
+      },
+    ],
+  },
+  {
+    id: 'bone_flute', title: '骨の笛', weight: 4, condition: { minWeek: 12 },
+    text: '子どもが、拾った骨に穴をあけて遊んでいる。いい音がしそうだ。',
+    outcomes: [],
+    choices: [
+      {
+        label: '笛を作る', hint: '骨 2 が必要', requires: { materials: { bone: 2 } },
+        outcomes: [{ text: '骨をけずって笛を作った。澄んだ音色に、みんなの心がなごんだ。', tone: 'good', effects: [{ type: 'material', id: 'bone', amount: -2 }, { type: 'wisdom', amount: 4 }, { type: 'healthAll', amount: 3 }] }],
+      },
+      {
+        label: '作らない',
+        outcomes: [{ text: '骨はそのまま、しまっておくことにした。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
 ];

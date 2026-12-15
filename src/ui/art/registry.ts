@@ -1,5 +1,5 @@
 import type { ComponentType } from 'preact';
-import type { AnimalId, CommandId, WeatherId } from '../../core';
+import type { AnimalId, CommandId, MaterialId, WeatherId } from '../../core';
 import type { SvgProps } from './svg/base';
 import {
   AnimalBear,
@@ -20,6 +20,9 @@ import {
   IconGather,
   IconHunt,
   IconInvention,
+  IconMaterialBone,
+  IconMaterialHerb,
+  IconMaterialHide,
   IconMigrate,
   IconNamed,
   IconPopulation,
@@ -56,6 +59,7 @@ export type SpriteId =
   | 'icon.migrate'
   | 'icon.named'
   | 'icon.chronicle'
+  | `icon.material.${MaterialId}`
   | `icon.cmd.${CommandId}`;
 
 export interface SpriteEntry {
@@ -95,6 +99,9 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'icon.migrate': { svg: IconMigrate },
   'icon.named': { svg: IconNamed },
   'icon.chronicle': { svg: IconChronicle },
+  'icon.material.hide': { svg: IconMaterialHide },
+  'icon.material.bone': { svg: IconMaterialBone },
+  'icon.material.herb': { svg: IconMaterialHerb },
   'icon.cmd.gather': { svg: IconGather },
   'icon.cmd.hunt': { svg: IconHunt },
   'icon.cmd.craft': { svg: IconCraft },

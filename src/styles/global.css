@@ -452,3 +452,12 @@ svg, img { display: block; max-width: 100%; }
 .chronicle-birth .chronicle-text, .chronicle-invention .chronicle-text, .chronicle-named .chronicle-text { color: #24692f; }
 .end-chronicle { width: 100%; margin: 0 0 20px; padding: 8px 14px 4px; background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); }
 .end-chronicle-title { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 8px; font-size: 1.05rem; color: var(--accent-ink); }
+
+/* ---- 素材 ---- */
+.status-materials { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 0.85rem; }
+.material { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.hunt-drops { display: flex; align-items: center; gap: 6px; }
+.hunt-drops span { display: inline-flex; align-items: center; gap: 2px; }
+.invention-materials { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.material-cost { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.material-short { color: var(--bad); font-weight: 800; }

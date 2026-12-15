@@ -57,6 +57,8 @@ export interface HuntPreview {
   /** 1 人あたりのケガ・死亡の確率 */
   injury: number;
   fatal: number;
+  /** しとめたら手に入る素材 */
+  drops: AnimalDef['drops'];
 }
 
 /** 今週の狩りの見込み（UI 表示用） */
@@ -79,6 +81,7 @@ export function previewHunt(state: GameState, a: Pick<ClampedAssignments, 'hunt'
     needed: remaining <= 1e-9 ? 0 : eff > 0 ? Math.ceil(remaining / eff - 1e-9) : Math.ceil(remaining),
     injury: risk.injury,
     fatal: risk.fatal,
+    drops: animal.drops,
   };
 }
 

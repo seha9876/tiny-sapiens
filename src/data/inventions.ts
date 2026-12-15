@@ -18,7 +18,7 @@ export const INVENTIONS: InventionDef[] = [
   },
   {
     id: 'fur_clothes', name: '毛皮の服', description: '獲物の毛皮をまとう。冬の寒さがぐっと楽になる。',
-    cost: 25, requires: ['fire', 'spear'],
+    cost: 25, requires: ['fire', 'spear'], materials: { hide: 6 },
     modifiers: [{ target: 'winterConsumption', mult: 0.6 }, { target: 'weatherDamage', mult: 0.5 }],
   },
   {
