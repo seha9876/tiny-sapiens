@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4 } from './setup';
+export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5 } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -13,7 +13,17 @@ export { advanceTurn } from './turn';
 export { clampAssignments } from './commands';
 
 /** 発明。canResearch は { ok, reason? } を返し、research は TurnResult を返す */
-export { research, canResearch } from './inventions';
+export {
+  research,
+  canResearch,
+  getResearchCost,
+  getInventionTree,
+  getVictoryInfo,
+  type ResearchCost,
+  type InventionView,
+  type InventionTier,
+  type InventionStatus,
+} from './inventions';
 
 /** 移住。canMigrate は移住先の候補があるか。migrate(state, index) で候補の土地へ、discardMigrationOptions で見送り */
 export { migrate, canMigrate, discardMigrationOptions } from './migration';

@@ -7,8 +7,11 @@ import { rollPrey, rollRegionOptions } from './hunting';
 import { createRng, int, pick } from './rng';
 import type { GameState, LogEntry, RegionId } from './types';
 
+/** schemaVersion 5 のセーブ（勝ち方 victory がない） */
+export type GameStateV5 = Omit<GameState, 'schemaVersion' | 'victory'> & { schemaVersion: 5 };
+
 /** schemaVersion 4 のセーブ（素材がない） */
-export type GameStateV4 = Omit<GameState, 'schemaVersion' | 'materials'> & { schemaVersion: 4 };
+export type GameStateV4 = Omit<GameStateV5, 'schemaVersion' | 'materials'> & { schemaVersion: 4 };
 
 /** schemaVersion 3 のセーブ（選択待ちのイベント・フラグ・年代記がない） */
 export type GameStateV3 = Omit<GameStateV4, 'schemaVersion' | 'pendingEvent' | 'flags' | 'chronicle'> & { schemaVersion: 3 };
@@ -22,7 +25,7 @@ export function newGame(seed: number): GameState {
   const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const state: GameState = {
-    schemaVersion: 5,
+    schemaVersion: 6,
     rngState: 0,
     week: 0,
     weather: 'sunny',
@@ -44,6 +47,7 @@ export function newGame(seed: number): GameState {
     migrationOptions: [],
     migrating: false,
     status: 'playing',
+    victory: null,
     stats: { births: 0, deaths: 0, peakPopulation: 0 },
     lastAssignments: { gather: 0, hunt: 0, craft: 0, scout: 0, rest: 0 },
     pendingEvent: null,
@@ -126,7 +130,16 @@ export function upgradeStateV3(old: unknown): GameStateV4 {
 /**
  * schemaVersion 4 のセーブ（素材なし）を 5 に変換する。素材は 0 で足す。
  */
-export function upgradeStateV4(old: unknown): GameState {
+export function upgradeStateV4(old: unknown): GameStateV5 {
   const s = structuredClone(old) as GameStateV4;
   return { ...s, schemaVersion: 5, materials: { hide: 0, bone: 0, herb: 0 } };
+}
+
+/**
+ * schemaVersion 5 のセーブ（勝ち方なし）を 6 に変換する。
+ * すでに勝っていたら（当時の勝利は農耕だけ）'agriculture'、まだなら null。
+ */
+export function upgradeStateV5(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV5;
+  return { ...s, schemaVersion: 6, victory: s.status === 'won' ? 'agriculture' : null };
 }

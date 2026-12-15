@@ -8,10 +8,24 @@ export type AgeStage = 'child' | 'adult' | 'elder';
 export type InventionId =
   | 'stone_tools'
   | 'fire'
+  | 'trap'
   | 'spear'
+  | 'fishing'
+  | 'bone_needle'
+  | 'herbalism'
+  | 'smoking'
+  | 'burial'
   | 'fur_clothes'
+  | 'bow'
   | 'pottery'
-  | 'agriculture';
+  | 'dog'
+  | 'cave_painting'
+  | 'shelter'
+  | 'agriculture'
+  | 'pastoralism'
+  | 'village';
+/** 勝ち方（SPEC §7）。勝利の発明ごとに 1 つ */
+export type VictoryId = 'agriculture' | 'pastoralism' | 'village';
 /** 素材（SPEC §4.3）。毛皮・骨は狩り、薬草は採集で手に入る */
 export type MaterialId = 'hide' | 'bone' | 'herb';
 export type AnimalId = 'rabbit' | 'deer' | 'boar' | 'wolf' | 'rhino' | 'mammoth' | 'bear' | 'tiger' | 'sloth';
@@ -89,7 +103,7 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 5;
+  schemaVersion: 6;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -113,6 +127,8 @@ export interface GameState {
   /** true なら次のターンは移動中（採集・狩猟 ×0.3） */
   migrating: boolean;
   status: GameStatus;
+  /** 勝ったときの勝ち方（status が 'won' のとき入る） */
+  victory: VictoryId | null;
   stats: GameStats;
   /** 前ターンの割り振り（UI の初期値に使う） */
   lastAssignments: Assignments;
@@ -193,7 +209,18 @@ export type ModifierTarget =
   | 'consumption'
   | 'winterConsumption'
   | 'weatherDamage'
-  | 'spoilage';
+  | 'spoilage'
+  | 'waterGather'
+  | 'herbGather'
+  | 'scout';
+
+/** 発明のボーナス（倍率ではなく足し込む効果）。getBonus で合計する */
+export type BonusType = 'trapFood' | 'wisdomPerWeek' | 'burialWisdom' | 'herbCure';
+
+export interface Bonus {
+  type: BonusType;
+  amount: number;
+}
 
 export interface Modifier {
   target: ModifierTarget;
@@ -209,8 +236,16 @@ export interface InventionDef {
   modifiers: Modifier[];
   /** 発明するときに知恵と一緒に消費する素材 */
   materials?: Partial<Record<MaterialId, number>>;
-  /** true ならこの発明で勝利 */
-  victory?: boolean;
+  /** 段（1〜5）。InventionSheet は段ごとに並べる */
+  tier: number;
+  /** この人口以上のときだけ発明できる */
+  minPopulation?: number;
+  /** flag が立っているとき、知恵のコストに mult を掛ける（割引） */
+  discount?: { flag: string; mult: number };
+  /** 倍率ではない効果（罠の食料・毎週の知恵・埋葬の知恵・薬草の治癒） */
+  bonuses?: Bonus[];
+  /** あればこの発明で勝利し、この勝ち方になる */
+  victory?: VictoryId;
 }
 
 export interface MaterialDef {
@@ -250,6 +285,8 @@ export interface RegionDef {
   abundanceMax: number;
   /** true ならゲーム開始時の土地の候補 */
   start?: boolean;
+  /** true なら水辺（釣りが効く） */
+  water?: boolean;
   /** 出会う獲物と出現の重み */
   fauna: { animal: AnimalId; weight: number }[];
 }

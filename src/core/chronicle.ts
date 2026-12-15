@@ -1,6 +1,7 @@
 // 年代記（部族の歴史）。SPEC §8.2。
 import { BALANCE } from '../data/balance';
 import { getCalendar } from './calendar';
+import { getBonus } from './modifiers';
 import { ageYears } from './population';
 import { skillLevel, workLabel, WORK_IDS } from './named';
 import type { ChronicleKind, GameState, Member } from './types';
@@ -29,7 +30,7 @@ function causeText(cause: DeathCause): string {
   }
 }
 
-/** 死亡を記録する。名前や腕前がわかるうちに（removeMember の前に）呼ぶ */
+/** 死亡を記録する（埋葬の知恵もここで入れる）。名前や腕前がわかるうちに（removeMember の前に）呼ぶ */
 export function recordDeath(state: GameState, m: Member, cause: DeathCause): void {
   let text = `${m.name}（${ageYears(m)} 歳）が${causeText(cause)}亡くなった。`;
   if (m.named) {
@@ -39,6 +40,8 @@ export function recordDeath(state: GameState, m: Member, cause: DeathCause): voi
     text += `${workLabel(best)} Lv${skillLevel(n.skills[best])} の名手だった。`;
   }
   record(state, 'death', text);
+  // 埋葬: 亡くなった者 1 人ごとに知恵（原因を問わない）
+  state.wisdom += getBonus(state.inventions, 'burialWisdom');
 }
 
 export interface ChronicleGroup {

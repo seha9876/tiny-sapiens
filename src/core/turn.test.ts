@@ -6,7 +6,7 @@ import { canResearch, research } from './inventions';
 import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { getRegionInfo, previewHunt, rollPrey } from './hunting';
 import { getAnimalDef, getRegionDef } from './defs';
-import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4 } from './setup';
+import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5 } from './setup';
 import { ANIMALS } from '../data/animals';
 import { REGIONS } from '../data/regions';
 import { newGame } from './setup';
@@ -170,8 +170,9 @@ describe('research', () => {
     expect(r.state.status).toBe('playing');
   });
   it('agriculture wins', () => {
-    const r = research(withWisdom(60, ['pottery', 'stone_tools', 'fire']), 'agriculture');
+    const r = research(withWisdom(90, ['pottery', 'herbalism', 'stone_tools', 'fire']), 'agriculture');
     expect(r.state.status).toBe('won');
+    expect(r.state.victory).toBe('agriculture');
     expect(advanceTurn(r.state, none).log).toEqual([]);
   });
 });
@@ -297,8 +298,11 @@ describe('hunting', () => {
     expect(v3.schemaVersion).toBe(3);
     const v4 = upgradeStateV3(v3);
     expect(v4.schemaVersion).toBe(4);
-    const s = upgradeStateV4(v4);
-    expect(s.schemaVersion).toBe(5);
+    const v5 = upgradeStateV4(v4);
+    expect(v5.schemaVersion).toBe(5);
+    const s = upgradeStateV5(v5);
+    expect(s.schemaVersion).toBe(6);
+    expect(s.victory).toBeNull();
     expect(s.materials).toEqual({ hide: 0, bone: 0, herb: 0 });
     expect(s.region.id).toBe('grassland');
     // v1 のセーブには v2 → v3 でネームドが足される（再現のための元データは base() ですでにネームドを持つ）

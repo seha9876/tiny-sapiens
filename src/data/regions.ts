@@ -4,7 +4,7 @@ import type { RegionDef } from '../core/types';
 export const REGIONS: RegionDef[] = [
   {
     id: 'riverside_forest', name: '川辺の森', description: '水も木の実も多い森。たまにクマが出る。',
-    abundanceMin: 0.9, abundanceMax: 1.2, start: true,
+    abundanceMin: 0.9, abundanceMax: 1.2, start: true, water: true,
     fauna: [{ animal: 'rabbit', weight: 30 }, { animal: 'boar', weight: 30 }, { animal: 'deer', weight: 25 }, { animal: 'bear', weight: 15 }],
   },
   {
@@ -22,7 +22,7 @@ export const REGIONS: RegionDef[] = [
   },
   {
     id: 'lakeside', name: '湖のほとり', description: 'おだやかな湖。シカやイノシシが水を飲みにくる。',
-    abundanceMin: 0.9, abundanceMax: 1.2, start: true,
+    abundanceMin: 0.9, abundanceMax: 1.2, start: true, water: true,
     fauna: [{ animal: 'rabbit', weight: 35 }, { animal: 'deer', weight: 35 }, { animal: 'boar', weight: 30 }],
   },
   {
@@ -32,7 +32,7 @@ export const REGIONS: RegionDef[] = [
   },
   {
     id: 'sea_cave', name: '海辺の洞窟', description: '雨風をしのげる洞窟。ただし先客のクマがいるかも。',
-    abundanceMin: 0.8, abundanceMax: 1.0,
+    abundanceMin: 0.8, abundanceMax: 1.0, water: true,
     fauna: [{ animal: 'rabbit', weight: 35 }, { animal: 'wolf', weight: 30 }, { animal: 'bear', weight: 35 }],
   },
   {
@@ -42,7 +42,7 @@ export const REGIONS: RegionDef[] = [
   },
   {
     id: 'wetland', name: '湿地のそば', description: 'ぬかるんだ湿地。足の遅い大きな獣が狙い目。',
-    abundanceMin: 0.9, abundanceMax: 1.1, start: true,
+    abundanceMin: 0.9, abundanceMax: 1.1, start: true, water: true,
     fauna: [{ animal: 'rabbit', weight: 40 }, { animal: 'boar', weight: 35 }, { animal: 'sloth', weight: 25 }],
   },
   {

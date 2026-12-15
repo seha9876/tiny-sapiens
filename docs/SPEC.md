@@ -18,7 +18,7 @@
 2. **イラストの差し替え**: 絵を描くのは `src/ui/art/Sprite.tsx` だけ。`registry.ts` が id → SVG 部品 / PNG パスを持ち、`config.ts` の `ART_MODE` で一括切り替え。
 3. **データの外出し**: コマンド・発明・イベント・天候・季節・獲物・土地・バランス値・名前は `src/data/*.ts`。
 4. **自動セーブ**: ターン終了ごとに `localStorage` へ `{ version, savedAt, state }` を保存。読み込み時に version を見て変換する。
-   現在はセーブ version 5 / `schemaVersion: 5`。v1 のセーブは `upgradeStateV1` で土地の id・今週の獲物・移住先の候補を足し、v2 のセーブは `upgradeStateV2` で人口に応じた数のネームド（§3.1）を昇格させ、v3 のセーブは `upgradeStateV3` で `pendingEvent: null`・`flags: []`・年代記（§8.2。最初の 1 件「ここから記録がはじまる」）を足し、v4 のセーブは `upgradeStateV4` で素材（§4.3）を 0 で足して読み込む（v1 → … → v5 と順に変換する）。
+   現在はセーブ version 6 / `schemaVersion: 6`。v1 のセーブは `upgradeStateV1` で土地の id・今週の獲物・移住先の候補を足し、v2 のセーブは `upgradeStateV2` で人口に応じた数のネームド（§3.1）を昇格させ、v3 のセーブは `upgradeStateV3` で `pendingEvent: null`・`flags: []`・年代記（§8.2。最初の 1 件「ここから記録がはじまる」）を足し、v4 のセーブは `upgradeStateV4` で素材（§4.3）を 0 で足し、v5 のセーブは `upgradeStateV5` で勝ち方 `victory`（§7）を足して読み込む（v1 → … → v6 と順に変換する）。
 
 ## 2. 時間
 
@@ -158,7 +158,7 @@
 | nut_hill | 木の実の丘 | 1.1〜1.3 | ウサギ 70 / イノシシ 30 | 安全 |
 | frozen_plain | 凍てつく平原 | 0.5〜0.8 | マンモス 45 / ケサイ 30 / オオカミ 25 | 危険 |
 
-※ はゲーム開始時の土地の候補。
+※ はゲーム開始時の土地の候補。川辺の森・湖のほとり・湿地のそば・海辺の洞窟は水辺（`water: true`。釣りが効く）。
 
 ### 4.3 素材
 
@@ -224,19 +224,51 @@
 
 ## 7. 発明
 
-知恵を消費して、プレイヤーが選んで解放する（`research(state, id)`）。
+知恵（と素材。§4.3）を消費して、プレイヤーが選んで解放する（`research(state, id)`）。発明は段（`tier`）を持ち、InventionSheet は段ごとに並べる。
 
-| id | 名前 | コスト | 前提 | 効果 |
-| --- | --- | --- | --- | --- |
-| stone_tools | 石器 | 10 | - | 採集 ×1.15、狩猟 ×1.15、道具づくり ×1.2 |
-| fire | 火 | 15 | - | 消費 ×0.9、天候ダメージ ×0.5 |
-| spear | 投げ槍 | 20 | 石器 | 狩猟 ×1.15、狩りの成功率 ×1.2、狩猟のケガ・死亡 ×0.6 |
-| fur_clothes | 毛皮の服 | 25 ＋毛皮 6 | 火, 投げ槍 | 冬の追加消費 ×0.6、天候ダメージ ×0.5 |
-| pottery | 土器 | 30 | 火 | 腐敗 ×0.4 |
-| agriculture | 農耕 | 60 | 土器, 石器 | **勝利**（新石器時代へ） |
+| 段 | id | 名前 | コスト | 前提 | 効果 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | stone_tools | 石器 | 10 | - | 採集 ×1.15、狩猟 ×1.15、道具づくり ×1.2 |
+| 1 | fire | 火 | 15 | - | 消費 ×0.9、天候ダメージ ×0.5 |
+| 1 | trap | 罠 | 12 | - | 毎週 食料 +0.8 × 季節の採集係数 × 豊かさ（人手いらず） |
+| 2 | spear | 投げ槍 | 20 | 石器 | 狩猟 ×1.15、狩りの成功率 ×1.2、狩猟のケガ・死亡 ×0.6 |
+| 2 | fishing | 釣り | 18 | 石器 | 水辺の土地（`water`）で採集 ×1.35 |
+| 2 | bone_needle | 骨の針 | 15 ＋骨 3 | 石器 | 道具づくり ×1.1 |
+| 2 | herbalism | 薬草学 | 20 | 火 | 薬草の採れる量 ×2、薬草を使ったときの治る確率 +0.15 |
+| 2 | smoking | 燻製 | 22 | 火 | 腐敗 ×0.6 |
+| 2 | burial | 埋葬 | 20 | 火 | 仲間が亡くなるたびに 知恵 +3 |
+| 3 | fur_clothes | 毛皮の服 | 25 ＋毛皮 6 | 火、骨の針 | 冬の追加消費 ×0.6、天候ダメージ ×0.5 |
+| 3 | bow | 弓 | 35 ＋骨 2 | 投げ槍 | 狩猟 ×1.1、狩りの成功率 ×1.15、狩猟のケガ・死亡 ×0.7 |
+| 3 | pottery | 土器 | 30 | 火 | 腐敗 ×0.4 |
+| 3 | dog | 犬の家畜化 | 40（フラグ wolf_pup があれば半分） | 投げ槍 | 狩りの成功率 ×1.15、狩猟のケガ・死亡 ×0.8、偵察 ×1.3 |
+| 3 | cave_painting | 壁画 | 30 | 火 | 毎週 知恵 +0.5 |
+| 4 | shelter | 住居 | 45 ＋毛皮 8・骨 6 | 骨の針、火 | 天候ダメージ ×0.6、冬の追加消費 ×0.8 |
+| 5 | agriculture | 農耕 | 90 | 土器、薬草学 | **勝利**「農耕の民」 |
+| 5 | pastoralism | 牧畜 | 90 ＋毛皮 4 | 犬の家畜化、住居 | **勝利**「牧畜の民」 |
+| 5 | village | 村づくり | 80 ＋毛皮 10・骨 10 | 住居、壁画 | **勝利**「はじまりの村」。人口 15 人以上のときだけ発明できる |
 
-効果は `modifiers: { target, mult }[]` で表し、同じ target は掛け合わせる。
-target の種類: `gather` `hunt` `craft` `huntInjury` `huntSuccess` `consumption` `winterConsumption` `weatherDamage` `spoilage`
+- 型:
+  - `InventionDef` に `tier`、`materials?`、`minPopulation?`、`discount?: { flag, mult }`、`bonuses?: Bonus[]`、`victory?: VictoryId` を足す。
+  - `VictoryId = 'agriculture' | 'pastoralism' | 'village'`。
+  - `Bonus = { type: 'trapFood' | 'wisdomPerWeek' | 'burialWisdom' | 'herbCure'; amount }`。`getBonus(inventions, type)` で合計する。
+- 補正（`modifiers`）の対象に `waterGather`（今の土地が `water` のときだけ採集に掛ける）、`herbGather`、`scout` を足す。
+- 実際のコストは `getResearchCost(state, id)` が出す（割引をふくむ）。`canResearch` の理由に「人口が 15 人必要」を足す。
+- `state.victory: VictoryId | null`。勝利の発明をした時点で `status = 'won'` と `victory` を入れる。EndScreen は勝ち方ごとに見出し・文・絵を変える。
+  - 農耕: 「新石器時代へ！」
+  - 牧畜: 「牧畜の民へ！」
+  - 村づくり: 「はじまりの村！」
+- 水辺の土地（`RegionDef.water: true`）: 川辺の森、湖のほとり、湿地のそば、海辺の洞窟。RegionSheet と土地の詳細に「水辺」と出す。
+- 罠の食料は採集の場面のログに「罠に獲物がかかっていた（食料 +0.8）」として出す。食料の見込みにも入れる。
+- 埋葬の知恵は、亡くなった者 1 人ごとに（原因を問わず）入る。
+- 壁画の知恵は、老人の知恵（手順 3）と一緒に入る。
+- 効果 `modifiers` は `{ target, mult }[]` で、同じ target は掛け合わせる。
+  - 対象: `gather` `hunt` `craft` `huntInjury` `huntSuccess` `consumption` `winterConsumption` `weatherDamage` `spoilage` `waterGather` `herbGather` `scout`
+- InventionSheet は段ごとの見出し（1: はじまり／2: くらしの知恵／3: 腕をみがく／4: 住まい／5: 新しい時代）の下に並べる。各行に次を出す。
+  - コスト（知恵・素材。足りないものは赤、割引は「半分！」）
+  - 前提（未発明のものは灰色）
+  - 効果の説明
+  - 発明できない理由
+- セーブは version 6。`upgradeStateV5` で `victory` を足す。すでに勝っていたら `'agriculture'`、まだなら `null`。
 
 ## 8. ランダムイベント
 
@@ -332,7 +364,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 
 `pendingEvent` があるときは、手順 1 より前で何もせずに返す。
 
-勝利は `research('agriculture')` を実行した時点で決まる。
+勝利は、勝利の発明（§7 の段 5）を `research` した時点で決まる。
 
 ## 10. 初期状態
 
@@ -349,7 +381,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 - **下部 AssignPanel**: 先頭に「ネームド」欄（1 行にまとめた要約。ネームドごとに絵・今の仕事のアイコン・その仕事の Lv、得意な仕事に就いていれば ★。ケガ・子どもで休む者は薄く休養アイコン。押すと NamedSheet が開く）。ネームドが増えても AssignPanel が長くならないよう、仕事の変更はシートに分ける。続けて、ネームド以外のコマンドごとの ＋／− と人数表示（ネームドが就いているコマンドには「＋ネームド n人」）、残りの人数、大きな「ターン終了」ボタン
 - **NamedSheet**: ネームドの仕事を決めるシート。1 人 1 行で、絵・名前（押すと MemberSheet）・今週休む理由、仕事のチップ（採集/狩猟/道具/休養/偵察）。各チップにその仕事の Lv を、得意な仕事のチップには ★ を出すので、詳細を開かなくても腕前がわかる。押すと `setNamedJob` して自動セーブ。数値は core の `getNamedRows`（`levels` に仕事ごとの Lv）から受け取る
 - 狩猟の行に、今週の獲物（絵・難しさ ★・成功率・人手不足・命の危険）を出す。偵察の行に偵察ポイント
-- 補助のボタン: 「発明」シート、候補があるときの「移住先をえらぶ」ボタン
+- 補助のボタン: 「発明」シート（§7 の段ごとのツリー表示）、候補があるときの「移住先をえらぶ」ボタン
 - **RegionSheet**: 移住先の候補ごとに 実り・危険度・獲物（絵・難しさ・出現率）を並べ、「〇〇へ移住する」（確認つき）/「見送って探し直す」/「今はここに残る」
 - **TurnPlayback**: 「ターン終了」のあと、結果を場面ごとに再生するオーバーレイ（ResultSheet より前に出る）。core が `LogEntry` に `scene` / `prelude` / `animal` / `crew` を付け、`toScenes`（`src/core/scenes.ts`）が場面にまとめる。UI は再生だけで計算しない。
   - 場面の種類: gather / hunt / craft / scout / hunger / weather / event / death / birth。`scene` のない行（食事・ケガの回復・腐敗・来週の天気など）は一覧にだけ出る。同じ kind で prelude のない行は直前の場面に追記する（狩りの結果＋ケガ、イベント＋効果、連続した死亡）
@@ -359,7 +391,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 - **ResultSheet**: ターンの結果ログを下から出るシートで表示し、「つづける」で閉じる（演出の再生中は出さない）
 - **EventChoiceSheet**: `pendingEvent` があり、演出も ResultSheet も出ていないときに出る、閉じられないシート。題名・説明文・選択肢のボタン（`hint` を小さく。選べないものは灰色にして `reason` を出す）。押すと `resolveEvent` し、結果は TurnPlayback → ResultSheet で見せる。`pendingEvent` があるあいだ「ターン終了」は押せず、ボタンの文は「できごとに答えてください」
 - **ChronicleSheet**: StatusBar の日付の横の「年代記」ボタンから開く。`getChronicle` を年・季節の見出しつきで新しい順に並べる。EndScreen にも同じ一覧を出す
-- 画面: タイトル（つづきから / はじめから）→ ゲーム → 結果（ゲームオーバー / 勝利）
+- 画面: タイトル（つづきから / はじめから）→ ゲーム → 結果（ゲームオーバー / 勝利。勝利は勝ち方ごとに見出しと文が変わる）
 - タイトル画面には「データはこの端末のブラウザにだけ保存されます」と表示し、セーブがあるときは「セーブデータを消す」ボタン（確認つき）を出す。消すのは、キーが `tiny-sapiens/` で始まるデータすべて。
 - PC では最大幅 480px で中央寄せ
 
@@ -371,11 +403,11 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 
 各戦略は、ネームドの仕事を毎週「健康 45 未満なら休養、そうでなければ得意な仕事」に設定する（ネームド以外の人数の割り振りは従来どおり）。選択式イベント（§8.1）は、選べる最初の選択肢を選ぶ。
 
-| 戦略 | 結果（素材の導入後） |
+| 戦略 | 結果（発明ツリーの導入後） |
 | --- | --- |
-| 全員で採集（何も考えない） | 20 シード中 5 で農耕に到達（平均 120 週）、15 で全滅（平均 63 週） |
-| 考えて遊ぶ（休養・備蓄・道具づくり、獲物を見て狩人の人数を決め、安全で豊かな土地へ移住） | 20 シード中 15 で農耕に到達（平均 81 週）、5 で全滅 |
-| 獲物を見ずに毎週 1/3 で狩り、移住先も選ばない | 20 シード中 9 で農耕に到達（平均 85 週）、11 で全滅 |
+| 全員で採集（何も考えない。研究できる一番安い発明を選ぶ） | 20 シード中 7 で勝利（平均 209 週、すべて農耕）、10 で全滅（平均 159 週） |
+| 考えて遊ぶ（勝利の発明への最短の道を優先して研究する。休養・備蓄・道具づくり、獲物を見て狩人の人数を決め、安全で豊かな土地へ移住） | 20 シード中 18 で勝利（平均 112 週、すべて農耕）、2 で全滅 |
+| 獲物を見ずに毎週 1/3 で狩り、移住先も選ばない（一番安い発明を選ぶ） | 20 シード中 14 で勝利（平均 183 週。農耕 5・村づくり 9）、6 で全滅 |
 
 最終の目標（段階 7 で調整）: ふつうで考えて遊ぶと勝率 70〜85%・平均約 150 週、何も考えないとほぼ全滅。
 

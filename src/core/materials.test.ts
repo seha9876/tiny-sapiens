@@ -144,7 +144,7 @@ describe('素材: 薬草でケガの手当て', () => {
 });
 
 describe('素材: 発明', () => {
-  const learned = (s: GameState): GameState => ({ ...s, inventions: ['stone_tools', 'fire', 'spear'], wisdom: 100 });
+  const learned = (s: GameState): GameState => ({ ...s, inventions: ['stone_tools', 'fire', 'bone_needle'], wisdom: 100 });
 
   it('毛皮の服のコストは毛皮 6', () => {
     expect(INVENTIONS.find((i) => i.id === 'fur_clothes')!.materials).toEqual({ hide: 6 });

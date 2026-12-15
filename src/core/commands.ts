@@ -97,5 +97,5 @@ export function computeCraft(state: GameState, a: ClampedAssignments): { tools: 
 }
 
 export function computeScout(state: GameState, a: ClampedAssignments): number {
-  return BALANCE.scout.pointsPerPerson * crewPower(state, a, 'scout');
+  return BALANCE.scout.pointsPerPerson * crewPower(state, a, 'scout') * getModifier(state.inventions, 'scout');
 }

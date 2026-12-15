@@ -8,7 +8,7 @@ import { isAwaitingChoice, rollEvent } from './events';
 import { formatMaterials } from './materials';
 import { fmt } from './format';
 import { computeConsumption, computeProduction } from './food';
-import { getModifier } from './modifiers';
+import { getBonus, getModifier } from './modifiers';
 import { gainExp, promoteNamed } from './named';
 import { addMember, getAgeStage, lifespanDeathChance, removeMember } from './population';
 import { chance, createRng, float, weightedPick } from './rng';
@@ -54,11 +54,14 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   // 薬草は 実効人数 × 係数 × 季節の採集係数（移動中は ×0.3）
   const herbGain = heads.gather > 0
     ? crewPower(s, a, 'gather') * BALANCE.materials.herbPerPerson * getSeasonDef(getCalendar(s.week).season).gather *
-      (s.migrating ? BALANCE.migration.yieldMult : 1)
+      getModifier(s.inventions, 'herbGather') * (s.migrating ? BALANCE.migration.yieldMult : 1)
     : 0;
   s.materials.herb += herbGain;
   const herbText = herbGain >= BALANCE.materials.herbLogMin ? `・薬草 +${fmt(herbGain)}` : '';
   if (heads.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}${herbText}`, scene: 'gather', crew: heads.gather, prelude: `${heads.gather}人で木の実や草をさがしている…` });
+  if (prod.trap > 0) {
+    log.push({ tone: 'good', text: `罠に獲物がかかっていた（食料 +${fmt(prod.trap)}）`, scene: 'gather' });
+  }
   if (heads.hunt > 0) {
     const huntPrelude = `${heads.hunt}人で${prey.name}を追っている…`;
     if (huntOk) {
@@ -77,7 +80,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   if (wasMigrating && heads.gather + heads.hunt > 0) {
     log.push({ tone: 'info', text: '移動のあとで、採集と狩猟は少ししか進まなかった。' });
   }
-  s.food += prod.gather + prod.hunt;
+  s.food += prod.gather + prod.hunt + prod.trap;
   // 採集は実効人数 1 人につき豊かさ -0.01
   const gatherCrew = crewPower(s, a, 'gather');
   s.region.abundance = Math.max(BALANCE.abundance.min, s.region.abundance - BALANCE.gather.abundanceCostPerPerson * gatherCrew);
@@ -140,7 +143,8 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
 
   // 3. 老人の知恵
   const elders = s.members.filter((m) => getAgeStage(m) === 'elder').length;
-  if (elders > 0) s.wisdom += BALANCE.elderWisdomPerWeek * elders;
+  // 壁画の知恵（毎週）も一緒に入る
+  s.wisdom += BALANCE.elderWisdomPerWeek * elders + getBonus(s.inventions, 'wisdomPerWeek');
 
   // 4. 道具の摩耗
   s.tools = Math.max(0, s.tools - BALANCE.tools.wearPerWorker * (heads.gather + heads.hunt));
@@ -181,7 +185,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     if (s.materials.herb >= M.herbPerInjured) {
       s.materials.herb -= M.herbPerInjured;
       herbUsed += 1;
-      p = M.herbCureChance;
+      p = Math.min(1, M.herbCureChance + getBonus(s.inventions, 'herbCure'));
     }
     if (chance(rng, p)) {
       m.injured = false;
