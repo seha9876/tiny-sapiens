@@ -29,6 +29,7 @@ import {
   IconRest,
   IconScout,
   IconTools,
+  IconTribe,
   IconWisdom,
 } from './svg/icons';
 import { MemberAdult, MemberChild, MemberElder } from './svg/members';
@@ -59,6 +60,8 @@ export type SpriteId =
   | 'icon.migrate'
   | 'icon.named'
   | 'icon.chronicle'
+  /** 部族の旗。色は Sprite の variant に '#rrggbb' で渡す（部族ごとの色は data/tribes.ts） */
+  | 'icon.tribe'
   | `icon.material.${MaterialId}`
   | `icon.cmd.${CommandId}`;
 
@@ -99,6 +102,7 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'icon.migrate': { svg: IconMigrate },
   'icon.named': { svg: IconNamed },
   'icon.chronicle': { svg: IconChronicle },
+  'icon.tribe': { svg: IconTribe },
   'icon.material.hide': { svg: IconMaterialHide },
   'icon.material.bone': { svg: IconMaterialBone },
   'icon.material.herb': { svg: IconMaterialHerb },

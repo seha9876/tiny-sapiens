@@ -1,7 +1,7 @@
 import { forecastFood, getCalendar, getMaterialDef, getRegionInfo, type MaterialId } from '../../core';
 import { WEATHERS as weathers } from '../../data/weather';
 import { Sprite } from '../art/Sprite';
-import { chronicleSheetOpen, draft, game, regionSheet } from '../store';
+import { chronicleSheetOpen, draft, game, regionSheet, tribesSheetOpen } from '../store';
 
 const MATERIAL_IDS: MaterialId[] = ['hide', 'bone', 'herb'];
 
@@ -23,6 +23,11 @@ export function StatusBar() {
           <button type="button" class="chronicle-btn" onClick={() => (chronicleSheetOpen.value = true)} aria-label="年代記を開く">
             <Sprite id="icon.chronicle" size={18} /> 年代記
           </button>
+          {s.neighbors.length > 0 ? (
+            <button type="button" class="chronicle-btn" onClick={() => (tribesSheetOpen.value = true)} aria-label="近くの部族を開く">
+              <Sprite id="icon.tribe" size={18} /> 部族
+            </button>
+          ) : null}
         </div>
         <div class="status-weather">
           <Sprite id={`weather.${s.weather}`} size={28} title={weather?.name} />

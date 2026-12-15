@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6 } from './setup';
+export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7 } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -70,3 +70,6 @@ export { getChronicle, type ChronicleGroup } from './chronicle';
 
 /** 冬の見通し（SPEC §2.1）。秋の終わりと冬のあいだ、冬越しに必要な食料の目安を出す */
 export { getWinterOutlook, type WinterOutlook } from './winter';
+
+/** 近くの部族（SPEC §4.4）。TribesSheet 用の表示データ、交易の申し出と交易、仲の言葉 */
+export { getTribesView, getTradeOffers, trade, relationLabel, type TribeInfo, type TradeOffer, type TradeItem } from './tribes';

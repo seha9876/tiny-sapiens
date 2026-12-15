@@ -8,8 +8,11 @@ import { rollPrey, rollRegionOptions } from './hunting';
 import { createRng, int, pick } from './rng';
 import type { GameState, LogEntry, Member, NamedInfo, RegionId } from './types';
 
+/** schemaVersion 7 のセーブ（近くの部族 neighbors がない） */
+export type GameStateV7 = Omit<GameState, 'schemaVersion' | 'neighbors'> & { schemaVersion: 7 };
+
 /** schemaVersion 6 のセーブ（ネームドに性格・相棒・連続週がなく、メンバーに親・悲しみ・受け継ぐ腕前がない） */
-export type GameStateV6 = Omit<GameState, 'schemaVersion' | 'members'> & {
+export type GameStateV6 = Omit<GameStateV7, 'schemaVersion' | 'members'> & {
   schemaVersion: 6;
   members: (Omit<Member, 'named'> & { named?: Omit<NamedInfo, 'trait' | 'together' | 'partnerId'> })[];
 };
@@ -32,7 +35,7 @@ export function newGame(seed: number): GameState {
   const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const state: GameState = {
-    schemaVersion: 7,
+    schemaVersion: 8,
     rngState: 0,
     week: 0,
     weather: 'sunny',
@@ -57,6 +60,7 @@ export function newGame(seed: number): GameState {
     victory: null,
     stats: { births: 0, deaths: 0, peakPopulation: 0 },
     lastAssignments: { gather: 0, hunt: 0, craft: 0, scout: 0, rest: 0 },
+    neighbors: [],
     pendingEvent: null,
     flags: [],
     chronicle: [],
@@ -156,7 +160,7 @@ export function upgradeStateV5(old: unknown): GameStateV6 {
  * 今いるネームドに性格を抽選して付ける（すでにある者は残す）。
  * together は空、partnerId / parentIds / griefWeeks / heir はなし。
  */
-export function upgradeStateV6(old: unknown): GameState {
+export function upgradeStateV6(old: unknown): GameStateV7 {
   const s = structuredClone(old) as GameStateV6;
   const rng = createRng(s.rngState);
   const members = s.members.map((m): Member => {
@@ -166,4 +170,12 @@ export function upgradeStateV6(old: unknown): GameState {
     return { ...m, named: { ...n, trait, together: n.together ?? {} } };
   });
   return { ...s, schemaVersion: 7, members, rngState: rng.state };
+}
+
+/**
+ * schemaVersion 7 のセーブ（近くの部族がない）を 8 に変換する。出会った部族は 0（neighbors: []）。
+ */
+export function upgradeStateV7(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV7;
+  return { ...s, schemaVersion: 8, neighbors: [] };
 }

@@ -3,7 +3,8 @@ import { record } from './chronicle';
 import { getAnimalDef, getRegionDef } from './defs';
 import { rollPrey } from './hunting';
 import { createRng } from './rng';
-import type { GameState, TurnResult } from './types';
+import { leaveNeighbors } from './tribes';
+import type { GameState, LogEntry, TurnResult } from './types';
 
 /** 移住先の候補が見つかっているか（偵察ポイントが threshold に達すると候補ができる） */
 export function canMigrate(state: GameState): boolean {
@@ -25,15 +26,15 @@ export function migrate(state: GameState, index: number): TurnResult {
   s.migrating = true;
   // 獲物は新しい土地のものに変わる
   s.prey = rollPrey(rng, s.region.id, s.week);
-  s.rngState = rng.state;
   record(s, 'migration', `${def.name}へ移り住んだ。`);
-  return {
-    state: s,
-    log: [
-      { tone: 'event', text: `${def.name}へ移住することにした！ 引っ越しの間、採集と狩猟は思うように進まない。` },
-      { tone: 'info', text: `このあたりでは${getAnimalDef(s.prey).name}の気配がする。` },
-    ],
-  };
+  const log: LogEntry[] = [
+    { tone: 'event', text: `${def.name}へ移住することにした！ 引っ越しの間、採集と狩猟は思うように進まない。` },
+    { tone: 'info', text: `このあたりでは${getAnimalDef(s.prey).name}の気配がする。` },
+  ];
+  // 近くの部族とは、仲が半分になり、離ればなれになることもある（乱数は獲物の抽選のあと）
+  leaveNeighbors(s, rng, log);
+  s.rngState = rng.state;
+  return { state: s, log };
 }
 
 /** 候補を見送って、偵察をやり直す */

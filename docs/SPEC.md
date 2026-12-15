@@ -18,7 +18,7 @@
 2. **イラストの差し替え**: 絵を描くのは `src/ui/art/Sprite.tsx` だけ。`registry.ts` が id → SVG 部品 / PNG パスを持ち、`config.ts` の `ART_MODE` で一括切り替え。
 3. **データの外出し**: コマンド・発明・イベント・天候・季節・獲物・土地・バランス値・名前は `src/data/*.ts`。
 4. **自動セーブ**: ターン終了ごとに `localStorage` へ `{ version, savedAt, state }` を保存。読み込み時に version を見て変換する。
-   現在はセーブ version 7 / `schemaVersion: 7`。v1 のセーブは `upgradeStateV1` で土地の id・今週の獲物・移住先の候補を足し、v2 のセーブは `upgradeStateV2` で人口に応じた数のネームド（§3.1）を昇格させ、v3 のセーブは `upgradeStateV3` で `pendingEvent: null`・`flags: []`・年代記（§8.2。最初の 1 件「ここから記録がはじまる」）を足し、v4 のセーブは `upgradeStateV4` で素材（§4.3）を 0 で足し、v5 のセーブは `upgradeStateV5` で勝ち方 `victory`（§7）を足し、v6 のセーブは `upgradeStateV6` でネームドに性格（§3.2）を付けて読み込む（v1 → … → v7 と順に変換する）。
+   現在はセーブ version 8 / `schemaVersion: 8`。v1 のセーブは `upgradeStateV1` で土地の id・今週の獲物・移住先の候補を足し、v2 のセーブは `upgradeStateV2` で人口に応じた数のネームド（§3.1）を昇格させ、v3 のセーブは `upgradeStateV3` で `pendingEvent: null`・`flags: []`・年代記（§8.2。最初の 1 件「ここから記録がはじまる」）を足し、v4 のセーブは `upgradeStateV4` で素材（§4.3）を 0 で足し、v5 のセーブは `upgradeStateV5` で勝ち方 `victory`（§7）を足し、v6 のセーブは `upgradeStateV6` でネームドに性格（§3.2）を付け、v7 のセーブは `upgradeStateV7` で近くの部族 `neighbors: []`（§4.4）を足して読み込む（v1 → … → v8 と順に変換する）。
 
 ## 2. 時間
 
@@ -272,6 +272,73 @@
   - InventionSheet には素材のコストを出す。
 - セーブは version 5。`upgradeStateV4` で `materials` を 0 で足す。
 
+### 4.4 近くの部族
+
+偵察で出会う、ほかの部族。交易・贈り物・祭り・合流で仲良くなれるが、仲が悪いと略奪に来る。
+
+**データ**（`src/data/tribes.ts`）
+
+| id | 名前 | 気質 | 好む素材 | 強さ | 最初の仲 | 落ち着く仲 |
+| --- | --- | --- | --- | --- | --- | --- |
+| river_folk | 川の民 | 友好 | 毛皮 | 6 | 20 | 20 |
+| stone_clan | 石の一族 | 用心深い | 骨 | 8 | 0 | 0 |
+| wolf_fang | 狼の牙 | 好戦的 | 毛皮 | 10 | −30 | −30 |
+| shell_traders | 貝の商人 | 商い好き | 薬草 | 5 | 10 | 10 |
+
+- `TribeDef = { id, name, description, temperament, likes: MaterialId, strength, initialRelation, baseline }`。
+- 状態 `state.neighbors: Neighbor[]`。`Neighbor = { id, relation (−100〜100), strength, metWeek, lastTradePeriod }`。`lastTradePeriod` は最後に交易した季節の通し番号（`floor(週 ÷ 12)`）で、まだなら −1。
+- 仲の表示:
+  - −40 未満「敵対」
+  - 0 未満「冷たい」
+  - 30 未満「ふつう」
+  - 60 未満「友好」
+  - それ以上「親友」
+- **出会い**: 偵察ポイントが 100 に達して候補が出たとき（偵察でもイベントの scout 効果でも）、まだ出会っていない部族がいれば 50% で 1 つと出会う。ログ・年代記「川の民と出会った。」（年代記の kind は `tribe`）
+- **毎週**: 手順 12 のあとで、仲を落ち着く仲へ 1 ずつ近づける。
+- **移住**: それぞれの部族の仲を半分（0 に向けて）にし、50% でその部族とは離ればなれになる（`neighbors` から外れて、また出会える）。
+
+**イベント**（§8.1 の仕組みを使う）
+
+- 条件に `tribe?: { minRelation?, maxRelation?, temperament? }` を足す。抽選のとき、出会っている部族のうち条件を満たすものからランダムに 1 つを相手に選ぶ。そうした部族がいなければ、そのイベントは候補に入らない。
+- 相手は `pendingEvent.tribeId` に入れる。文の `{tribe}` は相手の名前に置き換える。
+- 効果を 3 つ足す:
+  - `relation`: 相手との仲を ±。
+  - `merge`: 相手と合流する。`neighbors` から外し、年代記に残す。
+  - `raidFight`: 迎え撃ちの判定。
+- 迎え撃ちの判定:
+  - 守りの力 = 前の週の狩猟の人数 × 1.0 + 偵察の人数 × 0.7 + そのほかの働ける者（ケガのない大人・老人から狩猟・偵察を引いた数）× 0.3。投げ槍・弓があれば、それぞれ ×1.2。
+  - 勝つ確率 = `clamp(守りの力 ÷ (守りの力 + 相手の強さ × 0.6), 0.1, 0.9)`。
+  - 勝ったら、相手の強さ −2（最低 2）、仲 +5。
+  - 負けたら、2 人ケガ、30% で 1 人死亡、食料 −20%、仲 −5。
+
+| id | 題名 | 条件 | 選択肢 → 結果 |
+| --- | --- | --- | --- |
+| tribe_trade | 交易の申し出 ★ | 仲 −10 以上 | 交換する（毛皮 3 必要）: 毛皮 −3、食料 +15、仲 +5 ・ 断る: 仲 −2 |
+| tribe_gift | 贈り物 ★ | 仲 10 以上 | お返しをする（食料 5 必要）: 食料 −5 ＋ 贈り物の食料 +10、仲 +10 ・ ありがたく受け取る: 食料 +10、仲 +2 |
+| tribe_festival | 祭りへのさそい ★ | 仲 30 以上 | 参加する（食料 8 必要）: 食料 −8、健康 +8、知恵 +3、仲 +8 ・ 見送る: 仲 −3 |
+| tribe_merge | 合流の申し出 ★ | 仲 60 以上 | 迎え入れる（食料 15 必要）: 食料 −15、50% で 3 人 / それ以外 2 人加わる、合流 ・ 今のままでいい: 仲 −5 |
+| tribe_raid | 略奪 ★ | 仲 −20 以下 | 迎え撃つ: raidFight ・ 差し出す: 食料 −30%、仲 +10 ・ 隠れる: 食料 −45% |
+| tribe_quarrel | いざこざ ★ | 出会った部族がいる | 謝りに行く（食料 5 必要）: 食料 −5、仲 +6 ・ 放っておく: 仲 −8 |
+| distant_smoke | 遠くの煙 ★ | まだ出会っていない部族がいる、12 週〜 | 様子を見に行く: 60% で その部族と出会う / それ以外 なにもなし ・ 近づかない: なにもなし |
+
+- 抽選は、条件を満たすイベントごとに相手を 1 つ選んでから、（イベント, 相手）の組を重みで選ぶ。略奪の重みは、好戦的な部族が相手のときは 2 倍（`EventDef.warlikeBoost`）。
+- 相手が選択待ちのあいだに離ればなれになったら、`relation` と `merge` は何もしない。
+- 効果 `meetTribe` も足す（distant_smoke 用。まだ出会っていない部族からランダムに 1 つ）。
+
+**交易**（TradeSheet）
+
+- 仲が 0 以上の部族と、1 季節に 1 回できる。
+- `getTradeOffers(state, tribeId)` は 3 つの申し出を返す。比率 r = `1 + 仲 ÷ 200` で、食料は四捨五入する。
+  1. 好む素材 2 → 食料 `2 × 6 × r`
+  2. 好む素材でない毛皮か骨 2 → 食料 `2 × 3.5 × r`（薬草を好む部族には、毛皮と骨のうち多く持っているほう。同じなら毛皮）
+  3. 食料 15 → 好む素材 `round(2 × r)`
+- `trade(state, tribeId, index): TurnResult` で交換すると、仲 +2、`lastTradePeriod` を今の季節にする。できない理由: 「この季節はもう交易した」「仲が悪くて交易できない」「毛皮が足りない」「食料が足りない」。
+- **UI**:
+  - StatusBar の「年代記」の横に「部族」ボタンを置く（出会った部族が 1 つ以上のとき）。
+  - TribesSheet: 部族ごとに名前・気質・好む素材・強さ・仲（−100〜100 のバーと言葉）と、その中に交易の申し出のボタン（できないときは理由）。
+  - 部族の絵は新しい `icon.tribe`（色違いの旗。部族ごとの色は data に持つ）。
+- セーブは version 8。`upgradeStateV7` で `neighbors: []` を足す。
+
 ### 道具
 
 - 数値で持つ。採集・狩猟の補正 = `1 + 0.3 × min(1, 道具 / 採集と狩猟の人数)`。
@@ -347,7 +414,7 @@
 ## 8. ランダムイベント
 
 - 毎ターン 35% の確率で 1 件発生する。条件を満たすものから重みで抽選する。
-- 条件 `EventCondition`: `water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
+- 条件 `EventCondition`: `tribe`（相手の部族。§4.4）、`unmetTribe`（まだ出会っていない部族がいる）、`water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
 - `outcomes` は上から順に見て、`when` を満たし、かつ `chance`（あれば。その確率で成立）に当たった最初の 1 つを適用する。`when` も `chance` もなければ常に成立。最後の 1 つは必ず成立するように書く。
 - 効果 `EventEffect`: `food` `foodPercent` `tools` `wisdom` `injure` `kill` `healthAll` `join` `abundance` `scout`（偵察ポイント。候補が出ているあいだは増えない。100 で頭打ちし、100 に達したら §4.2 と同じく候補を作る） `flag`（`state.flags` に文字列を足す。同じものは重複させない） `material`（素材 `{ id, amount }`。0 未満にしない）
 
@@ -372,7 +439,7 @@ interface EventChoice {
   5. 乱数は `state.rngState` から続けて使う。週は進めない。
 - `isAwaitingChoice(state)` は答え待ちかどうか。保存データに残った `pendingEvent` の id が今のイベントにないときは false で、次の `advanceTurn` で捨てる。
 - `getPendingEvent(state)` は UI 用に `{ title, text, choices: { label, hint?, ok, reason? }[] } | null` を返す。`reason` は「食料が 10 必要」「道具が 1 必要」。
-- 今のイベント（23 件、うち選択式 17 件。素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
+- 今のイベント（30 件、うち選択式 24 件。部族の 7 件は §4.4、素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
 
 | id | 題名 | 条件 | 選択肢 → 結果 |
 | --- | --- | --- | --- |
@@ -402,7 +469,7 @@ interface EventChoice {
 部族の歴史を `state.chronicle: ChronicleEntry[]` に残す。ゲーム中にも終了画面でも読める。
 
 ```ts
-type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter';
+type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter' | 'tribe';
 interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 ```
 
@@ -432,7 +499,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 9. 全員が 1 週年をとり、寿命による死亡を判定する。悲しみの週を 1 減らす（§3.2）
 10. 出生（親を決める）。そのあとネームドが目標数に届いていなければ、大人から 1 人昇格させる（受け継ぐ腕前を持つ者が先）。続けて、相棒の連続週を数え、8 週で相棒にする（§3.2）
 11. 備蓄が腐る
-12. 土地の豊かさが回復する
+12. 土地の豊かさが回復する。近くの部族の仲が落ち着く仲へ 1 近づく（§4.4）
 13. 週を進め、翌週の天候と獲物を抽選する。冬から春に変わったら「冬を越えた」を出す（§2.1）
 14. 人口が 0 ならゲームオーバー
 
@@ -465,6 +532,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
   - 絵は既存の `Sprite` のみ。`prefers-reduced-motion` では動きを止め、溜め→発表の時間差は残す。文は `aria-live` で読み上げられる
 - **ResultSheet**: ターンの結果ログを下から出るシートで表示し、「つづける」で閉じる（演出の再生中は出さない）
 - **EventChoiceSheet**: `pendingEvent` があり、演出も ResultSheet も出ていないときに出る、閉じられないシート。題名・説明文・選択肢のボタン（`hint` を小さく。選べないものは灰色にして `reason` を出す）。押すと `resolveEvent` し、結果は TurnPlayback → ResultSheet で見せる。`pendingEvent` があるあいだ「ターン終了」は押せず、ボタンの文は「できごとに答えてください」
+- **TribesSheet**: StatusBar の「部族」ボタンから開く。出会った部族と交易（§4.4）
 - **ChronicleSheet**: StatusBar の日付の横の「年代記」ボタンから開く。`getChronicle` を年・季節の見出しつきで新しい順に並べる。EndScreen にも同じ一覧を出す
 - 画面: タイトル（つづきから / はじめから）→ ゲーム → 結果（ゲームオーバー / 勝利。勝利は勝ち方ごとに見出しと文が変わる）
 - タイトル画面には「データはこの端末のブラウザにだけ保存されます」と表示し、セーブがあるときは「セーブデータを消す」ボタン（確認つき）を出す。消すのは、キーが `tiny-sapiens/` で始まるデータすべて。
@@ -478,11 +546,11 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 
 各戦略は、ネームドの仕事を毎週「健康 45 未満なら休養、そうでなければ得意な仕事」に設定する（ネームド以外の人数の割り振りは従来どおり）。選択式イベント（§8.1）は、選べる最初の選択肢を選ぶ。
 
-| 戦略 | 結果（性格・絆の導入後） |
+| 戦略 | 結果（近くの部族の導入後。選択式イベントは選べる最初の選択肢を選ぶので、略奪には必ず迎え撃つ） |
 | --- | --- |
-| 全員で採集（何も考えない。研究できる一番安い発明を選ぶ） | 20 シード中 8 で勝利（平均 230 週。農耕 7・村づくり 1）、8 で全滅（平均 64 週） |
-| 考えて遊ぶ（勝利の発明への最短の道を優先して研究する。休養・備蓄・道具づくり、獲物を見て狩人の人数を決め、安全で豊かな土地へ移住） | 20 シード中 16 で勝利（平均 114 週、すべて農耕）、4 で全滅 |
-| 獲物を見ずに毎週 1/3 で狩り、移住先も選ばない（一番安い発明を選ぶ） | 20 シード中 14 で勝利（平均 194 週。農耕 4・村づくり 10）、6 で全滅 |
+| 全員で採集（何も考えない。研究できる一番安い発明を選ぶ） | 20 シード中 3 で勝利（平均 202 週）、17 で全滅 |
+| 考えて遊ぶ | 20 シード中 15 で勝利（平均 109 週、すべて農耕）、5 で全滅 |
+| 獲物を見ずに毎週 1/3 で狩り、移住先も選ばない | 20 シード中 10 で勝利（平均 159 週。農耕 2・村づくり 8）、10 で全滅 |
 
 最終の目標（段階 7 で調整）: ふつうで考えて遊ぶと勝率 70〜85%・平均約 150 週、何も考えないとほぼ全滅。
 

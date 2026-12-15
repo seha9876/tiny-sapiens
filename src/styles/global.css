@@ -489,3 +489,24 @@ svg, img { display: block; max-width: 100%; }
 }
 .winter-banner.is-short { background: #fbe9e3; color: #9a2f1d; border-bottom-color: #e8b4a6; }
 .winter-banner.is-enough { background: #e3effa; color: #1f4a6b; border-bottom-color: #a9cbe6; }
+
+/* ---- 近くの部族 ---- */
+.tribe-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.tribe-card { padding: 10px 12px; background: var(--paper); border: 2px solid var(--line); border-radius: var(--radius); }
+.tribe-head { display: flex; align-items: center; gap: 10px; }
+.tribe-title { display: flex; flex-direction: column; min-width: 0; }
+.tribe-name { font-size: 1.1rem; color: var(--accent-ink); }
+.tribe-meta { font-size: 0.82rem; color: var(--ink-soft); }
+.tribe-likes { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.tribe-relation { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.tribe-relation-label { flex: none; min-width: 6.5em; font-weight: 700; font-size: 0.9rem; }
+/* 仲のバー: 中央が 0。よければ右へ（緑）、悪ければ左へ（赤）伸びる */
+.relation-bar { position: relative; flex: 1; height: 12px; background: #ece7dc; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.relation-fill { position: absolute; top: 0; bottom: 0; }
+.relation-pos { background: #6fb368; }
+.relation-neg { background: #d26a52; }
+.relation-center { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--ink-soft); opacity: 0.6; }
+.trade-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.trade-offer { min-height: 44px; padding: 6px 14px; }
+.trade-offer .choice-label { font-size: 0.95rem; }
+.chronicle-tribe .chronicle-text { color: #2a5f9a; }

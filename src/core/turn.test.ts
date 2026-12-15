@@ -6,7 +6,7 @@ import { canResearch, research } from './inventions';
 import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { getRegionInfo, previewHunt, rollPrey } from './hunting';
 import { getAnimalDef, getRegionDef } from './defs';
-import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6 } from './setup';
+import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7 } from './setup';
 import { ANIMALS } from '../data/animals';
 import { REGIONS } from '../data/regions';
 import { newGame } from './setup';
@@ -300,8 +300,8 @@ describe('hunting', () => {
     expect(v4.schemaVersion).toBe(4);
     const v5 = upgradeStateV4(v4);
     expect(v5.schemaVersion).toBe(5);
-    const s = upgradeStateV6(upgradeStateV5(v5));
-    expect(s.schemaVersion).toBe(7);
+    const s = upgradeStateV7(upgradeStateV6(upgradeStateV5(v5)));
+    expect(s.schemaVersion).toBe(8);
     expect(s.victory).toBeNull();
     expect(s.materials).toEqual({ hide: 0, bone: 0, herb: 0 });
     expect(s.region.id).toBe('grassland');
@@ -315,8 +315,8 @@ describe('hunting', () => {
 describe('events', () => {
   const ev = (id: string) => EVENTS.find((e) => e.id === id)!;
   it('has 23 events, 17 of them with choices', () => {
-    expect(EVENTS.length).toBe(23);
-    expect(EVENTS.filter((e) => e.choices).length).toBe(17);
+    expect(EVENTS.length).toBe(30);
+    expect(EVENTS.filter((e) => e.choices).length).toBe(24);
   });
   it('cold night is harmless with fur clothes', () => {
     const s = { ...base(), inventions: ['fur_clothes' as const] };

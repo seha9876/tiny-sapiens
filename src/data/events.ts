@@ -328,4 +328,120 @@ export const EVENTS: EventDef[] = [
       },
     ],
   },
+  // ---- 近くの部族（SPEC §4.4）。{tribe} は相手の部族の名前になる ----
+  {
+    id: 'tribe_trade', title: '交易の申し出', weight: 6, condition: { tribe: { minRelation: -10 } },
+    text: '{tribe}の使いが、荷物をかかえてやってきた。「いらないものを、交換しないか」と身ぶりで伝えている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '交換する', hint: '毛皮 3 が必要', requires: { materials: { hide: 3 } },
+        outcomes: [{ text: '毛皮をわたすと、{tribe}はたくさんの食べ物をわけてくれた。', tone: 'good', effects: [{ type: 'material', id: 'hide', amount: -3 }, { type: 'food', amount: 15 }, { type: 'relation', amount: 5 }] }],
+      },
+      {
+        label: '断る',
+        outcomes: [{ text: '{tribe}の使いは、少しがっかりして帰っていった。', tone: 'info', effects: [{ type: 'relation', amount: -2 }] }],
+      },
+    ],
+  },
+  {
+    id: 'tribe_gift', title: '贈り物', weight: 4, condition: { tribe: { minRelation: 10 } },
+    text: '{tribe}の人たちが、野営地の入口に贈り物を置いていってくれた。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'お返しをする', hint: '食料 5 が必要', requires: { food: 5 },
+        outcomes: [{ text: 'お返しに食べ物をわたすと、{tribe}は木の実をたくさん持たせてくれた。', tone: 'good', effects: [{ type: 'food', amount: -5 }, { type: 'food', amount: 10 }, { type: 'relation', amount: 10 }] }],
+      },
+      {
+        label: 'ありがたく受け取る',
+        outcomes: [{ text: '贈り物をありがたく受け取った。{tribe}は満足そうにうなずいた。', tone: 'good', effects: [{ type: 'food', amount: 10 }, { type: 'relation', amount: 2 }] }],
+      },
+    ],
+  },
+  {
+    id: 'tribe_festival', title: '祭りへのさそい', weight: 3, condition: { tribe: { minRelation: 30 } },
+    text: '{tribe}が、実りをいわう祭りにさそってくれた。',
+    outcomes: [],
+    choices: [
+      {
+        label: '参加する', hint: '食料 8 が必要', requires: { food: 8 },
+        outcomes: [{ text: '{tribe}の人たちと歌い、おどり、夜がふけるまで楽しんだ。心もからだも軽くなった。', tone: 'good', effects: [{ type: 'food', amount: -8 }, { type: 'healthAll', amount: 8 }, { type: 'wisdom', amount: 3 }, { type: 'relation', amount: 8 }] }],
+      },
+      {
+        label: '見送る',
+        outcomes: [{ text: '今回は見送ることにした。{tribe}は、少しさみしそうだった。', tone: 'info', effects: [{ type: 'relation', amount: -3 }] }],
+      },
+    ],
+  },
+  {
+    id: 'tribe_merge', title: '合流の申し出', weight: 2, condition: { tribe: { minRelation: 60 } },
+    text: '{tribe}の長が、「いっしょに暮らさないか」と言ってきた。',
+    outcomes: [],
+    choices: [
+      {
+        label: '迎え入れる', hint: '食料 15 が必要', requires: { food: 15 },
+        outcomes: [
+          { chance: 0.5, text: '{tribe}の人たち 3 人が、荷物をまとめて仲間になった。', tone: 'good', effects: [{ type: 'food', amount: -15 }, { type: 'join', count: 3 }, { type: 'merge' }] },
+          { text: '{tribe}の人たち 2 人が、仲間になった。', tone: 'good', effects: [{ type: 'food', amount: -15 }, { type: 'join', count: 2 }, { type: 'merge' }] },
+        ],
+      },
+      {
+        label: '今のままでいい',
+        outcomes: [{ text: '「今はこのままがいい」と伝えた。{tribe}は、残念そうに帰っていった。', tone: 'info', effects: [{ type: 'relation', amount: -5 }] }],
+      },
+    ],
+  },
+  {
+    id: 'tribe_raid', title: '略奪', weight: 5, warlikeBoost: true, condition: { tribe: { maxRelation: -20 } },
+    text: '{tribe}の人たちが、武器をもって野営地に近づいてくる。食べ物をねらっているようだ！',
+    outcomes: [],
+    choices: [
+      {
+        label: '迎え撃つ', hint: '守りの力しだい。負けるとケガ人が出る',
+        outcomes: [{ text: 'みんなで武器をとり、{tribe}を迎え撃った！', tone: 'event', effects: [{ type: 'raidFight' }] }],
+      },
+      {
+        label: '差し出す', hint: '食料の 30% を差し出す',
+        outcomes: [{ text: '食べ物をさし出すと、{tribe}はそれを持って引き上げていった。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -30 }, { type: 'relation', amount: 10 }] }],
+      },
+      {
+        label: '隠れる', hint: '食料の 45% をうばわれる',
+        outcomes: [{ text: '息をひそめて隠れていると、{tribe}は蓄えをあさって去っていった。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -45 }] }],
+      },
+    ],
+  },
+  {
+    id: 'tribe_quarrel', title: 'いざこざ', weight: 4, condition: { tribe: {} },
+    text: '{tribe}との間で、獲物の取りあいからいざこざが起きた。',
+    outcomes: [],
+    choices: [
+      {
+        label: '謝りに行く', hint: '食料 5 が必要', requires: { food: 5 },
+        outcomes: [{ text: '食べ物を持って謝りに行くと、{tribe}はゆるしてくれた。', tone: 'good', effects: [{ type: 'food', amount: -5 }, { type: 'relation', amount: 6 }] }],
+      },
+      {
+        label: '放っておく',
+        outcomes: [{ text: '放っておくと、{tribe}との間に溝ができてしまった。', tone: 'bad', effects: [{ type: 'relation', amount: -8 }] }],
+      },
+    ],
+  },
+  {
+    id: 'distant_smoke', title: '遠くの煙', weight: 3, condition: { unmetTribe: true, minWeek: 12 },
+    text: '遠くの山のほうに、細い煙が立ちのぼっている。誰かが暮らしているのかもしれない。',
+    outcomes: [],
+    choices: [
+      {
+        label: '様子を見に行く',
+        outcomes: [
+          { chance: 0.6, text: '煙をたどっていくと、ほかの部族の野営地を見つけた！', tone: 'event', effects: [{ type: 'meetTribe' }] },
+          { text: '煙のもとまで行ってみたが、ただの野火のあとだった。', tone: 'info', effects: [] },
+        ],
+      },
+      {
+        label: '近づかない',
+        outcomes: [{ text: '知らない相手に近づくのはやめておいた。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
 ];

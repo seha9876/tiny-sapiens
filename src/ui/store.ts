@@ -14,6 +14,8 @@ import {
   type GameState,
   type InventionId,
   toScenes,
+  trade,
+  type TribeId,
   type LogEntry,
   type Scene,
   type TurnResult,
@@ -33,6 +35,8 @@ export const screen = signal<Screen>('title');
 export const inventionSheetOpen = signal(false);
 /** 年代記シートを開いているか */
 export const chronicleSheetOpen = signal(false);
+/** 部族シートを開いているか */
+export const tribesSheetOpen = signal(false);
 /** メンバー詳細シートで開いているメンバーの id */
 export const memberSheet = signal<number | null>(null);
 /** ネームドの仕事を決めるシートを開いているか */
@@ -77,6 +81,7 @@ export function newGame() {
   memberSheet.value = null;
   namedSheetOpen.value = false;
   chronicleSheetOpen.value = false;
+  tribesSheetOpen.value = false;
   commit(state);
   resetDraft(state);
   screen.value = 'game';
@@ -97,6 +102,7 @@ export function continueGame() {
   memberSheet.value = null;
   namedSheetOpen.value = false;
   chronicleSheetOpen.value = false;
+  tribesSheetOpen.value = false;
   screen.value = state.status === 'playing' ? 'game' : 'end';
 }
 
@@ -133,6 +139,13 @@ export function doResearch(id: InventionId) {
   inventionSheetOpen.value = false;
   regionSheet.value = null;
   apply(research(s, id));
+}
+
+/** 部族と index 番目の申し出で交易する（ログが短いので演出は出さず、結果シートだけ） */
+export function doTrade(tribeId: TribeId, index: number) {
+  const s = game.value;
+  if (!s) return;
+  apply(trade(s, tribeId, index));
 }
 
 export function doMigrate(index: number) {
@@ -174,6 +187,7 @@ export function deleteAllData() {
 /** 終了画面から: セーブを消してタイトルへ */
 export function backToTitle() {
   chronicleSheetOpen.value = false;
+  tribesSheetOpen.value = false;
   clearSave();
   saveExists.value = false;
   game.value = null;

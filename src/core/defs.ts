@@ -4,8 +4,9 @@ import { INVENTIONS } from '../data/inventions';
 import { REGIONS } from '../data/regions';
 import { SEASONS } from '../data/seasons';
 import { TRAITS } from '../data/traits';
+import { TRIBES } from '../data/tribes';
 import { WEATHERS } from '../data/weather';
-import type { AnimalDef, AnimalId, InventionDef, InventionId, MaterialDef, MaterialId, RegionDef, RegionId, SeasonDef, SeasonId, TraitDef, TraitId, WeatherDef, WeatherId } from './types';
+import type { AnimalDef, AnimalId, InventionDef, InventionId, MaterialDef, MaterialId, RegionDef, RegionId, SeasonDef, SeasonId, TraitDef, TraitId, TribeDef, TribeId, WeatherDef, WeatherId } from './types';
 
 export function getSeasonDef(id: SeasonId): SeasonDef {
   const d = SEASONS.find((s) => s.id === id);
@@ -46,5 +47,11 @@ export function getMaterialDef(id: MaterialId): MaterialDef {
 export function getTraitDef(id: TraitId): TraitDef {
   const d = TRAITS.find((t) => t.id === id);
   if (!d) throw new Error(`unknown trait: ${id}`);
+  return d;
+}
+
+export function getTribeDef(id: TribeId): TribeDef {
+  const d = TRIBES.find((t) => t.id === id);
+  if (!d) throw new Error(`unknown tribe: ${id}`);
   return d;
 }

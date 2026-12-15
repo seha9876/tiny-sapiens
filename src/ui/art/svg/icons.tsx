@@ -213,3 +213,18 @@ export function IconMaterialHerb(props: SvgProps) {
     </Svg>
   );
 }
+
+/** 部族の旗: 木の棒に、色つきの布（色は variant に '#rrggbb' で渡す。なければ茶色） */
+export function IconTribe(props: SvgProps) {
+  const color = props.variant?.startsWith('#') ? props.variant : p.fur;
+  return (
+    <Svg props={props} viewBox={VB}>
+      <ellipse cx="9" cy="28.5" rx="6" ry="2" fill="#000" opacity="0.12" />
+      <rect x="7" y="3" width="3" height="26" rx="1.5" fill={p.wood} />
+      <circle cx="8.5" cy="3.5" r="2.4" fill={p.furLight} stroke={p.furDark} stroke-width="1" />
+      <path d="M10 6 Q16 3.5 21 6.5 Q26 9 29 7 L28 19 Q24 21 20 18.5 Q15 16 10 18 Z" fill={color} stroke={p.ink} stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M12 9 Q16 7.5 20 9.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.55" />
+      <circle cx="17.5" cy="13.5" r="2.2" fill="#fffaf0" opacity="0.85" />
+    </Svg>
+  );
+}

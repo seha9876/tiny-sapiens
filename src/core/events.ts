@@ -5,9 +5,19 @@ import { onDeath, record } from './chronicle';
 import { clampAssignments, headcounts, type ClampedAssignments } from './commands';
 import { rollRegionOptions } from './hunting';
 import { findShortMaterial } from './materials';
-import { getRegionDef } from './defs';
+import { getRegionDef, getTribeDef } from './defs';
 import { addMember, getAgeStage } from './population';
 import { chance, createRng, int, pick, weightedPick, type Rng } from './rng';
+import {
+  applyRaidWin,
+  changeRelation,
+  eligibleNeighbors,
+  maybeMeetTribe,
+  meetTribe,
+  raidWinChance,
+  removeNeighbor,
+  unmetTribes,
+} from './tribes';
 import type {
   EventChoice,
   EventCondition,
@@ -16,11 +26,15 @@ import type {
   EventOutcome,
   GameState,
   LogEntry,
+  Neighbor,
+  TribeId,
   TurnResult,
 } from './types';
 
 export function meetsCondition(s: GameState, c: EventCondition | undefined, a: ClampedAssignments): boolean {
   if (!c) return true;
+  if (c.tribe && eligibleNeighbors(s, c.tribe).length === 0) return false;
+  if (c.unmetTribe !== undefined && (unmetTribes(s).length > 0) !== c.unmetTribe) return false;
   if (c.water !== undefined && (getRegionDef(s.region.id).water === true) !== c.water) return false;
   if (c.seasons && !c.seasons.includes(getCalendar(s.week).season)) return false;
   if (c.minWeek !== undefined && s.week < c.minWeek) return false;
@@ -35,7 +49,18 @@ export function meetsCondition(s: GameState, c: EventCondition | undefined, a: C
   return true;
 }
 
-function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): void {
+/** 効果を適用するときの文脈。部族のイベントでは tribeId が相手、a が前の週の人数（迎え撃ちの守りの力に使う） */
+interface EffectContext {
+  a: ClampedAssignments;
+  tribeId?: TribeId;
+}
+
+/** {tribe} を相手の名前に置き換える（相手がいなければそのまま） */
+function fillTribe(text: string, tribeId: TribeId | undefined): string {
+  return tribeId ? text.split('{tribe}').join(getTribeDef(tribeId).name) : text;
+}
+
+function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ctx: EffectContext): void {
   switch (e.type) {
     case 'food':
       s.food = Math.max(0, s.food + e.amount);
@@ -95,6 +120,7 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
         s.migrationOptions = rollRegionOptions(rng, s.region.id, BALANCE.scout.options);
         const names = s.migrationOptions.map((o) => getRegionDef(o.id).name).join('、');
         log.push({ tone: 'event', text: `新しい土地の手がかりが見つかった！（${names}）「移住」から行き先を選べる。`, scene: 'event' });
+        maybeMeetTribe(s, rng, log, 'event');
       }
       break;
     }
@@ -104,7 +130,46 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[]): v
     case 'flag':
       if (!s.flags.includes(e.flag)) s.flags.push(e.flag);
       break;
+    case 'relation':
+      changeRelation(s, ctx.tribeId, e.amount);
+      break;
+    case 'merge': {
+      if (!ctx.tribeId) break;
+      record(s, 'tribe', `${getTribeDef(ctx.tribeId).name}と合流して、ひとつの部族になった。`);
+      removeNeighbor(s, ctx.tribeId);
+      break;
+    }
+    case 'meetTribe':
+      meetTribe(s, rng, log, 'event');
+      break;
+    case 'raidFight':
+      applyRaidFight(s, rng, log, ctx);
+      break;
   }
+}
+
+/**
+ * 迎え撃ちの判定（SPEC §4.4）。乱数は 勝ち負け 1 回 →（負けたら）ケガ人の選び →
+ * 死亡の判定 1 回 →（当たれば）亡くなる人の選び、の順。
+ * 勝ち: 相手の強さ −2（最低 2）、仲 +5。負け: 2 人ケガ、30% で 1 人亡くなる、食料 −20%、仲 −5。
+ */
+function applyRaidFight(s: GameState, rng: Rng, log: LogEntry[], ctx: EffectContext): void {
+  const id = ctx.tribeId;
+  if (!id) return;
+  const R = BALANCE.tribe.raid;
+  const name = getTribeDef(id).name;
+  if (chance(rng, raidWinChance(s, id, ctx.a))) {
+    applyRaidWin(s, id);
+    log.push({ tone: 'good', text: `${name}を追い払った！ しばらくは近づいてこないだろう。`, scene: 'event' });
+    record(s, 'tribe', `${name}の略奪を追い払った。`);
+    return;
+  }
+  log.push({ tone: 'bad', text: `${name}に押されて、やられてしまった…。`, scene: 'event' });
+  record(s, 'tribe', `${name}の略奪に、やられてしまった。`);
+  applyEffect(s, rng, { type: 'injure', count: R.loseInjured }, log, ctx);
+  if (chance(rng, R.loseDeathChance)) applyEffect(s, rng, { type: 'kill', count: 1 }, log, ctx);
+  applyEffect(s, rng, { type: 'foodPercent', percent: R.loseFoodPercent }, log, ctx);
+  changeRelation(s, id, R.loseRelation);
 }
 
 /** when を満たし、かつ chance に当たった最初の outcome を選ぶ（当たらなければ乱数は when を満たしたものだけ消費する） */
@@ -118,25 +183,38 @@ function pickOutcome(s: GameState, rng: Rng, outcomes: EventOutcome[], a: Clampe
 }
 
 /** 選択肢のないイベントを適用する（s は呼び出し側が所有するコピー） */
-export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssignments, log: LogEntry[]): void {
+export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssignments, log: LogEntry[], tribeId?: TribeId): void {
   const outcome = pickOutcome(s, rng, def.outcomes, a);
   if (!outcome) return;
-  log.push({ tone: outcome.tone, text: `【${def.title}】${outcome.text}`, scene: 'event', prelude: '……おや？' });
-  for (const e of outcome.effects) applyEffect(s, rng, e, log);
+  log.push({ tone: outcome.tone, text: `【${def.title}】${fillTribe(outcome.text, tribeId)}`, scene: 'event', prelude: '……おや？' });
+  for (const e of outcome.effects) applyEffect(s, rng, e, log, { a, tribeId });
 }
 
-/** 確率でイベントを 1 件抽選する。選択式なら pendingEvent にするだけで、効果は resolveEvent で適用する */
+/**
+ * 確率でイベントを 1 件抽選する。選択式なら pendingEvent にするだけで、効果は resolveEvent で適用する。
+ * 乱数の順番（部族のイベントがなければ従来どおり 2 回だけ）:
+ *  1. 発生するか（35%）
+ *  2. 条件を満たすイベントそれぞれについて、部族のイベントなら相手を 1 つ選ぶ（イベントの並び順に 1 回ずつ）。
+ *     相手の候補（出会っていて条件を満たす部族）がいなければ、そのイベントはここに残らない
+ *  3. （イベント, 相手）の組を重みで 1 回抽選。略奪（warlikeBoost）は、相手が好戦的なら重みが 2 倍
+ */
 export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: LogEntry[]): void {
   if (!chance(rng, BALANCE.event.chance)) return;
-  const candidates = EVENTS.filter((e) => meetsCondition(s, e.condition, a));
-  const def = weightedPick(rng, candidates, (e) => e.weight);
-  if (!def) return;
+  const candidates = EVENTS.filter((e) => meetsCondition(s, e.condition, a)).map((def) => ({
+    def,
+    tribe: def.condition?.tribe ? pick(rng, eligibleNeighbors(s, def.condition.tribe)) : undefined,
+  }));
+  const weightOf = (c: { def: EventDef; tribe?: Neighbor }) =>
+    c.def.weight * (c.def.warlikeBoost && c.tribe && getTribeDef(c.tribe.id).temperament === 'warlike' ? BALANCE.tribe.warlikeWeightMult : 1);
+  const picked = weightedPick(rng, candidates, weightOf);
+  if (!picked) return;
+  const { def, tribe } = picked;
   if (def.choices && def.choices.length > 0) {
-    s.pendingEvent = { id: def.id };
-    log.push({ tone: 'event', text: `【${def.title}】${def.text ?? ''}`, scene: 'event', prelude: '……おや？' });
+    s.pendingEvent = tribe ? { id: def.id, tribeId: tribe.id } : { id: def.id };
+    log.push({ tone: 'event', text: `【${def.title}】${fillTribe(def.text ?? '', tribe?.id)}`, scene: 'event', prelude: '……おや？' });
     return;
   }
-  applyEvent(s, rng, def, a, log);
+  applyEvent(s, rng, def, a, log, tribe?.id);
 }
 
 function findDef(id: string): EventDef | undefined {
@@ -171,12 +249,13 @@ export function getPendingEvent(state: GameState): PendingEventView | null {
   if (!state.pendingEvent) return null;
   const def = findDef(state.pendingEvent.id);
   if (!def?.choices) return null;
+  const tribeId = state.pendingEvent.tribeId;
   return {
     title: def.title,
-    text: def.text ?? '',
+    text: fillTribe(def.text ?? '', tribeId),
     choices: def.choices.map((c) => {
       const check = canChoose(state, c);
-      return { label: c.label, hint: c.hint, ok: check.ok, reason: check.reason };
+      return { label: fillTribe(c.label, tribeId), hint: c.hint && fillTribe(c.hint, tribeId), ok: check.ok, reason: check.reason };
     }),
   };
 }
@@ -194,12 +273,13 @@ export function resolveEvent(state: GameState, choiceIndex: number): TurnResult 
   const log: LogEntry[] = [];
   // 条件の assigned は、直前のターンの割り振りを数え直したものを使う
   const a = headcounts(s, clampAssignments(s, s.lastAssignments));
+  const tribeId = s.pendingEvent?.tribeId;
   const outcome = pickOutcome(s, rng, choice.outcomes, a);
   if (outcome) {
-    const result = `【${def.title}】${outcome.text}`;
-    log.push({ tone: outcome.tone, text: result, scene: 'event' });
-    for (const e of outcome.effects) applyEffect(s, rng, e, log);
-    record(s, 'event', `【${def.title}】『${choice.label}』— ${outcome.text}`);
+    const text = fillTribe(outcome.text, tribeId);
+    log.push({ tone: outcome.tone, text: `【${def.title}】${text}`, scene: 'event' });
+    for (const e of outcome.effects) applyEffect(s, rng, e, log, { a, tribeId });
+    record(s, 'event', `【${def.title}】『${fillTribe(choice.label, tribeId)}』— ${text}`);
   }
   s.pendingEvent = null;
 

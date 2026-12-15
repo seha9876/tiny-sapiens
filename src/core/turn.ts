@@ -12,6 +12,7 @@ import { getBonus, getModifier } from './modifiers';
 import { assignParents, elderWisdom, fatigueMult, gainExp, promoteNamed, riskMult, updatePartners } from './named';
 import { addMember, getAgeStage, isGrieving, lifespanDeathChance } from './population';
 import { chance, createRng, float, weightedPick } from './rng';
+import { maybeMeetTribe, settleRelations } from './tribes';
 import type { Assignments, GameState, LogEntry, TurnResult, WeatherId, WorkId } from './types';
 
 export interface TurnOptions {
@@ -137,6 +138,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
         s.migrationOptions = rollRegionOptions(rng, s.region.id, BALANCE.scout.options);
         const names = s.migrationOptions.map((o) => getRegionDef(o.id).name).join('、');
         log.push({ tone: 'event', text: `偵察から戻った仲間が、新しい土地を見つけてきた！（${names}）「移住」から行き先を選べる。`, scene: 'scout', crew: heads.scout, prelude: scoutPrelude });
+        maybeMeetTribe(s, rng, log, 'scout');
       } else {
         log.push({ tone: 'info', text: `新天地の偵察が進んだ（${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}）`, scene: 'scout', crew: heads.scout, prelude: scoutPrelude });
       }
@@ -251,8 +253,9 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   s.food -= rot;
   if (rot >= 3) log.push({ tone: 'info', text: `備蓄が ${fmt(rot)} ほど傷んでしまった。` });
 
-  // 12. 豊かさの回復
+  // 12. 豊かさの回復。近くの部族の仲が落ち着く仲へ 1 近づく
   s.region.abundance = Math.min(s.region.maxAbundance, s.region.abundance + BALANCE.abundance.regrowthPerWeek);
+  settleRelations(s);
 
   // 13. 週を進めて翌週の天候
   const prevSeason = getCalendar(s.week).season;

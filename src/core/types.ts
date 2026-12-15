@@ -28,6 +28,10 @@ export type InventionId =
 export type VictoryId = 'agriculture' | 'pastoralism' | 'village';
 /** 素材（SPEC §4.3）。毛皮・骨は狩り、薬草は採集で手に入る */
 export type MaterialId = 'hide' | 'bone' | 'herb';
+/** 近くの部族（SPEC §4.4） */
+export type TribeId = 'river_folk' | 'stone_clan' | 'wolf_fang' | 'shell_traders';
+/** 部族の気質: 友好・用心深い・好戦的・商い好き */
+export type Temperament = 'friendly' | 'wary' | 'warlike' | 'merchant';
 export type AnimalId = 'rabbit' | 'deer' | 'boar' | 'wolf' | 'rhino' | 'mammoth' | 'bear' | 'tiger' | 'sloth';
 export type RegionId =
   | 'riverside_forest'
@@ -124,7 +128,7 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 7;
+  schemaVersion: 8;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -153,15 +157,30 @@ export interface GameState {
   stats: GameStats;
   /** 前ターンの割り振り（UI の初期値に使う） */
   lastAssignments: Assignments;
-  /** 選択待ちのイベント。あるあいだ advanceTurn は進まない（SPEC §8.1） */
-  pendingEvent: { id: string } | null;
+  /** 出会った近くの部族（SPEC §4.4）。出会った順に並ぶ */
+  neighbors: Neighbor[];
+  /** 選択待ちのイベント。あるあいだ advanceTurn は進まない（SPEC §8.1）。tribeId は相手の部族（部族のイベントだけ） */
+  pendingEvent: { id: string; tribeId?: TribeId } | null;
   /** イベントで立てた印（例: 'wolf_pup'）。重複しない */
   flags: string[];
   /** 部族の歴史（SPEC §8.2）。古いものから並ぶ */
   chronicle: ChronicleEntry[];
 }
 
-export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter';
+/** 出会った部族ひとつぶんの状態 */
+export interface Neighbor {
+  id: TribeId;
+  /** 仲。-100〜100 */
+  relation: number;
+  /** 強さ。迎え撃ちに勝つと下がる */
+  strength: number;
+  /** 出会った通算週 */
+  metWeek: number;
+  /** 最後に交易した季節の通し番号（floor(週 ÷ 12)）。まだなら -1 */
+  lastTradePeriod: number;
+}
+
+export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter' | 'tribe';
 
 export interface ChronicleEntry {
   /** 記録した通算週 */
@@ -329,7 +348,18 @@ export interface RegionDef {
   fauna: { animal: AnimalId; weight: number }[];
 }
 
+/** 部族を相手にするイベントの条件（SPEC §4.4）。出会っている部族のうち満たすものから 1 つを相手に選ぶ */
+export interface TribeCondition {
+  minRelation?: number;
+  maxRelation?: number;
+  temperament?: Temperament;
+}
+
 export interface EventCondition {
+  /** 出会っている部族に、条件を満たす相手がいるときだけ。相手は pendingEvent.tribeId に入る */
+  tribe?: TribeCondition;
+  /** true ならまだ出会っていない部族がいるときだけ */
+  unmetTribe?: boolean;
   /** true なら今の土地が水辺のときだけ（false なら水辺でないときだけ） */
   water?: boolean;
   seasons?: SeasonId[];
@@ -356,7 +386,15 @@ export type EventEffect =
   | { type: 'abundance'; amount: number }
   | { type: 'scout'; amount: number }
   | { type: 'flag'; flag: string }
-  | { type: 'material'; id: MaterialId; amount: number };
+  | { type: 'material'; id: MaterialId; amount: number }
+  /** 相手の部族との仲を ± する */
+  | { type: 'relation'; amount: number }
+  /** 相手の部族と合流する（neighbors から外して年代記に残す） */
+  | { type: 'merge' }
+  /** 相手の部族の略奪を迎え撃つ判定 */
+  | { type: 'raidFight' }
+  /** まだ出会っていない部族からランダムに 1 つと出会う */
+  | { type: 'meetTribe' };
 
 export interface EventOutcome {
   when?: EventCondition;
@@ -383,9 +421,27 @@ export interface EventDef {
   title: string;
   weight: number;
   condition?: EventCondition;
-  /** 選択式の説明文 */
+  /** true なら、相手の部族が好戦的なとき重みが BALANCE.tribe.warlikeWeightMult 倍になる（略奪用） */
+  warlikeBoost?: boolean;
+  /** 選択式の説明文。部族のイベントでは {tribe} が相手の名前になる */
   text?: string;
   /** あれば選択式。outcomes は使わない（空でよい） */
   choices?: EventChoice[];
   outcomes: EventOutcome[];
+}
+
+/** 近くの部族のマスタ（SPEC §4.4） */
+export interface TribeDef {
+  id: TribeId;
+  name: string;
+  description: string;
+  temperament: Temperament;
+  /** 好む素材（交易で高く買ってくれる） */
+  likes: MaterialId;
+  strength: number;
+  initialRelation: number;
+  /** 仲が毎週ここへ 1 ずつ近づく */
+  baseline: number;
+  /** 旗の色（#rrggbb） */
+  color: string;
 }
