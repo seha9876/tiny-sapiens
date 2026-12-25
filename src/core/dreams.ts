@@ -13,6 +13,8 @@ const D = BALANCE.dream;
 export interface DreamView {
   text: string;
   wish: string;
+  /** 引きついだ夢なら、もとの持ち主 */
+  of?: string;
   now: number;
   goal: number;
   /** 0〜1 */
@@ -59,6 +61,14 @@ function goalOf(state: GameState, m: Member, metric: DreamMetric): number | null
 
 const defOf = (id: string): DreamDef | undefined => DREAMS.find((d) => d.id === id);
 
+function startDream(state: GameState, m: Member, d: DreamDef, goal: number, of?: string): void {
+  const dream: Dream = { id: d.id, goal, from: valueOf(state, m, d.metric), week: state.week };
+  if (d.metric === 'newLand') dream.mark = state.region.id;
+  if (of !== undefined) dream.of = of;
+  m.named!.dream = dream;
+  m.named!.lastDream = d.id;
+}
+
 /** 週の終わり: かなった夢をたたえ、夢のない者は新しい夢を見る（state は呼び出し側が所有するコピー）。本流の乱数は使わない */
 export function updateDreams(state: GameState, log: LogEntry[]): void {
   // シナリオは、決まった始まり方で難しさを合わせてあるので、夢は見ない
@@ -66,6 +76,19 @@ export function updateDreams(state: GameState, log: LogEntry[]): void {
   for (const m of state.members) {
     const n = m.named;
     if (!n) continue;
+    if (n.promise) {
+      const { id, of } = n.promise;
+      delete n.promise;
+      const d = defOf(id);
+      const goal = d ? goalOf(state, m, d.metric) : null;
+      if (d && goal !== null) {
+        startDream(state, m, d, goal, of);
+        const text = `${m.name}は、${of}の夢を引きつぐと誓った。`;
+        log.push({ tone: 'good', text: `${text}「${d.text}」` });
+        record(state, 'named', text);
+        continue;
+      }
+    }
     const def = n.dream ? defOf(n.dream.id) : undefined;
     if (n.dream && def) {
       if (valueOf(state, m, def.metric, n.dream.mark) < n.dream.goal) {
@@ -73,7 +96,7 @@ export function updateDreams(state: GameState, log: LogEntry[]): void {
         if (state.week - n.dream.week >= D.changeWeeks) delete n.dream;
         continue;
       }
-      const text = def.done.replace('{name}', m.name);
+      const text = def.done.replace('{name}', m.name) + (n.dream.of ? `それは、亡き${n.dream.of}の夢でもあった。` : '');
       delete n.dream;
       n.dreamsDone = (n.dreamsDone ?? 0) + 1;
       n.dreamFrom = state.week + D.restWeeks;
@@ -94,10 +117,7 @@ export function updateDreams(state: GameState, log: LogEntry[]): void {
     const rng = createRng(Math.imul(state.seed ^ 0x6a09e667, 0x9e3779b1) ^ Math.imul(m.id * 1024 + state.week, 0x85ebca6b));
     const next = pick(rng, options);
     if (!next) continue;
-    const dream: Dream = { id: next.d.id, goal: next.goal, from: valueOf(state, m, next.d.metric), week: state.week };
-    if (next.d.metric === 'newLand') dream.mark = state.region.id;
-    n.dream = dream;
-    n.lastDream = next.d.id;
+    startDream(state, m, next.d, next.goal);
     log.push({ tone: 'info', text: `${m.name}が、夢を語った。「${next.d.text}」` });
   }
 }
@@ -116,6 +136,7 @@ export function getDreamView(state: GameState, id: number): DreamView | null {
   const shownGoal = dream.goal - base;
   return {
     text: def.text,
+    ...(dream.of ? { of: dream.of } : {}),
     wish: def.wish.replace('{n}', String(counted ? Math.max(1, shownGoal - shownNow) : shownGoal)),
     now: shownNow, goal: shownGoal, progress: shownGoal > 0 ? Math.min(1, shownNow / shownGoal) : 1,
   };

@@ -96,6 +96,10 @@ export function onDeath(state: GameState, rng: Rng, m: Member, cause: DeathCause
     delete x.named.together[m.id];
   }
   if (m.named) inheritSkill(state, rng, m, log);
+  // かなわなかった夢は、悲しむネームド（相棒を先に）が引きつぐ（SPEC §38）
+  const dream = m.named?.dream;
+  const follower = grieving.filter((x) => x.named && x.id !== m.id).sort((x, y) => Number(m.named?.partnerId === y.id) - Number(m.named?.partnerId === x.id))[0];
+  if (dream && follower?.named) follower.named.promise = { id: dream.id, of: m.name };
 }
 
 /** 亡くなったネームドのいちばん高い腕前を、子の 1 人（生きていてネームドでない者のうち、いちばん年上）に受け継がせる */

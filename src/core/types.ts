@@ -101,6 +101,8 @@ export interface Dream {
   from: number;
   /** 見はじめた週 */
   week: number;
+  /** 引きついだ夢なら、もとの持ち主の名前 */
+  of?: string;
   mark?: string;
 }
 
@@ -119,6 +121,8 @@ export interface NamedInfo {
   talent?: string;
   /** いま見ている夢（SPEC §38）。dreamFrom の週から次の夢を見る。lastDream はつづけて同じ夢を見ないため */
   dream?: Dream;
+  /** 亡くなった者から引きつぐことになった夢。週の終わりに自分の夢になる */
+  promise?: { id: string; of: string };
   dreamsDone?: number;
   dreamFrom?: number;
   lastDream?: string;

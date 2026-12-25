@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../data/balance';
 import { DREAMS } from '../data/dreams';
 import { getDreamView, updateDreams } from './dreams';
+import { onDeath } from './chronicle';
+import { createRng } from './rng';
 import { suggestAssignments } from './advisor';
 import { newGame } from './setup';
 import { advanceTurn } from './turn';
@@ -68,6 +70,23 @@ describe('ネームドの夢', () => {
     updateDreams(s, []);
     updateDreams(s, []);
     expect(m.named!.dream!.id).not.toBe(old);
+  });
+
+  it('かなわないまま亡くなると、相棒が引きつぐ', () => {
+    const s = base();
+    const [a, b] = s.members.filter((m) => m.named);
+    a!.named!.partnerId = b!.id;
+    b!.named!.partnerId = a!.id;
+    a!.named!.dream = { id: 'big_game', goal: 1, from: 0, week: s.week };
+    onDeath(s, createRng(1), a!, { type: 'age' }, []);
+    const log: LogEntry[] = [];
+    updateDreams(s, log);
+    expect(b!.named!.dream).toMatchObject({ id: 'big_game', of: a!.name });
+    expect(b!.named!.promise).toBeUndefined();
+    expect(log.some((e) => e.text.includes('引きつぐと誓った'))).toBe(true);
+    b!.named!.record.kills.mammoth = 1;
+    updateDreams(s, log);
+    expect(log.some((e) => e.text.includes(`亡き${a!.name}の夢`))).toBe(true);
   });
 
   it('シナリオでは夢を見ない', () => {
