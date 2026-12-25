@@ -81,7 +81,7 @@ export { migrate, canMigrate, discardMigrationOptions } from './migration';
 export { getHuntStanceDef, listHuntStances, setHuntStance, previewHunt, getRegionInfo, type HuntPreview, type RegionInfo, type DangerLevel, type RichnessLevel } from './hunting';
 
 /** マスタデータの引き当て */
-export { getAnimalDef, getRegionDef, getWeatherDef } from './defs';
+export { getTribeDef, getAnimalDef, getRegionDef, getWeatherDef } from './defs';
 
 /** 通算週 → { year, season, seasonName, weekOfSeason } */
 export { getCalendar } from './calendar';

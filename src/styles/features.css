@@ -488,3 +488,14 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
 .pb-land { position: absolute; inset: 0; }
 .pb-window .pb-stage { position: relative; width: 100%; padding: 0 12px 14px; }
 .pb-window .pb-bang { color: #fffaf0; -webkit-text-stroke: 6px #7a4fa0; paint-order: stroke fill; }
+
+/* できごとの挿絵 */
+.event-scene { position: relative; height: 128px; margin-bottom: 10px; border-radius: 14px; overflow: hidden; }
+.event-land, .event-dark { position: absolute; inset: 0; }
+.event-dark { background: radial-gradient(circle at 12% 22%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 34% 12%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 58% 24%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 78% 10%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 91% 30%, #fff 0 1.5px, transparent 2px), rgb(28 32 74 / 0.62); }
+.event-props { position: absolute; inset: auto 0 8px; display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
+.event-props > * { animation: pb-pop 0.4s ease-out both; }
+.event-tribe { display: inline-flex; align-items: flex-end; }
+.event-tribe > :first-child { margin-right: -14px; }
+@media (max-height: 600px) { .event-scene { height: 96px; } }
+@media (prefers-reduced-motion: reduce) { .event-props > * { animation: none; } }
