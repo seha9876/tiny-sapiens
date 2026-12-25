@@ -32,6 +32,18 @@ function causeText(cause: DeathCause): string {
   }
 }
 
+/** 年代記から、死因ごとの人数を数える（死因の文で見分ける。古い記録が捨てられていれば、そのぶん少ない） */
+export function getDeathCounts(state: Pick<GameState, 'chronicle'>): Record<DeathCause['type'], number> {
+  const counts = { hunt: 0, weak: 0, age: 0, event: 0 };
+  for (const e of state.chronicle) {
+    if (e.kind !== 'death') continue;
+    const type = (['weak', 'age', 'event'] as const).find((t) => e.text.includes(causeText({ type: t })));
+    if (type) counts[type] += 1;
+    else if (e.text.includes('にやられて')) counts.hunt += 1;
+  }
+  return counts;
+}
+
 /** そのネームドのいちばん高い腕前の仕事（同じなら gather, hunt, craft, scout の順で先） */
 function bestWork(m: Member): WorkId {
   const skills = m.named!.skills;

@@ -1,4 +1,4 @@
-import { getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
@@ -120,6 +120,7 @@ export function AssignPanel() {
   const canInvent = getInventionTree(s).some((t) => t.inventions.some((i) => i.status === 'ready'));
   const canBuild = getCampView(s).canBuildAny;
   const waiting = isAwaitingChoice(s);
+  const advice = waiting ? null : getAdvice(s, d);
 
   return (
     <section class="assign">
@@ -132,6 +133,12 @@ export function AssignPanel() {
           <Sprite id="icon.auto" size={18} /> おまかせ
         </button>
       </div>
+      {advice ? (
+        <p class={`advice advice-${advice.tone}`} role="status">
+          <Sprite id="member.elder" size={30} title="長老の助言" />
+          <span>{advice.text}</span>
+        </p>
+      ) : null}
       <NamedSummary s={s} />
       <ul class="assign-list">
         {rows.map((c) => {

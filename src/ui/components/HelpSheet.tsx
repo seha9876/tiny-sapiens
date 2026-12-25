@@ -32,6 +32,7 @@ export function HelpSheet() {
           </li>
         ))}
       </ul>
+      <p class="help-keys">キーボード: Enter ターン終了・とじる ／ A おまかせ ／ F 4 週まで ／ 1〜9 選択肢</p>
     </BottomSheet>
   );
 }

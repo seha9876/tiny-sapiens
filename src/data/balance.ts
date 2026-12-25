@@ -131,6 +131,8 @@ export const BALANCE = {
   /** 土地の危険度の目安。獲物の (ケガ率 + 死亡率 × fatalWeight) の加重平均がこの値以上なら「注意」「危険」 */
   danger: { fatalWeight: 4, caution: 0.07, danger: 0.16 },
   event: { chance: 0.37 },
+  /** 長老の助言を出す目安（SPEC §24）。fatal は狩人 1 人あたりの死亡の確率で、人手不足なら少しでもあれば言う */
+  advice: { foodWeeks: 3, fatal: 0.02, tiredHealth: 40, poorLand: 0.5, toolsPerWorker: 0.3, beginnerWeeks: 24, idle: 2 },
   /** 野営地の設備（SPEC §14）。住居を発明すると 1 つ増える */
   camp: { slots: 3, shelterExtra: 1, migrateRefund: 0.5 },
   /** 祖霊の加護（SPEC §15）。誰も欠けずに冬を越えると候補が 1 つ増える */

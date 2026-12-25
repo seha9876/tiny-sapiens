@@ -7,6 +7,7 @@ import { SettingsSheet } from './components/SettingsSheet';
 import { EndScreen } from './screens/EndScreen';
 import { GameScreen } from './screens/GameScreen';
 import { TitleScreen } from './screens/TitleScreen';
+import { handleKey } from './keyboard';
 import { game, screen, settings } from './store';
 
 export function App() {
@@ -16,6 +17,10 @@ export function App() {
   const { sound, ambience, volume } = settings.value;
   const scape = s && current === 'game' && sound && ambience && volume > 0 ? pickAmbience(season, s.weather) : null;
   useEffect(() => setAmbience(scape), [scape]);
+  useEffect(() => {
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, []);
   return (
     <div class="app" data-season={season}>
       {current === 'title' ? <TitleScreen /> : current === 'game' ? <GameScreen /> : <EndScreen />}

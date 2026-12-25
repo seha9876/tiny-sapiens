@@ -6,7 +6,9 @@ import {
   getBlessingDef,
   getDifficultyDef,
   getLegendDef,
+  getNextGoals,
   getOriginDef,
+  reviewDefeat,
   getTrialDefs,
   getVictoryInfo,
   type VictoryId,
@@ -80,6 +82,8 @@ export function EndScreen() {
   const dailyBest = s.daily ? meta.value.daily[s.daily] : undefined;
   const blessings = s.blessings.map(getBlessingDef);
   const legends = s.legendsSlain.map(getLegendDef);
+  const review = reviewDefeat(s);
+  const goals = getNextGoals(meta.value.achievements);
   // このゲームの状態で満たしている実績（名前順ではなく、実績の定義の並び）
   const earned = checkAchievements(s).flatMap((id) => getAchievementDef(id) ?? []);
   const copySeed = async () => {
@@ -102,6 +106,15 @@ export function EndScreen() {
       <p class="end-sub">
         {info ? info.text : '最後の一人が、静かに眠りについた。'}
       </p>
+      {review ? (
+        <p class="end-review">
+          <Sprite id="member.elder" size={44} />
+          <span>
+            <b>いちばん多かった死因は「{review.cause}」（{review.count} 人）{review.winter ? '。最後は冬だった' : ''}</b>
+            <small>{review.tip}</small>
+          </span>
+        </p>
+      ) : null}
       <p class="end-tags">
         {s.daily ? (
           <span class="end-tag">
@@ -236,6 +249,21 @@ export function EndScreen() {
         </h2>
         <ChronicleList state={s} />
       </section>
+      {goals.length > 0 ? (
+        <section class="end-goals" aria-label="次の目標">
+          <h2 class="end-section-title">
+            <Sprite id="icon.quest" size={22} /> 次の目標
+          </h2>
+          <ul class="end-achievement-list end-goal-list">
+            {goals.map((g) => (
+              <li key={g.title}>
+                <b>{g.title}</b>
+                <small>{g.hint}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <button type="button" class="btn btn-primary btn-big" onClick={backToTitle}>
         はじめから
       </button>

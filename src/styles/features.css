@@ -176,3 +176,14 @@ body, .app { overflow-x: clip; }
 .pact-badge { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #e0b43a; color: #4a3200; font-size: 0.75rem; vertical-align: middle; }
 .pact-effect { padding: 8px 14px; border-radius: 12px; background: #fff6d6; font-weight: 700; font-size: 0.9rem; }
 .trade-title { margin-top: 4px; color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; }
+
+/* 長老の助言・次の目標 */
+.advice { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 4px 12px 4px 6px; border: 2px solid #ecd388; border-radius: 14px; background: #fff8e2; font-size: 0.84rem; font-weight: 700; line-height: 1.35; text-align: left; }
+.advice > svg { flex: none; }
+.advice-warn { border-color: #e39a86; background: #fdebe5; color: #8c2c1a; }
+.end-review { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); text-align: left; }
+.end-review > svg { flex: none; }
+.end-review small { display: block; margin-top: 4px; color: var(--ink-soft); }
+.end-goal-list li { border-color: #9ccf8a; background: #f0f8e8; }
+.help-keys { display: none; margin: 10px 0 0; color: var(--ink-soft); font-size: 0.8rem; }
+@media (hover: hover) and (pointer: fine) { .help-keys { display: block; } }
