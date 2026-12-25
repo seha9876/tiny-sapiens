@@ -538,3 +538,17 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
 .contest-points li { flex: 1; display: flex; flex-direction: column; padding: 6px 0; border-radius: 12px; background: #f3ead8; }
 .contest-points b { font-size: 1.3rem; }
 .codex-land { flex: none; border-radius: 10px; }
+/* 低い画面（スマホの横むきなど）でも、わざのボタンが画面におさまるように */
+.spear-card { max-height: 100%; overflow-y: auto; }
+.knap-stone svg, .knap-stone img { width: auto; height: min(140px, 24dvh); }
+@media (max-height: 500px) {
+  .spear-root { padding: 4px 12px; }
+  .spear-card { padding: 8px 12px; }
+  .spear-card h2 { margin-bottom: 4px; font-size: 1rem; }
+  .knap-sound { min-height: 0; margin-top: 4px; padding: 3px 10px; }
+  .knap-score b { flex-basis: auto; }
+  .spear-card .berry-score { margin: 4px 0; }
+  .knap-stop { margin-top: 4px; }
+  .track-cell { height: 9.5dvh; }
+  .track-score { min-height: 0; }
+}
