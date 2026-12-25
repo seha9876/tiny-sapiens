@@ -157,6 +157,7 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
+  | 'bonded'
   | 'opportunist'
   | 'spear_perfect'
   | 'festival'
@@ -693,6 +694,14 @@ export interface BlessingDef extends EffectSource {
   id: BlessingId;
   name: string;
   description: string;
+  effect: string;
+}
+
+/** 加護の結びのマスタ（SPEC §15） */
+export interface BlessingBondDef extends EffectSource {
+  id: string;
+  name: string;
+  pair: [BlessingId, BlessingId];
   effect: string;
 }
 

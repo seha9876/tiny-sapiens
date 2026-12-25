@@ -117,7 +117,7 @@ export type { AchievementDef } from '../data/achievements';
 export { build, getCampView, getStructureDef, type CampView, type StructureView } from './camp';
 
 /** 祖霊の加護（SPEC §15） */
-export { chooseBlessing, getBlessingDef, getBlessingOffer } from './blessings';
+export { chooseBlessing, getActiveBonds, getBlessingDef, getBlessingOffer } from './blessings';
 
 /** 冬の種類（SPEC §16） */
 export { getWinterKindDef } from './climate';

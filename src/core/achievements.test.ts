@@ -20,9 +20,9 @@ function neighbor(id: TribeId, patch: Partial<Neighbor> = {}): Neighbor {
 }
 
 describe('実績の定義', () => {
-  it('35 個あり、id は重複しない', () => {
-    expect(ACHIEVEMENTS.length).toBe(35);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(35);
+  it('36 個あり、id は重複しない', () => {
+    expect(ACHIEVEMENTS.length).toBe(36);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(36);
     expect(listAchievements()).toBe(ACHIEVEMENTS);
     expect(getAchievementDef('mammoth')?.name).toBe('マンモスの狩人');
   });

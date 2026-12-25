@@ -1,4 +1,4 @@
-import { getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
+import { getActiveBonds, getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { Sprite } from '../art/Sprite';
 import { campSheetOpen, doBuild, doHoldRite, doRenameTribe, game } from '../store';
@@ -86,6 +86,12 @@ export function CampSheet() {
             </li>
           );
         })}
+        {getActiveBonds(s).map((b) => (
+          <li key={b.id}>
+            <Sprite id="icon.blessing" size={40} />
+            <span><b>結び「{b.name}」</b><small>{b.effect}</small></span>
+          </li>
+        ))}
         {s.legendsSlain.map((id) => {
           const g = getLegendDef(id);
           return (

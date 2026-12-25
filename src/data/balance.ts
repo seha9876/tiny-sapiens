@@ -160,7 +160,8 @@ export const BALANCE = {
   /** 野営地の設備（SPEC §14）。住居を発明すると 1 つ増える */
   camp: { slots: 3, shelterExtra: 1, migrateRefund: 0.5 },
   /** 祖霊の加護（SPEC §15）。誰も欠けずに冬を越えると候補が 1 つ増える */
-  blessing: { options: 3, perfectExtra: 1 },
+  /** bondWeight: 持っている加護と結びになる候補の出やすさ */
+  blessing: { options: 3, perfectExtra: 1, bondWeight: 2 },
   /** 年を追うごとに冬がきびしくなる（SPEC §16）。2 年目から、冬の消費に 1 年ごとに add、最大 max */
   iceAge: { add: 0.08, max: 0.4 },
   /** 伝説の獣（SPEC §18） */

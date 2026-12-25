@@ -1,7 +1,8 @@
 // 祖霊の加護（SPEC §15）のテスト
 import { describe, expect, it } from 'vitest';
 import { BLESSINGS } from '../data/blessings';
-import { chooseBlessing, getBlessingOffer, offerBlessings } from './blessings';
+import { BLESSING_BONDS } from '../data/bonds';
+import { chooseBlessing, getActiveBonds, getBlessingOffer, offerBlessings } from './blessings';
 import { getModifier } from './modifiers';
 import { createRng } from './rng';
 import { newGame } from './setup';
@@ -13,6 +14,27 @@ function lastWinterWeek(patch: Partial<GameState> = {}): GameState {
   return { ...newGame(3), week: 47, food: 500, winterKind: 'normal', weather: 'sunny', ...patch };
 }
 const spring = (s: GameState) => advanceTurnWith(s, { gather: 0, hunt: 0, craft: 0, scout: 0 }, { events: false }).state;
+
+describe('加護の結び', () => {
+  it('どの加護にも相手がいて、同じ組はない', () => {
+    for (const b of BLESSINGS) expect(BLESSING_BONDS.some((x) => x.pair.includes(b.id)), b.id).toBe(true);
+    expect(new Set(BLESSING_BONDS.map((x) => [...x.pair].sort().join())).size).toBe(BLESSING_BONDS.length);
+  });
+
+  it('2 つそろうと目ざめ、効果が重なり、年代記に残る', () => {
+    const s: GameState = { ...newGame(1), blessings: ['tree'], blessingOffer: ['river', 'owl', 'ant'] };
+    const offer = getBlessingOffer(s);
+    expect(offer[0]!.awakens.map((x) => x.name)).toEqual(['みどりの岸辺']);
+    expect(offer[1]!.awakens).toEqual([]);
+    expect(offer[1]!.partners).toContain('太陽の子');
+    const r = chooseBlessing(s, 'river');
+    expect(getActiveBonds(r.state).map((x) => x.id)).toEqual(['green_bank']);
+    expect(getModifier(r.state, 'gather')).toBeCloseTo(1.12 * 1.12);
+    expect(r.log).toHaveLength(2);
+    expect(r.state.chronicle.at(-1)!.text).toContain('みどりの岸辺');
+    expect(getActiveBonds(chooseBlessing(s, 'owl').state)).toEqual([]);
+  });
+});
 
 describe('加護の候補', () => {
   it('誰も欠けずに冬を越えると 4 つ', () => {

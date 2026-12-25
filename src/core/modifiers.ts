@@ -1,5 +1,6 @@
 // 補正（掛け算）とボーナス（足し算）の合計。発明・設備・加護・伝説の獣の戦利品・起源・試練をまとめて見る。
 import { BALANCE } from '../data/balance';
+import { BLESSING_BONDS } from '../data/bonds';
 import { BLESSINGS } from '../data/blessings';
 import { INVENTIONS } from '../data/inventions';
 import { LEGENDS } from '../data/legends';
@@ -42,7 +43,7 @@ function spearSource(s: ModSource): EffectSource[] {
   return reward ? [{ modifiers: [{ target: 'huntSuccess', mult: reward[0]! }, { target: 'hunt', mult: reward[1]! }] }] : [];
 }
 
-/** いま効いている補正のもとを、発明 → 土地 → 設備 → 加護 → 戦利品 → 起源 → 盟約 → 行事 → 槍投げ → 狩りの構え → 試練の順に集める */
+/** いま効いている補正のもとを、発明 → 土地 → 設備 → 加護とその結び → 戦利品 → 起源 → 盟約 → 行事 → 槍投げ → 狩りの構え → 試練の順に集める */
 function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] {
   if (Array.isArray(src)) return INVENTIONS.filter((i) => src.includes(i.id));
   const s = src as ModSource;
@@ -51,6 +52,7 @@ function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] 
     ...REGIONS.filter((d) => d.id === s.region?.id).map((d) => d.feature),
     ...STRUCTURES.filter((d) => s.camp?.structures.includes(d.id)),
     ...BLESSINGS.filter((d) => s.blessings?.includes(d.id)),
+    ...BLESSING_BONDS.filter((d) => d.pair.every((id) => s.blessings?.includes(id))),
     ...LEGENDS.filter((d) => s.legendsSlain?.includes(d.id)),
     ...ORIGINS.filter((d) => d.id === s.origin),
     ...TRIBES.filter((d) => s.neighbors?.some((n) => n.pact && n.id === d.id)).map((d) => d.pact),

@@ -316,3 +316,8 @@ body, .app { overflow-x: clip; }
 .member-job-rest { top: 0; right: 0; bottom: auto; opacity: 0.85; }
 @keyframes job-in { from { opacity: 0; transform: translateY(6px) scale(0.4); } 60% { transform: translateY(-3px) scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .member-job { animation: none; } }
+
+/* 加護の結び */
+.bond-awake { margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #8a5a10; color: #fff; font-size: 0.78rem; font-weight: 700; }
+.blessing-text .bond-awake small { display: block; color: #ffeec2; }
+.blessing-text .bond-partners { font-size: 0.7rem; }

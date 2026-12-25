@@ -33,6 +33,8 @@ export function BlessingSheet() {
                 <b>{b.name}</b>
                 <span class="camp-effect">{b.effect}</span>
                 <small>{b.description}</small>
+                {b.awakens.map((x) => <span class="bond-awake" key={x.name}>結び「{x.name}」が目ざめる<small>{x.effect}</small></span>)}
+                {b.partners.length > 0 ? <small class="bond-partners">結びの相手: {b.partners.join('・')}</small> : null}
               </span>
             </button>
           </li>
