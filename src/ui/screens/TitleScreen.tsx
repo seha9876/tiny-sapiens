@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { getDailySetup, trialsUnlocked, type TrialId, getCodexView, getDifficultyDef, listAchievements, listDifficulties, listOrigins, listScenarios, type Difficulty, type OriginId } from '../../core';
 import { crowdVariant } from '../art/look';
 import { Sprite } from '../art/Sprite';
+import { titleScene } from '../art/titleScene';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { CodexSheet } from '../components/CodexSheet';
 import { ContestGame, ContestSheet } from '../components/Contest';
@@ -64,7 +65,7 @@ export function TitleScreen() {
         </button>
       </div>
       <div class="title-art">
-        <Sprite id="bg.spring" width="100%" height="100%" class="tribe-bg" />
+        <Sprite id="bg.land" variant={titleScene(new Date(), meta.value.codex.region ?? [])} width="100%" height="100%" class="tribe-bg" />
         <div class="title-cast">
           <Sprite id="member.elder" size={72} variant={crowdVariant(1)} />
           <Sprite id="member.adult" size={84} variant={crowdVariant(2)} />
