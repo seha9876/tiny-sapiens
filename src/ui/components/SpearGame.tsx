@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { clampAssignments, getSpearView, preyPosition, spearHits } from '../../core';
+import { clampAssignments, getSpearView, preyPosition, spearHits, type SpearView } from '../../core';
 import { BALANCE } from '../../data/balance';
+import type { RoundProps } from './roundProps';
 import { LandBg } from './LandBg';
 import { Sprite } from '../art/Sprite';
 import { playSound } from '../audio/sound';
@@ -14,10 +15,10 @@ export function SpearGame() {
   if (!s || !spearOpen.value) return null;
   const view = getSpearView(s, clampAssignments(s, draft.value));
   if (!view) return null;
-  return <Play key={s.week} view={view} />;
+  return <SpearPlay key={s.week} view={view} onFinish={doFinishSpear} onQuit={() => (spearOpen.value = false)} />;
 }
 
-function Play({ view }: { view: NonNullable<ReturnType<typeof getSpearView>> }) {
+export function SpearPlay({ view, onFinish, onQuit, round }: RoundProps<SpearView, number>) {
   const { target, throws, rewards } = view;
   const [results, setResults] = useState<boolean[]>([]);
   const [flying, setFlying] = useState(false);
@@ -63,7 +64,7 @@ function Play({ view }: { view: NonNullable<ReturnType<typeof getSpearView>> }) 
   return (
     <div class="spear-root" role="dialog" aria-modal="true" aria-label="槍投げ">
       <div class="spear-card">
-        <h2>{target.name}をねらえ！</h2>
+        <h2>{round ? `${round} ` : ''}{target.name}をねらえ！</h2>
         <button type="button" class="spear-field" onClick={throwSpear} disabled={done} ref={(el) => el?.focus()} aria-label="槍を投げる">
           <LandBg class="spear-bg" />
           <i class="spear-line" aria-hidden="true" />
@@ -82,13 +83,13 @@ function Play({ view }: { view: NonNullable<ReturnType<typeof getSpearView>> }) 
         </p>
         {done ? (
           <>
-            <p class="spear-result"><b>{hits} 本命中！</b> 今週の狩り: {rewards[hits]}</p>
-            <button type="button" class="btn btn-primary btn-wide" ref={(el) => el?.focus()} onClick={() => doFinishSpear(hits)}>狩りにいかす</button>
+            <p class="spear-result"><b>{hits} 本命中！</b> {round ? '' : '今週の狩り: '}{rewards[hits]}</p>
+            <button type="button" class="btn btn-primary btn-wide" ref={(el) => el?.focus()} onClick={() => onFinish(hits)}>{round ? 'つぎへ' : '狩りにいかす'}</button>
           </>
         ) : (
           <>
             <p class="spear-hint">まんなかの線に来るのを見こして、タップ。槍がとどくまで、すこし間がある。</p>
-            <button type="button" class="btn btn-wide" disabled={results.length > 0 || flying} onClick={() => (spearOpen.value = false)}>やめておく</button>
+            <button type="button" class="btn btn-wide" disabled={results.length > 0 || flying} onClick={onQuit}>やめておく</button>
           </>
         )}
       </div>

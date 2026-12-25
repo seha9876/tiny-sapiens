@@ -525,3 +525,16 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
 .track-cell > * { animation: pb-pop 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .track-cell > * { animation: none; } }
 .track-score { display: flex; align-items: center; justify-content: center; min-height: 2.8em; }
+
+/* わざくらべ */
+.choice.contest-pick { display: flex; flex-direction: row; align-items: center; gap: 12px; text-align: left; }
+.contest-pick > span { flex: 1; display: flex; flex-direction: column; }
+.contest-best { display: flex; flex-direction: column; align-items: center; min-width: 2.4em; font-size: 1.3rem; line-height: 1.1; color: var(--accent-ink); }
+.contest-best small { font-size: 0.7rem; color: var(--ink-soft); }
+.contest-total { margin: 4px 0; font-size: 1.1rem; font-weight: 700; }
+.contest-total b { font-size: 2.6rem; color: #b0521f; }
+.contest-new { display: inline-block; margin: 0 0 6px; padding: 3px 14px; border-radius: 999px; background: #fdeec9; border: 2px solid #c9a24a; font-weight: 800; }
+.contest-points { display: flex; gap: 6px; margin: 6px 0 10px; padding: 0; list-style: none; }
+.contest-points li { flex: 1; display: flex; flex-direction: column; padding: 6px 0; border-radius: 12px; background: #f3ead8; }
+.contest-points b { font-size: 1.3rem; }
+.codex-land { flex: none; border-radius: 10px; }

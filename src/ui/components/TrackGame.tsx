@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { clampAssignments, getTrackView, trackState, type TrackView } from '../../core';
+import type { RoundProps } from './roundProps';
 import { Sprite } from '../art/Sprite';
 import { playSound } from '../audio/sound';
 import { doFinishTracking, draft, game, trackOpen } from '../store';
@@ -13,12 +14,12 @@ export function TrackGame() {
   if (!s || !trackOpen.value) return null;
   const view = getTrackView(s, clampAssignments(s, draft.value));
   if (!view) return null;
-  return <Play key={s.week} view={view} />;
+  return <TrackPlay key={s.week} view={view} onFinish={doFinishTracking} onQuit={() => (trackOpen.value = false)} />;
 }
 
 const RESULTS = ['見失ってしまった…', 'なんとか追いついた', '見事にたどった！', '一歩もまよわなかった！'];
 
-function Play({ view }: { view: TrackView }) {
+export function TrackPlay({ view, onFinish, onQuit, round }: RoundProps<TrackView, number[]>) {
   const { path, cols, rows, stepSeconds, effects } = view;
   /** 見えている歩数。null = まだはじめていない、path.length をこえたら消えて、たどる番 */
   const [shown, setShown] = useState<number | null>(null);
@@ -45,7 +46,7 @@ function Play({ view }: { view: TrackView }) {
   return (
     <div class="spear-root" role="dialog" aria-modal="true" aria-label="足あとたどり">
       <div class="spear-card">
-        <h2>足あとたどり</h2>
+        <h2>{round ? `${round} ` : ''}足あとたどり</h2>
         <div class="track-field" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
           {Array.from({ length: cols * rows }, (_, cell) => {
             const step = path.indexOf(cell);
@@ -67,12 +68,12 @@ function Play({ view }: { view: TrackView }) {
         {now.over ? (
           <>
             <p class="spear-result"><b>{RESULTS[now.grade]}</b> {effects[now.grade]}</p>
-            <button type="button" class="btn btn-primary btn-wide" onClick={() => doFinishTracking(taps)}>{now.grade > 0 ? '偵察にいかす' : 'また今度'}</button>
+            <button type="button" class="btn btn-primary btn-wide" onClick={() => onFinish(taps)}>{round ? 'つぎへ' : now.grade > 0 ? '偵察にいかす' : 'また今度'}</button>
           </>
         ) : (
           // たどるあいだも場所をあけておき、マスの位置がずれないようにする
           <div class="berry-actions" style={{ visibility: shown === null ? 'visible' : 'hidden' }}>
-            <button type="button" class="btn" onClick={() => (trackOpen.value = false)}>やめておく</button>
+            <button type="button" class="btn" onClick={onQuit}>やめておく</button>
             <button type="button" class="btn btn-primary" onClick={() => setShown(0)}>はじめる</button>
           </div>
         )}

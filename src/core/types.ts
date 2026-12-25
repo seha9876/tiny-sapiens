@@ -169,6 +169,7 @@ export type AchievementId =
   | 'berry_perfect'
   | 'knap_perfect'
   | 'track_perfect'
+  | 'contest_master'
   | 'festival'
   | 'warmth_five'
   | 'codex_half'

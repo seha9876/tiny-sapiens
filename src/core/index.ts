@@ -57,6 +57,8 @@ export { getScenarioView, judgeScenario, listScenarios, newScenario, type Scenar
 export { getMeal, nextMeal, setMeal } from './meals';
 
 /** 木の実つみ */
+/** わざくらべ（SPEC §37） */
+export { CONTESTS, CONTEST_MASTER, CONTEST_MAX, CONTEST_ROUNDS, contestRound, contestVerdict, type ContestId } from './contest';
 /** 足あとたどり（SPEC §36） */
 export { finishTracking, getTrackView, trackState, type TrackView } from './tracking';
 /** 石割り（SPEC §35） */

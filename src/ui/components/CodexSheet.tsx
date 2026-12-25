@@ -43,7 +43,11 @@ export function CodexSheet() {
       <ul class="codex-list">
         {current.entries.map((e) => (
           <li key={e.id} class={e.found ? '' : 'codex-unknown'}>
-            <Sprite id={spriteOf(current.id, e.id)} size={48} variant={e.color} />
+            {current.id === 'region' ? (
+              <Sprite id="bg.land" variant={`summer:${e.id}`} width={96} height={60} class="codex-land" />
+            ) : (
+              <Sprite id={spriteOf(current.id, e.id)} size={48} variant={e.color} />
+            )}
             <span>
               <b>{e.found ? e.name : '？？？'}</b>
               {e.found ? <small>{e.text}</small> : null}

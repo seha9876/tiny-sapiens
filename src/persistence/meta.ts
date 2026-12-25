@@ -1,6 +1,6 @@
 // セーブとは別に残す記録（解除した実績・難易度ごとの最高点・図鑑・歴代の部族）。SPEC §12.3。
 // キーは STORAGE_PREFIX で始まるので、「セーブデータを消す」で一緒に消える。
-import { getKeepsakeDef, CODEX_CATEGORIES, listAchievements, listOrigins, listScenarios, mergeCodex, type AchievementId, type Codex, type Difficulty, type RunRecord } from '../core';
+import { CONTEST_MAX, CONTESTS, type ContestId, getKeepsakeDef, CODEX_CATEGORIES, listAchievements, listOrigins, listScenarios, mergeCodex, type AchievementId, type Codex, type Difficulty, type RunRecord } from '../core';
 import { STORAGE_PREFIX } from './save';
 
 export const META_KEY = `${STORAGE_PREFIX}meta`;
@@ -22,6 +22,8 @@ export interface Meta {
   keepsake?: { id: string; run: string };
   /** シナリオの id → 最高の ★（SPEC §34） */
   scenarios: Record<string, number>;
+  /** わざくらべのわざ → 最高点（SPEC §37） */
+  contests: Partial<Record<ContestId, number>>;
 }
 
 export const MAX_RUNS = 30;
@@ -29,7 +31,7 @@ export const MAX_RUNS = 30;
 const DIFFICULTY_IDS: Difficulty[] = ['easy', 'normal', 'hard'];
 
 export function emptyMeta(): Meta {
-  return { version: META_VERSION, achievements: {}, best: {}, daily: {}, codex: {}, runs: [], scenarios: {} };
+  return { version: META_VERSION, achievements: {}, best: {}, daily: {}, codex: {}, runs: [], scenarios: {}, contests: {} };
 }
 
 function getStorage(): Storage | null {
@@ -79,6 +81,12 @@ function sanitize(raw: unknown): Meta {
     for (const { id } of listScenarios({})) {
       const n = raw.scenarios[id];
       if (n === 1 || n === 2 || n === 3) meta.scenarios[id] = n;
+    }
+  }
+  if (isRecord(raw.contests)) {
+    for (const { id } of CONTESTS) {
+      const n = raw.contests[id];
+      if (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= CONTEST_MAX) meta.contests[id] = n;
     }
   }
   if (isRecord(raw.keepsake) && typeof raw.keepsake.id === 'string' && typeof raw.keepsake.run === 'string' && getKeepsakeDef(raw.keepsake.id)) {
@@ -177,6 +185,14 @@ export function setKeepsake(meta: Meta, id: string, run: string): Meta {
 
 export function recordRun(meta: Meta, run: RunRecord): Meta {
   const next: Meta = { ...meta, runs: [...meta.runs, run].slice(-MAX_RUNS) };
+  saveMeta(next);
+  return next;
+}
+
+/** わざくらべの最高点を更新する */
+export function recordContest(meta: Meta, id: ContestId, total: number): Meta {
+  if (total <= (meta.contests[id] ?? -1)) return meta;
+  const next: Meta = { ...meta, contests: { ...meta.contests, [id]: total } };
   saveMeta(next);
   return next;
 }

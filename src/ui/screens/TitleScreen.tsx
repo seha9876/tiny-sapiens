@@ -4,6 +4,7 @@ import { crowdVariant } from '../art/look';
 import { Sprite } from '../art/Sprite';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { CodexSheet } from '../components/CodexSheet';
+import { ContestGame, ContestSheet } from '../components/Contest';
 import { ScenarioSheet } from '../components/ScenarioSheet';
 import { RunsSheet } from '../components/RunsSheet';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -13,6 +14,7 @@ import { TrialPicker } from '../components/TrialPicker';
 import {
   achievementsSheetOpen,
   codexSheetOpen,
+  contestSheetOpen,
   runsSheetOpen,
   continueGame,
   deleteAllData,
@@ -144,6 +146,13 @@ export function TitleScreen() {
           <small>10〜30 分で終わる、短い物語。★3 をめざそう</small>
         </span>
       </button>
+      <button type="button" class="btn btn-daily btn-scenario" onClick={() => (contestSheetOpen.value = true)}>
+        <Sprite id="icon.cmd.hunt" size={32} />
+        <span class="daily-text">
+          <span class="daily-head"><b>わざくらべ</b></span>
+          <small>槍投げや石割りだけの 5 本勝負。すきま時間に</small>
+        </span>
+      </button>
       <button type="button" class="btn btn-achievements" onClick={() => (achievementsSheetOpen.value = true)}>
         <Sprite id="icon.trophy" size={22} /> 実績 {unlockedCount} / {listAchievements().length}
       </button>
@@ -165,6 +174,8 @@ export function TitleScreen() {
       <CodexSheet />
       <RunsSheet />
       <ScenarioSheet />
+      <ContestSheet />
+      <ContestGame />
       {confirming ? (
         <ConfirmDialog
           message={confirming === 'daily' ? `「${side}」のつづきは消えます。はじめますか？` : 'いまのセーブデータは消えます。はじめからにしますか？'}

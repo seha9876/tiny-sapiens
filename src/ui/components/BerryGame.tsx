@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { clampAssignments, getBerryView, scoreBerries, type BerryView } from '../../core';
+import type { RoundProps } from './roundProps';
 import { Sprite } from '../art/Sprite';
 import { playSound } from '../audio/sound';
 import { berryOpen, doFinishBerries, draft, game } from '../store';
@@ -10,10 +11,10 @@ export function BerryGame() {
   if (!s || !berryOpen.value) return null;
   const view = getBerryView(s, clampAssignments(s, draft.value));
   if (!view) return null;
-  return <Play key={s.week} view={view} />;
+  return <BerryPlay key={s.week} view={view} onFinish={doFinishBerries} onQuit={() => (berryOpen.value = false)} />;
 }
 
-function Play({ view }: { view: BerryView }) {
+export function BerryPlay({ view, onFinish, onQuit, round }: RoundProps<BerryView, number[]>) {
   const { items, seconds, slots, grades } = view;
   /** null = まだはじめていない */
   const [time, setTime] = useState<number | null>(null);
@@ -43,7 +44,7 @@ function Play({ view }: { view: BerryView }) {
   return (
     <div class="spear-root" role="dialog" aria-modal="true" aria-label="木の実つみ">
       <div class="spear-card">
-        <h2>木の実つみ</h2>
+        <h2>{round ? `${round} ` : ''}木の実つみ</h2>
         {time === null ? (
           <ul class="berry-rules">
             <li><Sprite id="berry.ripe" size={48} /><span><b>赤い実をタップ</b> 1 つで 1 点</span></li>
@@ -72,12 +73,12 @@ function Play({ view }: { view: BerryView }) {
         </p>
         {done ? (
           <>
-            <p class="spear-result"><b>{['もうひといき…', 'まずまず！', 'たくさんとれた！', 'かごがいっぱい！'][grade]}</b> 今週の{grade > 0 ? '' : '採集は'}{grades[grade]!.effect}</p>
-            <button type="button" class="btn btn-primary btn-wide" onClick={() => doFinishBerries(picked)}>採集にいかす</button>
+            <p class="spear-result"><b>{['もうひといき…', 'まずまず！', 'たくさんとれた！', 'かごがいっぱい！'][grade]}</b> {round ? '' : grade > 0 ? '今週の' : '今週の採集は'}{grades[grade]!.effect}</p>
+            <button type="button" class="btn btn-primary btn-wide" onClick={() => onFinish(picked)}>{round ? 'つぎへ' : '採集にいかす'}</button>
           </>
         ) : time === null ? (
           <div class="berry-actions">
-            <button type="button" class="btn" onClick={() => (berryOpen.value = false)}>やめておく</button>
+            <button type="button" class="btn" onClick={onQuit}>やめておく</button>
             <button type="button" class="btn btn-primary" ref={(el) => el?.focus()} onClick={begin}>はじめる</button>
           </div>
         ) : null}

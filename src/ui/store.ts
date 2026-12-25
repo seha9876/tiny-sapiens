@@ -19,6 +19,8 @@ import {
   chooseTalent,
   enterCave,
   finishBerries,
+  CONTEST_MASTER,
+  type ContestId,
   finishKnapping,
   finishTracking,
   type KnapBlow,
@@ -70,7 +72,7 @@ import {
 import { loadSettings, saveSettings, type Settings } from '../persistence/settings';
 import { setHaptics } from './audio/haptics';
 import { playSound, setSoundOptions, type SoundId } from './audio/sound';
-import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, recordScenario, setKeepsake, unlockAchievements, type Meta } from '../persistence/meta';
+import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, recordContest, recordScenario, setKeepsake, unlockAchievements, type Meta } from '../persistence/meta';
 import { clearAllData, clearSave, loadGame, saveGame, slotOf, type SaveSlot } from '../persistence/save';
 
 export type Screen = 'title' | 'game' | 'end';
@@ -256,6 +258,28 @@ export function newGame(difficulty: Difficulty = 'normal', seedText = '', origin
 }
 
 /** シナリオえらびを開いているか */
+/** わざくらべの一覧と、遊んでいるわざ（SPEC §37） */
+export const contestSheetOpen = signal(false);
+export const contest = signal<{ id: ContestId; seed: number } | null>(null);
+
+export function startContest(id: ContestId) {
+  contestSheetOpen.value = false;
+  contest.value = { id, seed: Math.floor(Math.random() * 0x7fffffff) };
+}
+
+/** 5 本おわったとき。記録をのこし、いちばんよい点かどうかを返す */
+export function doFinishContest(id: ContestId, total: number): boolean {
+  const next = recordContest(meta.value, id, total);
+  const isBest = next !== meta.value;
+  meta.value = next;
+  if (total >= CONTEST_MASTER) {
+    const r = unlockAchievements(meta.value, ['contest_master'], Date.now());
+    meta.value = r.meta;
+    toasts.value = [...toasts.value, ...r.added.map((a) => ({ key: a, kind: 'achievement' as const, text: getAchievementDef(a)?.name ?? a }))];
+  }
+  return isBest;
+}
+
 export const scenarioSheetOpen = signal(false);
 
 export function newScenarioGame(id: string) {

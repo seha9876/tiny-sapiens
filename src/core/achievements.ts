@@ -69,6 +69,8 @@ export function checkAchievements(state: GameState, codexPercent = 0, scenariosD
     bonded: getActiveBonds(state).length >= 2,
     opportunist: (st.opportunities ?? 0) >= 12,
     berry_perfect: (state.berries?.perfects ?? 0) >= 1,
+    // わざくらべの終わりに、画面から直接わたす（部族の状態では決まらない）
+    contest_master: false,
     track_perfect: (state.tracking?.perfects ?? 0) >= 1,
     knap_perfect: (state.knapping?.perfects ?? 0) >= 1,
     spear_perfect: (state.spear?.perfects ?? 0) >= 1,

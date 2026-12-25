@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { META_KEY, emptyMeta, loadMeta, recordBest, recordCodex, recordDaily, recordRun, recordScenario, saveMeta, MAX_RUNS, unlockAchievements } from './meta';
+import { META_KEY, emptyMeta, loadMeta, recordBest, recordCodex, recordContest, recordDaily, recordRun, recordScenario, saveMeta, MAX_RUNS, unlockAchievements } from './meta';
 import { clearAllData, saveGame } from './save';
 import { newGame, toRunRecord } from '../core';
 
@@ -26,7 +26,7 @@ describe('meta', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('何もなければ空の meta', () => {
-    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {}, daily: {}, codex: {}, runs: [], scenarios: {} });
+    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {}, daily: {}, codex: {}, runs: [], scenarios: {}, contests: {} });
   });
 
   it('書いて読み込める（キーは tiny-sapiens/meta）', () => {
@@ -53,7 +53,7 @@ describe('meta', () => {
       META_KEY,
       JSON.stringify({ version: 1, achievements: { mammoth: 5, nope: 1, tiger: 'x' }, best: { easy: 10, normal: 'a', extra: 3 } }),
     );
-    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 }, daily: {}, codex: {}, runs: [], scenarios: {} });
+    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 }, daily: {}, codex: {}, runs: [], scenarios: {}, contests: {} });
   });
 
   it('localStorage が使えなくても落ちない', () => {
@@ -163,5 +163,19 @@ describe('シナリオの ★', () => {
     const a = recordScenario(emptyMeta(), 'horn_king', 2);
     expect(recordScenario(a, 'horn_king', 1)).toBe(a);
     expect(recordScenario(a, 'horn_king', 3).scenarios).toEqual({ horn_king: 3 });
+  });
+});
+
+describe('わざくらべの記録（SPEC §37）', () => {
+  beforeEach(() => vi.stubGlobal('localStorage', makeStorage()));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('上回ったときだけ更新し、おかしな値は読まない', () => {
+    const a = recordContest(emptyMeta(), 'knap', 8);
+    expect(recordContest(a, 'knap', 8)).toBe(a);
+    expect(recordContest(a, 'knap', 12).contests).toEqual({ knap: 12 });
+    expect(loadMeta().contests).toEqual({ knap: 12 });
+    localStorage.setItem(META_KEY, JSON.stringify({ version: 1, contests: { knap: 99, spear: 4, berry: 'x', other: 3 } }));
+    expect(loadMeta().contests).toEqual({ spear: 4 });
   });
 });
