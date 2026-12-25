@@ -1,4 +1,4 @@
-import type { LegendDef } from '../core/types';
+import type { HuntStanceId, LegendDef } from '../core/types';
 
 // 伝説の獣（SPEC §18）。何週もかけて追いつめる大物。倒すと、ずっと効く戦利品が手に入る。
 export const LEGENDS: LegendDef[] = [
@@ -26,4 +26,11 @@ export const LEGENDS: LegendDef[] = [
     trophy: '白き毛皮', effect: '冬の追加消費 ×0.75・天候の害 ×0.75',
     modifiers: [{ target: 'winterConsumption', mult: 0.75 }, { target: 'weatherDamage', mult: 0.75 }],
   },
+];
+
+/** 伝説の獣の、その週のようす。文から読みとって、合う狩りの構え（best）で挑むと有利になる */
+export const LEGEND_MOODS: { id: string; best: HuntStanceId; signs: string[] }[] = [
+  { id: 'rage', best: 'careful', signs: ['怒りくるって、木をなぎ倒している。', '目が血走り、近づくものに見さかいなくおそいかかる。', '地面をけり、今にも突っこんできそうだ。'] },
+  { id: 'calm', best: 'normal', signs: ['あたりを見まわし、こちらの出かたをうかがっている。', '一定の間をあけて、ゆっくり歩いている。', '風のにおいをかぎ、落ちついて身がまえている。'] },
+  { id: 'weary', best: 'bold', signs: ['足をひきずり、息があがっている。', '水場にうずくまり、目を閉じている。', '頭を低くたれて、ふらついている。'] },
 ];

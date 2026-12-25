@@ -3,7 +3,7 @@ import { getEpilogueView } from './epilogue';
 import { updateEpithets } from './epithets';
 import { offerBlessings } from './blessings';
 import { activeWinter, currentSeason, getWinterKindDef, rollWinterKind } from './climate';
-import { fightLegend, getLegendDef, isHuntingLegend, updateLegend } from './legends';
+import { fightLegend, getLegendDef, isHuntingLegend, legendRisk, updateLegend } from './legends';
 import { addQuestProgress, checkQuest, isSeasonStart, startQuest } from './quests';
 import { getCalendar } from './calendar';
 import { assignMembers, clampAssignments, computeCraft, computeScout, crewPower, headcounts } from './commands';
@@ -108,7 +108,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   // 狩猟のケガと死亡（獲物ごとに危険度が違う）
   const hunters = groups.hunt;
   // 伝説の獣と戦った週は、その獣の危険で判定する
-  const foe = legendDef ? { name: `「${legendDef.name}」`, injury: legendDef.injury, fatal: legendDef.fatal } : prey;
+  const foe = legendDef ? { name: `「${legendDef.name}」`, ...legendRisk(s, legendDef) } : prey;
   const risk = huntRisk(s, foe, hunters.length);
   const newlyInjured = new Set<number>();
   for (const h of hunters) {

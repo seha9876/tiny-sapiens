@@ -173,6 +173,8 @@ export const BALANCE = {
     perPower: 1, rollMin: 0.7, rollMax: 1.3,
     /** 年が進むほどタフになる（1 年ごとの割合） */
     hpPerYear: 0.12,
+    /** 獣のようすに合う構えで挑んだときの、与える傷とケガ・死亡の倍率 */
+    readDamage: 1.4, readRisk: 0.6,
   },
   /** 移り変わりの記録の間隔（週） */
   history: { every: 4 },

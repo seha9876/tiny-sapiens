@@ -1,6 +1,6 @@
 // 伝説の獣（SPEC §18）。何週もかけて追いつめ、倒すとずっと効く戦利品が手に入る。
 import { BALANCE } from '../data/balance';
-import { LEGENDS } from '../data/legends';
+import { LEGEND_MOODS, LEGENDS } from '../data/legends';
 import { getCalendar } from './calendar';
 import { record } from './chronicle';
 import { crewPower, headcount, type ClampedAssignments } from './commands';
@@ -8,7 +8,7 @@ import { fmt } from './format';
 import { huntRisk } from './hunting';
 import { formatMaterials } from './materials';
 import { getModifier } from './modifiers';
-import { chance, float, pick, type Rng } from './rng';
+import { chance, createRng, float, int, pick, type Rng } from './rng';
 import type { GameState, LegendDef, LegendId, LogEntry, MaterialId } from './types';
 
 export function getLegendDef(id: LegendId): LegendDef {
@@ -28,7 +28,25 @@ export function setHuntTarget(state: GameState, target: GameState['huntTarget'])
   return { ...state, huntTarget: target };
 }
 
-/** 1 週に与える傷の見込み（揺れをのぞく）。実効人数 × 道具の補正 × 狩猟の補正 */
+/** 獣の、今週のようす。セーブを読みなおしても変わらないよう、シードと週から決める */
+function legendMood(state: Pick<GameState, 'seed' | 'week'>): { best: string; sign: string } {
+  const rng = createRng(Math.imul(state.seed ^ 0x3c6ef372, 0x9e3779b1) ^ Math.imul(state.week + 1, 0xc2b2ae35));
+  const mood = pick(rng, LEGEND_MOODS)!;
+  return { best: mood.best, sign: mood.signs[int(rng, 0, mood.signs.length - 1)]! };
+}
+
+/** 今の構えが、獣のようすに合っているか */
+export function readsLegend(state: Pick<GameState, 'seed' | 'week' | 'huntStance'>): boolean {
+  return legendMood(state).best === (state.huntStance ?? 'normal');
+}
+
+/** 今週その獣と戦うときの、ケガ・死亡のもとの確率 */
+export function legendRisk(state: Pick<GameState, 'seed' | 'week' | 'huntStance'>, def: LegendDef): Pick<LegendDef, 'injury' | 'fatal'> {
+  const m = readsLegend(state) ? BALANCE.legend.readRisk : 1;
+  return { injury: def.injury * m, fatal: def.fatal * m };
+}
+
+/** 1 週に与える傷の見込み（揺れと、ようすの読みをのぞく。画面で答えがわからないように）。実効人数 × 道具の補正 × 狩猟の補正 */
 export function legendDamage(state: GameState, a: ClampedAssignments): number {
   const workers = headcount(state, a, 'gather') + headcount(state, a, 'hunt');
   const tool = workers > 0 ? 1 + BALANCE.tools.bonusMax * Math.min(1, state.tools / workers) : 1;
@@ -41,11 +59,13 @@ export function fightLegend(state: GameState, rng: Rng, a: ClampedAssignments, c
   const g = state.legend!;
   const def = getLegendDef(g.id);
   const L = BALANCE.legend;
-  const dmg = legendDamage(state, a) * float(rng, L.rollMin, L.rollMax);
+  const hit = readsLegend(state);
+  const read = hit ? '読みがぴたりと当たった。' : '';
+  const dmg = legendDamage(state, a) * (hit ? L.readDamage : 1) * float(rng, L.rollMin, L.rollMax);
   g.hp = Math.max(0, g.hp - dmg);
   const base = { scene: 'hunt', animal: def.animal, legend: def.id, crew, prelude: `${crew}人で「${def.name}」に挑む…！` } as const;
   if (g.hp > 0) {
-    log.push({ tone: 'event', text: `「${def.name}」に ${fmt(dmg)} の傷を負わせた！（のこり ${Math.ceil(g.hp)}/${g.maxHp}）`, ...base });
+    log.push({ tone: 'event', text: `${read}「${def.name}」に ${fmt(dmg)} の傷を負わせた！（のこり ${Math.ceil(g.hp)}/${g.maxHp}）`, ...base });
     return false;
   }
   state.food += def.food;
@@ -96,6 +116,8 @@ export interface LegendView {
   hpPercent: number;
   weeksLeft: number;
   targeted: boolean;
+  /** 今週のようす。合う構えを読みとる手がかり */
+  sign: string;
   /** 今の割り振りで 1 週に与える傷の見込み */
   damage: number;
   /** 今の割り振りで倒すまでの見込みの週。挑んでいなければ null */
@@ -121,6 +143,7 @@ export function getLegendView(state: GameState, a: ClampedAssignments): LegendVi
     hpPercent: Math.round((g.hp / g.maxHp) * 100),
     weeksLeft: Math.max(0, g.leaveWeek - state.week),
     targeted: state.huntTarget === 'legend',
+    sign: legendMood(state).sign,
     damage,
     weeksToSlay: damage > 0 ? Math.ceil(g.hp / damage) : null,
     injuryPercent: Math.round(risk.injury * 100),

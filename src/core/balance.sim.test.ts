@@ -9,7 +9,7 @@ import { computeConsumption, forecastFood } from './food';
 import { suggestAssignments } from './advisor';
 import { chooseBlessing } from './blessings';
 import { build, canBuild } from './camp';
-import { setHuntTarget } from './legends';
+import { isHuntingLegend, readsLegend, setHuntTarget } from './legends';
 import { getRegionInfo, previewHunt, setHuntStance } from './hunting';
 import { clampAssignments, headcounts } from './commands';
 import { getPendingEvent, resolveEvent } from './events';
@@ -196,6 +196,9 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
       // 食料に余裕があれば伝説の獣に挑む
       if (s.legend) s = setHuntTarget(s, strat === thoughtful && s.food > computeConsumption(s) * 4 && s.members.length >= 9 ? 'legend' : 'prey');
     }
+    // 伝説の獣に挑む週は、ようすに合う構えを選ぶ
+    if (env.SIM_READ && isHuntingLegend(s)) s = (['careful', 'normal', 'bold'] as const).map((id) => setHuntStance(s, id)).find(readsLegend) ?? s;
+    else if (env.SIM_READ) s = setHuntStance(s, 'normal');
     let plan = strat(s);
     // SIM_CHANCE を付けると、食料に余裕があるとき、足りない人数を採集・狩猟から回して好機をつかむ
     const view = env.SIM_CHANCE ? getOpportunityView(s, plan) : null;

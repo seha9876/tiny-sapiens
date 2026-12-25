@@ -1,9 +1,9 @@
 // 伝説の獣（SPEC §18）のテスト
 import { describe, expect, it } from 'vitest';
-import { LEGENDS } from '../data/legends';
+import { LEGEND_MOODS, LEGENDS } from '../data/legends';
 import { clampAssignments } from './commands';
 import { forecastFood } from './food';
-import { setHuntTarget, updateLegend } from './legends';
+import { getLegendView, readsLegend, setHuntTarget, updateLegend } from './legends';
 import { migrate } from './migration';
 import { getModifier } from './modifiers';
 import { createRng } from './rng';
@@ -94,5 +94,33 @@ describe('伝説の獣', () => {
   it('移住するとなわばりを離れる', () => {
     const s = facing(34, { migrationOptions: [{ id: 'lakeside', abundance: 1 }] });
     expect(migrate(s, 0).state).toMatchObject({ legend: null, huntTarget: 'prey', nextLegendWeek: 54 });
+  });
+});
+
+describe('獣のようすと構え', () => {
+  const stances = ['careful', 'normal', 'bold'] as const;
+  it('どの週も合う構えが 1 つだけあり、どの構えにも出番がある', () => {
+    expect(new Set(LEGEND_MOODS.map((m) => m.best)).size).toBe(3);
+    const seen = new Set<string>();
+    for (let week = 30; week < 90; week++) {
+      const fit = stances.filter((id) => readsLegend({ seed: 1, week, huntStance: id }));
+      expect(fit).toHaveLength(1);
+      seen.add(fit[0]!);
+    }
+    expect(seen.size).toBe(3);
+  });
+
+  it('合う構えなら、読みの分だけ傷が増える。画面の見込みには出ない', () => {
+    const s = facing(34);
+    const best = stances.find((id) => readsLegend({ ...s, huntStance: id }))!;
+    const fit = { ...s, huntStance: best };
+    const r = advanceTurnWith(fit, hunt, { events: false });
+    expect(r.log.some((l) => l.text.includes('読みがぴたり'))).toBe(true);
+    const shown = getLegendView(fit, clampAssignments(fit, hunt))!.damage;
+    const dealt = 34 - (r.state.legend?.hp ?? 0);
+    expect(dealt / shown).toBeGreaterThan(0.7 * 1.4 - 0.01);
+    expect(dealt / shown).toBeLessThan(1.3 * 1.4 + 0.01);
+    const other = stances.find((id) => id !== best)!;
+    expect(advanceTurnWith({ ...s, huntStance: other }, hunt, { events: false }).log.some((l) => l.text.includes('読みがぴたり'))).toBe(false);
   });
 });

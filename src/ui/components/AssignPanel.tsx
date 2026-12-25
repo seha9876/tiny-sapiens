@@ -48,6 +48,12 @@ function LegendInfo({ g }: { g: LegendView }) {
           <small class="legend-trophy">戦利品「{g.trophy}」{g.effect}</small>
         </div>
       </div>
+      {g.targeted ? (
+        <p class="legend-mood">
+          {g.sign}
+          <b>怒っていれば慎重に、弱っていれば大胆に。どう構える？</b>
+        </p>
+      ) : null}
       <div class="seg legend-seg" role="radiogroup" aria-label="狩りの相手">
         <button type="button" role="radio" aria-checked={!g.targeted} class={g.targeted ? '' : 'on'} onClick={() => doSetHuntTarget('prey')}>今週の獲物</button>
         <button type="button" role="radio" aria-checked={g.targeted} class={g.targeted ? 'on' : ''} onClick={() => doSetHuntTarget('legend')}>伝説に挑む</button>

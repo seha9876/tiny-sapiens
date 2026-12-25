@@ -321,3 +321,7 @@ body, .app { overflow-x: clip; }
 .bond-awake { margin-top: 3px; padding: 3px 8px; border-radius: 8px; background: #8a5a10; color: #fff; font-size: 0.78rem; font-weight: 700; }
 .blessing-text .bond-awake small { display: block; color: #ffeec2; }
 .blessing-text .bond-partners { font-size: 0.7rem; }
+
+/* 伝説の獣のようす */
+.legend-mood { margin: 6px 0; padding: 5px 10px; border-radius: 10px; background: rgba(255, 250, 235, 0.9); font-size: 0.82rem; line-height: 1.35; }
+.legend-mood b { display: block; color: var(--accent-ink); }
