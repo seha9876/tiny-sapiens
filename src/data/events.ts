@@ -396,12 +396,20 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: 'tribe_raid', title: '略奪', weight: 5, warlikeBoost: true, condition: { tribe: { maxRelation: -20 } },
-    text: '{tribe}の人たちが、武器をもって野営地に近づいてくる。食べ物をねらっているようだ！',
+    text: '{tribe}の人たちが、武器をもって野営地をねらっている！ {sign}どう迎える？',
     outcomes: [],
     choices: [
       {
-        label: '迎え撃つ', hint: '守りの力しだい。負けるとケガ人が出る',
-        outcomes: [{ text: 'みんなで武器をとり、{tribe}を迎え撃った！', tone: 'event', effects: [{ type: 'raidFight' }] }],
+        label: '左右から囲む', hint: '勝ち目 {odds}% ・ 突っこんでくる相手に強い',
+        outcomes: [{ text: '二手に分かれて待ちぶせ、{tribe}をはさみこんだ！', tone: 'event', effects: [{ type: 'raidFight', tactic: 'surround' }] }],
+      },
+      {
+        label: '火をたいて照らす', hint: '勝ち目 {odds}% ・ 忍びよる相手に強い',
+        outcomes: [{ text: '野営地じゅうに火をたき、{tribe}の姿をあぶり出した！', tone: 'event', effects: [{ type: 'raidFight', tactic: 'fire' }] }],
+      },
+      {
+        label: '先に打って出る', hint: '勝ち目 {odds}% ・ 待ちかまえる相手に強い',
+        outcomes: [{ text: 'こちらから飛び出し、{tribe}に向かっていった！', tone: 'event', effects: [{ type: 'raidFight', tactic: 'strike' }] }],
       },
       {
         label: '差し出す', hint: '食料の 30% を差し出す',

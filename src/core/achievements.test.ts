@@ -220,7 +220,7 @@ describe('stats の数え上げ', () => {
       if (win) won += 1;
       else lost += 1;
       // 差し出すでは増えない
-      expect(resolveEvent(s, 1).state.stats.raidsRepelled).toBe(0);
+      expect(resolveEvent(s, 3).state.stats.raidsRepelled).toBe(0);
     }
     expect(won).toBeGreaterThan(0);
     expect(lost).toBeGreaterThan(0);

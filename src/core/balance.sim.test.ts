@@ -22,7 +22,8 @@ import { getOpportunityView } from './opportunities';
 import { finishSpear } from './spear';
 import { newGame } from './setup';
 import { getRiteView, holdRite } from './rites';
-import { giveGift, holdAlliance, makePact, raidWinChance, unmetTribes } from './tribes';
+import { RAID_APPROACHES } from '../data/raids';
+import { raidTacticMult, giveGift, holdAlliance, makePact, raidWinChance, unmetTribes } from './tribes';
 import { advanceTurn } from './turn';
 import type { Assignments, Difficulty, HuntStanceId, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
 
@@ -36,7 +37,11 @@ function resolvePending(s: GameState): GameState {
   if (!s.pendingEvent) return s;
   if (s.pendingEvent.id === 'tribe_raid' && s.pendingEvent.tribeId) {
     const a = headcounts(s, clampAssignments(s, s.lastAssignments));
-    return resolveEvent(s, raidWinChance(s, s.pendingEvent.tribeId, a) >= 0.5 ? 0 : 1).state;
+    // SIM_READ を付けると、相手の近づき方を読んで、合う迎え撃ち方を選ぶ。付けなければ、いつも左右から囲む
+    const best = RAID_APPROACHES.find((x) => x.id === s.pendingEvent!.raid?.approach)?.best ?? 'surround';
+    const index = env.SIM_READ ? (['surround', 'fire', 'strike'] as const).indexOf(best) : 0;
+    const mult = env.SIM_READ ? raidTacticMult(s.pendingEvent.raid?.approach, best) : 1;
+    return resolveEvent(s, raidWinChance(s, s.pendingEvent.tribeId, a, mult) >= 0.5 ? index : 3).state;
   }
   const index = getPendingEvent(s)?.choices.findIndex((c) => c.ok) ?? -1;
   return index >= 0 ? resolveEvent(s, index).state : s;

@@ -27,7 +27,7 @@ interface Entry {
 }
 
 /** 名前の差し込みを、ふつうの言葉に置き換える */
-const plain = (text: string) => text.split('{tribe}').join('よその部族').split('{hero}').join('仲間').split('{partner}').join('相棒');
+const plain = (text: string) => text.split('{tribe}').join('よその部族').split('{hero}').join('仲間').split('{partner}').join('相棒').split('{sign}').join('');
 
 const TABLE: Record<CodexCategory, { name: string; hint: string; entries: Entry[] }> = {
   animal: { name: '獲物', hint: 'しとめると載る', entries: ANIMALS.map((x) => ({ id: x.id, name: x.name, text: x.description })) },

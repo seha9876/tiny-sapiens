@@ -1,4 +1,5 @@
 // 近くの部族（SPEC §4.4）のテスト
+import { RAID_APPROACHES } from '../data/raids';
 import { describe, expect, it } from 'vitest';
 import { BALANCE } from '../data/balance';
 import { EVENTS } from '../data/events';
@@ -458,12 +459,47 @@ describe('迎え撃ち（raidFight）', () => {
     expect(died / lost).toBeLessThan(0.38);
   });
 
+  it('近づき方に合う迎え撃ち方なら勝ちやすく、裏目なら負けやすい', () => {
+    expect(new Set(RAID_APPROACHES.map((x) => x.best)).size).toBe(3);
+    expect(new Set(RAID_APPROACHES.map((x) => x.worst)).size).toBe(3);
+    const tactics = ['surround', 'fire', 'strike'] as const;
+    for (const ap of RAID_APPROACHES) {
+      expect(ap.best).not.toBe(ap.worst);
+      const wins = tactics.map((_, i) => {
+        let w = 0;
+        for (let seed = 1; seed <= 300; seed++) {
+          const s = pending('tribe_raid', 'wolf_fang', [neighbor('wolf_fang', { relation: -50 })], { lastAssignments: { gather: 0, hunt: 4, craft: 0, scout: 0 } }, seed);
+          s.pendingEvent!.raid = { approach: ap.id, sign: 0 };
+          if (resolveEvent(s, i).state.stats.raidsRepelled > 0) w++;
+        }
+        return w;
+      });
+      const best = wins[tactics.indexOf(ap.best)]!;
+      const worst = wins[tactics.indexOf(ap.worst)]!;
+      expect(best).toBe(Math.max(...wins));
+      expect(worst).toBe(Math.min(...wins));
+      expect(best - worst).toBeGreaterThan(50);
+    }
+  });
+
+  it('文に近づき方のようすが、選択肢に勝ち目が出る', () => {
+    const s = pending('tribe_raid', 'wolf_fang', [neighbor('wolf_fang', { relation: -50 })]);
+    s.pendingEvent!.raid = { approach: 'sneak', sign: 0 };
+    const v = getPendingEvent(s)!;
+    expect(v.text).toContain('草むらがあちこちでゆれている');
+    expect(v.choices[0]!.hint).toMatch(/勝ち目 \d+%/);
+    // 前の版のセーブ（近づき方がない）でも、文に記号が残らない
+    delete s.pendingEvent!.raid;
+    expect(JSON.stringify(getPendingEvent(s))).not.toMatch(/[{]\w+[}]/);
+    expect(resolveEvent(s, 0).state.pendingEvent).toBeNull();
+  });
+
   it('差し出す・隠れるは食料が減る', () => {
     const s = pending('tribe_raid', 'wolf_fang', [neighbor('wolf_fang', { relation: -40 })], { food: 100 });
-    const give = resolveEvent(s, 1);
+    const give = resolveEvent(s, 3);
     expect(give.state.food).toBeCloseTo(70, 9);
     expect(give.state.neighbors[0]!.relation).toBe(-30);
-    const hide = resolveEvent(s, 2);
+    const hide = resolveEvent(s, 4);
     expect(hide.state.food).toBeCloseTo(55, 9);
     expect(hide.state.neighbors[0]!.relation).toBe(-40);
   });

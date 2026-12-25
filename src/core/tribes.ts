@@ -1,5 +1,6 @@
 // 近くの部族（SPEC §4.4）。出会い・仲の落ち着き・移住・迎え撃ち・交易・贈り物・盟約・大集会。
 import { BALANCE } from '../data/balance';
+import { RAID_APPROACHES } from '../data/raids';
 import { TEMPERAMENT_LABELS, TRIBES } from '../data/tribes';
 import { record } from './chronicle';
 import type { ClampedAssignments } from './commands';
@@ -13,6 +14,8 @@ import type {
   LogEntry,
   MaterialId,
   Neighbor,
+  RaidApproach,
+  RaidTactic,
   SceneKind,
   Temperament,
   TribeCondition,
@@ -144,12 +147,19 @@ export function raidPower(state: GameState, a: Pick<ClampedAssignments, 'hunt' |
 }
 
 /** 迎え撃ちに勝つ確率 = clamp(守りの力 ÷ (守りの力 + 相手の強さ × 0.6), 0.1, 0.9) */
-export function raidWinChance(state: GameState, tribeId: TribeId, a: Pick<ClampedAssignments, 'hunt' | 'scout'>): number {
+export function raidWinChance(state: GameState, tribeId: TribeId, a: Pick<ClampedAssignments, 'hunt' | 'scout'>, mult = 1): number {
   const R = T.raid;
   const strength = getNeighbor(state, tribeId)?.strength ?? getTribeDef(tribeId).strength;
-  const power = raidPower(state, a);
+  const power = raidPower(state, a) * mult;
   const p = power + strength * R.strengthCoef > 0 ? power / (power + strength * R.strengthCoef) : R.minChance;
   return Math.min(R.maxChance, Math.max(R.minChance, p));
+}
+
+/** 迎え撃ち方による守りの力の倍率。近づき方がわからなければ 1 */
+export function raidTacticMult(approach: RaidApproach | undefined, tactic: RaidTactic): number {
+  const def = RAID_APPROACHES.find((x) => x.id === approach);
+  if (!def) return 1;
+  return tactic === def.best ? T.raid.readMult : tactic === def.worst ? T.raid.misreadMult : 1;
 }
 
 /** 迎え撃ちに勝ったときの相手の変化: 強さ −2（最低 2）、仲 +5 */

@@ -98,6 +98,8 @@ export const BALANCE = {
       weaponMult: 1.2,
       /** 勝つ確率 = clamp(守り ÷ (守り + 相手の強さ × strengthCoef), minChance, maxChance) */
       strengthCoef: 0.6, minChance: 0.1, maxChance: 0.9,
+      /** 迎え撃ち方が相手の近づき方に合ったとき・裏目に出たときの、守りの力の倍率 */
+      readMult: 1.7, misreadMult: 0.6,
       /** 勝ったら: 相手の強さ −winStrength（最低 minStrength）、仲 +winRelation */
       winStrength: 2, minStrength: 2, winRelation: 5,
       /** 負けたら: ケガ人、死亡の確率、食料の増減（%）、仲 */

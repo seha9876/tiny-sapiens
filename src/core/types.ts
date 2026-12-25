@@ -313,7 +313,7 @@ export interface GameState {
   /** 出会った近くの部族（SPEC §4.4）。出会った順に並ぶ */
   neighbors: Neighbor[];
   /** 選択待ちのイベント。あるあいだ advanceTurn は進まない（SPEC §8.1）。tribeId は相手の部族（部族のイベントだけ）、heroId は主役のネームド（主役のいるイベントだけ） */
-  pendingEvent: { id: string; tribeId?: TribeId; heroId?: number } | null;
+  pendingEvent: { id: string; tribeId?: TribeId; heroId?: number; raid?: { approach: RaidApproach; sign: number } } | null;
   /** イベントで立てた印（例: 'wolf_pup'）。重複しない */
   flags: string[];
   /** 部族の歴史（SPEC §8.2）。古いものから並ぶ */
@@ -612,7 +612,7 @@ export type EventEffect =
   /** 相手の部族と合流する（neighbors から外して年代記に残す） */
   | { type: 'merge' }
   /** 相手の部族の略奪を迎え撃つ判定 */
-  | { type: 'raidFight' }
+  | { type: 'raidFight'; tactic: RaidTactic }
   /** まだ出会っていない部族からランダムに 1 つと出会う */
   | { type: 'meetTribe' };
 
@@ -748,6 +748,10 @@ export interface QuestReward {
   health?: number;
   materials?: Partial<Record<MaterialId, number>>;
 }
+
+/** 略奪のとき、相手の近づき方と、こちらの迎え撃ち方（SPEC §4.4） */
+export type RaidApproach = 'charge' | 'sneak' | 'siege';
+export type RaidTactic = 'surround' | 'fire' | 'strike';
 
 /** 今週の好機のマスタ（SPEC §29） */
 export interface OpportunityDef {

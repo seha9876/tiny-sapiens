@@ -1,5 +1,6 @@
 import { BALANCE } from '../data/balance';
 import { EVENTS } from '../data/events';
+import { RAID_APPROACHES } from '../data/raids';
 import { getCalendar } from './calendar';
 import { onDeath, record } from './chronicle';
 import { wintersSinceVictory } from './modifiers';
@@ -17,6 +18,7 @@ import {
   eligibleNeighbors,
   maybeMeetTribe,
   meetTribe,
+  raidTacticMult,
   raidWinChance,
   removeNeighbor,
   unmetTribes,
@@ -33,6 +35,8 @@ import type {
   LogEntry,
   Member,
   Neighbor,
+  RaidApproach,
+  RaidTactic,
   TribeId,
   TurnResult,
 } from './types';
@@ -99,9 +103,10 @@ interface EffectContext {
   a: ClampedAssignments;
   tribeId?: TribeId;
   heroId?: number;
+  raid?: { approach: RaidApproach; sign: number };
 }
 
-type Cast = Pick<EffectContext, 'tribeId' | 'heroId'>;
+type Cast = Pick<EffectContext, 'tribeId' | 'heroId' | 'raid'>;
 
 function heroOf(s: Pick<GameState, 'members'>, cast: Cast): Member | undefined {
   return cast.heroId === undefined ? undefined : s.members.find((m) => m.id === cast.heroId);
@@ -113,6 +118,7 @@ function fillNames(s: Pick<GameState, 'members'>, text: string, cast: Cast): str
   const partner = hero?.named?.partnerId === undefined ? undefined : s.members.find((m) => m.id === hero.named!.partnerId);
   return text
     .split('{tribe}').join(cast.tribeId ? getTribeDef(cast.tribeId).name : 'よその部族')
+    .split('{sign}').join(cast.raid ? RAID_APPROACHES.find((x) => x.id === cast.raid!.approach)?.signs[cast.raid.sign] ?? '' : '')
     .split('{hero}').join(hero?.name ?? '仲間')
     .split('{partner}').join(partner?.name ?? '相棒');
 }
@@ -230,7 +236,7 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ct
       meetTribe(s, rng, log, 'event');
       break;
     case 'raidFight':
-      applyRaidFight(s, rng, log, ctx);
+      applyRaidFight(s, rng, log, ctx, e.tactic);
       break;
   }
 }
@@ -240,12 +246,16 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ct
  * 死亡の判定 1 回 →（当たれば）亡くなる人の選び、の順。
  * 勝ち: 相手の強さ −2（最低 2）、仲 +5。負け: 2 人ケガ、30% で 1 人亡くなる、食料 −20%、仲 −5。
  */
-function applyRaidFight(s: GameState, rng: Rng, log: LogEntry[], ctx: EffectContext): void {
+function applyRaidFight(s: GameState, rng: Rng, log: LogEntry[], ctx: EffectContext, tactic: RaidTactic): void {
   const id = ctx.tribeId;
   if (!id) return;
   const R = BALANCE.tribe.raid;
   const name = getTribeDef(id).name;
-  if (chance(rng, raidWinChance(s, id, ctx.a))) {
+  const mult = raidTacticMult(ctx.raid?.approach, tactic);
+  const read = RAID_APPROACHES.find((x) => x.id === ctx.raid?.approach)?.read;
+  if (read && mult > 1) log.push({ tone: 'good', text: `読みどおり！ 相手は${read}つもりだった。`, scene: 'event' });
+  if (read && mult < 1) log.push({ tone: 'bad', text: `裏をかかれた。相手は${read}つもりだったのだ。`, scene: 'event' });
+  if (chance(rng, raidWinChance(s, id, ctx.a, mult))) {
     applyRaidWin(s, id);
     s.stats.raidsRepelled += 1;
     log.push({ tone: 'good', text: `${name}を追い払った！ しばらくは近づいてこないだろう。`, scene: 'event' });
@@ -306,10 +316,17 @@ export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: Lo
   const picked = weightedPick(rng, candidates, weightOf);
   if (!picked) return;
   const { def, tribe, hero } = picked;
+  // 近づき方は、週の終わりの本流の乱数をずらさないよう、別に作った乱数で決める
+  let raid: Cast['raid'];
+  if (def.id === 'tribe_raid') {
+    const own = createRng(rng.state ^ 0x2545f491);
+    const approach = pick(own, RAID_APPROACHES)!;
+    raid = { approach: approach.id, sign: int(own, 0, approach.signs.length - 1) };
+  }
   if (def.choices && def.choices.length > 0) {
     s.eventWeeks = { ...s.eventWeeks, [def.id]: s.week };
-    s.pendingEvent = { id: def.id, ...(tribe ? { tribeId: tribe.id } : {}), ...(hero ? { heroId: hero.id } : {}) };
-    log.push({ tone: 'event', text: `【${fillNames(s, def.title, { heroId: hero?.id })}】${fillNames(s, def.text ?? '', { tribeId: tribe?.id, heroId: hero?.id })}`, scene: 'event', prelude: '……おや？' });
+    s.pendingEvent = { id: def.id, ...(tribe ? { tribeId: tribe.id } : {}), ...(hero ? { heroId: hero.id } : {}), ...(raid ? { raid } : {}) };
+    log.push({ tone: 'event', text: `【${fillNames(s, def.title, { heroId: hero?.id })}】${fillNames(s, def.text ?? '', { tribeId: tribe?.id, heroId: hero?.id, raid })}`, scene: 'event', prelude: '……おや？' });
     return;
   }
   applyEvent(s, rng, def, a, log, tribe?.id);
@@ -350,7 +367,9 @@ export function getPendingEvent(state: GameState): PendingEventView | null {
   const def = findDef(state.pendingEvent.id);
   if (!def?.choices) return null;
   const cast = state.pendingEvent;
-  const fill = (text: string) => fillNames(state, text, cast);
+  // 迎え撃ちの勝ち目（読みが当たりも外れもしないとき）
+  const odds = cast.tribeId ? Math.round(raidWinChance(state, cast.tribeId, headcounts(state, clampAssignments(state, state.lastAssignments))) * 100) : 0;
+  const fill = (text: string) => fillNames(state, text, cast).split('{odds}').join(String(odds));
   const hero = heroOf(state, cast);
   return {
     title: fill(def.title),
@@ -376,7 +395,7 @@ export function resolveEvent(state: GameState, choiceIndex: number): TurnResult 
   const log: LogEntry[] = [];
   // 条件の assigned は、直前のターンの割り振りを数え直したものを使う
   const a = headcounts(s, clampAssignments(s, s.lastAssignments));
-  const cast: Cast = { tribeId: s.pendingEvent?.tribeId, heroId: s.pendingEvent?.heroId };
+  const cast: Cast = { tribeId: s.pendingEvent?.tribeId, heroId: s.pendingEvent?.heroId, raid: s.pendingEvent?.raid };
   // 主役が効果で亡くなっても名前が残るよう、文は先に作る
   const title = fillNames(s, def.title, cast);
   const label = fillNames(s, choice.label, cast);
