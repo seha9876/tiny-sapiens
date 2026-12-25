@@ -167,6 +167,7 @@ export type AchievementId =
   | 'opportunist'
   | 'spear_perfect'
   | 'berry_perfect'
+  | 'knap_perfect'
   | 'festival'
   | 'warmth_five'
   | 'codex_half'
@@ -318,6 +319,8 @@ export interface GameState {
   meal?: MealId;
   /** 木の実つみ（SPEC §32）。week につんだときの出来 */
   berries?: { week: number; grade: number; perfects: number };
+  /** 石割り（SPEC §35）。week に作った刃の出来 */
+  knapping?: { week: number; grade: number; perfects: number };
   spear?: { week: number; hits: number; perfects: number };
   /** 選択式のできごとが最後に起きた週（SPEC §8.1） */
   eventWeeks?: Record<string, number>;

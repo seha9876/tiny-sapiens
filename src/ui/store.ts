@@ -19,6 +19,8 @@ import {
   chooseTalent,
   enterCave,
   finishBerries,
+  finishKnapping,
+  type KnapBlow,
   finishSpear,
   goDeeper,
   keepsakeKey,
@@ -156,6 +158,7 @@ function closeSheets() {
   helpSheetOpen.value = false;
   spearOpen.value = false;
   berryOpen.value = false;
+  knapOpen.value = false;
   caveOpen.value = false;
 }
 
@@ -357,6 +360,19 @@ export const spearOpen = signal(false);
 
 /** 木の実つみの画面を開いているか */
 export const berryOpen = signal(false);
+
+/** 石割りの画面を開いているか */
+export const knapOpen = signal(false);
+
+export function doFinishKnapping(blows: KnapBlow[]) {
+  const s = game.value;
+  knapOpen.value = false;
+  if (!s) return;
+  const next = finishKnapping(s, clampAssignments(s, draft.value), blows);
+  if (next === s) return;
+  commit(next);
+  trackProgress(s, next);
+}
 
 export function doFinishBerries(picked: number[]) {
   const s = game.value;

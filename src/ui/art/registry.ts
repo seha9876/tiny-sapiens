@@ -70,6 +70,7 @@ import {
   LegendOneEyeTiger,
   LegendWhiteMammoth,
 } from './svg/legends';
+import { StoneCore } from './svg/stone';
 import { MemberAdult, MemberChild, MemberElder } from './svg/members';
 import {
   StructureDryingRack,
@@ -96,6 +97,8 @@ export type SpriteId =
   | 'member.elder'
   | `animal.${AnimalId}`
   | 'bg.spring'
+  /** 石割りの石。variant は「鋭さの段(0〜3):あやうさ(0〜3)」、割れたら broken */
+  | 'stone.core'
   | 'berry.bush'
   | 'berry.ripe'
   | 'berry.poison'
@@ -168,6 +171,7 @@ export interface SpriteEntry {
 }
 
 export const registry: Record<SpriteId, SpriteEntry> = {
+  'stone.core': { svg: StoneCore },
   'member.child': { svg: MemberChild },
   'member.adult': { svg: MemberAdult },
   'member.elder': { svg: MemberElder },

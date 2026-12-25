@@ -11,6 +11,7 @@ import { QuestStrip } from '../components/QuestStrip';
 import { RegionSheet } from '../components/RegionSheet';
 import { ResultSheet } from '../components/ResultSheet';
 import { BerryGame } from '../components/BerryGame';
+import { KnapGame } from '../components/KnapGame';
 import { SpearGame } from '../components/SpearGame';
 import { StatusBar } from '../components/StatusBar';
 import { TalentSheet } from '../components/TalentSheet';
@@ -41,6 +42,7 @@ export function GameScreen() {
       <ResultSheet />
       <SpearGame />
       <BerryGame />
+      <KnapGame />
       <TurnPlayback />
     </div>
   );

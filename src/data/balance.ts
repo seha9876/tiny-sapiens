@@ -168,6 +168,16 @@ export const BALANCE = {
     pace: { easy: 1.25, normal: 1, hard: 0.85 },
     gradeShares: [0.4, 0.65, 0.88], rewards: [1, 1.08, 1.16, 1.25],
   },
+  /** 石割り（SPEC §35）。strain は 1 打の負担の幅、grades は出来 1〜3 に必要な鋭さ、rewards は道具 */
+  knapping: {
+    fromWeek: 3, cooldownWeeks: 4, blows: 5, toughness: [5, 13],
+    soft: { sharp: 1, strain: [0, 1] }, hard: { sharp: 3, strain: [2, 4] },
+    /** 難易度ごとの、石のねばりの足し分 */
+    toughnessBonus: { easy: 1, normal: 0, hard: -1 },
+    /** 残りのねばりがこれ以下になるごとに、音があやしくなる */
+    dangerMargins: [4, 2, 0],
+    grades: [5, 8, 11], rewards: [0, 0.3, 0.7, 1.2],
+  },
   /** 名前の長さの上限（SPEC §27） */
   names: { memberMax: 6, tribeMax: 10 },
   /** 季節の行事（SPEC §26）。食料 base + perMember × 人数で、weeks 週つづく */

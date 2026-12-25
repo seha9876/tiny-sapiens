@@ -1,4 +1,4 @@
-import { getMeal, getBerryView, getCaveView, getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { getMeal, getBerryView, getKnapView, getCaveView, getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { MemberSprite } from './MemberSprite';
@@ -6,7 +6,7 @@ import { Sprite } from '../art/Sprite';
 import { OpportunityStrip } from './OpportunityStrip';
 import { StepButton } from './StepButton';
 import { canMigrateNow, stars } from './helpers';
-import { autoAssign, doCycleMeal, berryOpen, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, spearOpen, type CommandKey } from '../store';
+import { autoAssign, doCycleMeal, berryOpen, knapOpen, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, spearOpen, type CommandKey } from '../store';
 
 function HuntInfo({ h }: { h: HuntPreview }) {
   return (
@@ -143,6 +143,8 @@ export function AssignPanel() {
   const waiting = isAwaitingChoice(s);
   const berries = getBerryView(s, clamped);
   const canPick = !waiting && berries !== null && berries.weeksLeft === 0;
+  const knap = getKnapView(s, clamped);
+  const canKnap = !waiting && knap !== null && knap.weeksLeft === 0;
   const meal = getMeal(s);
   const canThrow = !waiting && spear !== null && spear.weeksLeft === 0;
   const canInvent = getInventionTree(s).some((t) => t.inventions.some((i) => i.status === 'ready'));
@@ -187,6 +189,11 @@ export function AssignPanel() {
                 <button type="button" class="spear-quick" onClick={() => (berryOpen.value = true)} aria-label="木の実つみ">
                   <Sprite id="icon.cmd.gather" size={26} />
                   <small>つむ</small>
+                </button>
+              ) : c.id === 'craft' && canKnap ? (
+                <button type="button" class="spear-quick" onClick={() => (knapOpen.value = true)} aria-label="石割り">
+                  <Sprite id="icon.cmd.craft" size={26} />
+                  <small>割る</small>
                 </button>
               ) : <Sprite id={`icon.cmd.${c.id}`} size={36} />}
               <div class="assign-name">

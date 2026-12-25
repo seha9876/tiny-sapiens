@@ -19,6 +19,8 @@ import { setNamedJob } from './named';
 import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
 import { enterCave, getCaveView, goDeeper, leaveCave } from './caves';
+import { BALANCE } from '../data/balance';
+import { finishKnapping, getKnapView, knapState, type KnapBlow } from './knapping';
 import { finishBerries, getBerryView } from './berries';
 import { setMeal } from './meals';
 import { chooseTalent, getTalentOffer } from './talents';
@@ -236,6 +238,19 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
       if (lack <= 0) plan = p;
     }
     // SIM_SPEAR で、槍投げで毎回当てる数を決められる（省略すると投げない）
+    if (env.SIM_KNAP) {
+      const k = clampAssignments(s, plan);
+      const v = getKnapView(s, k);
+      if (v && v.weeksLeft === 0) {
+        const blows: KnapBlow[] = [];
+        for (let n = 0; n < 5; n++) {
+          const now = knapState(s, blows);
+          if (now.over || now.grade >= 3 || (now.grade >= 1 && now.danger >= 2 && (now.danger === 3 || now.sharp + now.blowsLeft < BALANCE.knapping.grades[now.grade]!))) break;
+          blows.push(now.danger >= 2 ? 'soft' : 'hard');
+        }
+        s = finishKnapping(s, k, blows);
+      }
+    }
     if (env.SIM_BERRY) {
       const v = getBerryView(s, clampAssignments(s, plan));
       if (v) s = finishBerries(s, clampAssignments(s, plan), v.items.flatMap((x, i) => (x.kind === 'ripe' ? [i] : [])).slice(0, v.grades[Number(env.SIM_BERRY)]!.score));
