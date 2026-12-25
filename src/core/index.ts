@@ -47,6 +47,9 @@ export { chooseTalent, getTalentOffer } from './talents';
 /** 今週の好機 */
 export { getOpportunityView, type OpportunityView } from './opportunities';
 
+/** 語りつがれる物語 */
+export { getTale } from './tale';
+
 /** 食事の量 */
 export { getMeal, nextMeal, setMeal } from './meals';
 

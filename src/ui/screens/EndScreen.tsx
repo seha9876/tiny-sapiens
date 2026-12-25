@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import {
+  getTale,
   canContinue,
   checkAchievements,
   computeScore,
@@ -112,6 +113,9 @@ export function EndScreen() {
       <p class="end-sub">
         {info ? info.text : epilogue ? `新しい時代をひらいた部族は、そのあと ${epilogue.weeksSince} 週、${epilogue.winters} 回の冬を越えて、長い眠りについた。` : '最後の一人が、静かに眠りについた。'}
       </p>
+      <section class="tale" aria-label="語りつがれる物語">
+        {getTale(s).map((line, i) => <p key={line} style={{ animationDelay: `${0.4 + i * 0.7}s` }}>{line}</p>)}
+      </section>
       {review ? (
         <p class="end-review">
           <Sprite id="member.elder" size={44} />
