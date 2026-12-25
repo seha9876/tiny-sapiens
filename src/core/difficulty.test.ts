@@ -31,9 +31,9 @@ describe('newGame の難易度とシード', () => {
     expect(h.seed).toBe(9);
   });
 
-  it('最初の食料は やさしい 50 / ふつう 30 / きびしい 20', () => {
-    expect(newGame(1, 'easy').food).toBe(50);
-    expect(newGame(1, 'normal').food).toBe(30);
+  it('最初の食料は やさしい 60 / ふつう 40 / きびしい 20', () => {
+    expect(newGame(1, 'easy').food).toBe(60);
+    expect(newGame(1, 'normal').food).toBe(40);
     expect(newGame(1, 'hard').food).toBe(20);
   });
 

@@ -11,6 +11,7 @@ import { RegionSheet } from '../components/RegionSheet';
 import { ResultSheet } from '../components/ResultSheet';
 import { SpearGame } from '../components/SpearGame';
 import { StatusBar } from '../components/StatusBar';
+import { TalentSheet } from '../components/TalentSheet';
 import { TribesSheet } from '../components/TribesSheet';
 import { TurnPlayback } from '../components/TurnPlayback';
 import { TribeView } from '../components/TribeView';
@@ -32,6 +33,7 @@ export function GameScreen() {
       <TribesSheet />
       <CampSheet />
       <BlessingSheet />
+      <TalentSheet />
       <EventChoiceSheet />
       <ResultSheet />
       <SpearGame />

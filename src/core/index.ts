@@ -35,6 +35,9 @@ export { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, impr
 /** 野営地の絵に出す、仲間ごとの仕事 */
 export { getMemberJobs } from './commands';
 
+/** ネームドの才能 */
+export { chooseTalent, getTalentOffer } from './talents';
+
 /** 今週の好機 */
 export { getOpportunityView, type OpportunityView } from './opportunities';
 

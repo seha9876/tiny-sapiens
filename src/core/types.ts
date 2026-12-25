@@ -105,6 +105,8 @@ export interface NamedInfo {
   trait: TraitId;
   /** 異名の id（SPEC §3.3）。まだなければ省略 */
   epithet?: string;
+  /** 選んだ才能の id（SPEC §3.4）。まだなら省略 */
+  talent?: string;
   /** 相棒の id（1 人に 1 人まで） */
   partnerId?: number;
   /** 相手のネームドの id → 同じ仕事で働いた連続の週 */
@@ -692,6 +694,15 @@ export interface StructureDef extends EffectSource {
 /** 加護のマスタ（SPEC §15） */
 export interface BlessingDef extends EffectSource {
   id: BlessingId;
+  name: string;
+  description: string;
+  effect: string;
+}
+
+/** ネームドの才能のマスタ（SPEC §3.4） */
+export interface TalentDef extends EffectSource {
+  id: string;
+  work: WorkId;
   name: string;
   description: string;
   effect: string;

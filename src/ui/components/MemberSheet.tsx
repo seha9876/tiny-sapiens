@@ -69,6 +69,7 @@ export function MemberSheet() {
           </span>
           {d.named ? <span>今の仕事: <b>{jobName}</b></span> : null}
           {d.trait ? <span>性格: <b>{d.trait.name}</b></span> : null}
+          {d.talent ? <span>才能: <b>{d.talent.name}</b>（{d.talent.effect}）</span> : null}
           {d.griefWeeks > 0 ? <b class="member-injured">深い悲しみ（あと {d.griefWeeks} 週）</b> : null}
         </div>
       </div>

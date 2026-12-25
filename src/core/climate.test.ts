@@ -34,11 +34,11 @@ describe('冬の種類', () => {
     expect(second.has('beasts')).toBe(true);
   });
 
-  it('年を追うごとに冬の消費が増え、上限は 0.4', () => {
+  it('年を追うごとに冬の消費が増え、上限は 0.44', () => {
     expect(iceAgeAdd(36)).toBe(0);
-    expect(iceAgeAdd(84)).toBeCloseTo(0.08);
-    expect(iceAgeAdd(48 * 20)).toBeCloseTo(0.4);
-    expect(currentSeason({ week: 84 }).consumption).toBeCloseTo(getSeasonDef('winter').consumption + 0.08);
+    expect(iceAgeAdd(84)).toBeCloseTo(0.11);
+    expect(iceAgeAdd(48 * 20)).toBeCloseTo(0.44);
+    expect(currentSeason({ week: 84 }).consumption).toBeCloseTo(getSeasonDef('winter').consumption + 0.11);
   });
 
   it.each<[WinterKind, number]>([['mild', 0], ['normal', 0], ['snowy', 1], ['bitter', 1], ['beasts', 1]])(

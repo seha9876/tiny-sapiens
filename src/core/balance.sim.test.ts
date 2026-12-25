@@ -18,6 +18,7 @@ import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { setNamedJob } from './named';
 import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
+import { chooseTalent, getTalentOffer } from './talents';
 import { getOpportunityView } from './opportunities';
 import { finishSpear } from './spear';
 import { newGame } from './setup';
@@ -185,6 +186,7 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
     if (canMigrate(s) && s.region.abundance < 0.6 && getCalendar(s.week).season !== 'winter') s = migrate(s, choose(s)).state;
     s = resolvePending(s);
     if (s.status !== 'playing') break;
+    for (let t = getTalentOffer(s); t; t = getTalentOffer(s)) s = chooseTalent(s, t.memberId, t.options[0]!.id).state;
     s = assignNamed(s);
     if (strat === diplomat) s = doDiplomacy(s);
     if (s.status !== 'playing') break;

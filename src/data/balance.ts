@@ -41,16 +41,18 @@ export const BALANCE = {
     huntSuccessExp: 1,
     /** 昇格したときの得意な仕事の最初のレベル */
     specialtyStartLevel: 2,
+    /** 得意な仕事がこのレベルになると、才能を選べる（SPEC §3.4） */
+    talentLevel: 3,
   },
   /** 絆と悲しみ（SPEC §3.2）。相棒は同じ仕事で働いた連続の週が weeksToPartner になるとできる */
   bond: { weeksToPartner: 8, workMult: 1.1 },
   grief: { weeks: 4, efficiencyMult: 0.7 },
-  gather: { yieldPerPerson: 1.45, abundanceCostPerPerson: 0.013 },
+  gather: { yieldPerPerson: 1.42, abundanceCostPerPerson: 0.013 },
   /** 素材。薬草は 実効人数 × herbPerPerson × 季節の採集係数（移動中は ×migration.yieldMult） */
   materials: { herbPerPerson: 0.15, herbCureChance: 0.7, herbPerInjured: 1, herbLogMin: 0.1 },
   hunt: {
     /** 成功したときの、実効人数 1 人あたりの食料（獲物の yield を掛ける） */
-    yieldPerPerson: 2.2,
+    yieldPerPerson: 2.0,
     abundanceBase: 0.5,
     abundanceWeight: 0.5,
     /** 成功したときの収穫の揺れ（期待値 1.0） */
@@ -165,7 +167,7 @@ export const BALANCE = {
   /** bondWeight: 持っている加護と結びになる候補の出やすさ */
   blessing: { options: 3, perfectExtra: 1, bondWeight: 2 },
   /** 年を追うごとに冬がきびしくなる（SPEC §16）。2 年目から、冬の消費に 1 年ごとに add、最大 max */
-  iceAge: { add: 0.08, max: 0.4 },
+  iceAge: { add: 0.11, max: 0.44 },
   /** 伝説の獣（SPEC §18） */
   legend: {
     firstWeek: 30, minPopulation: 7, chance: 0.1, stayWeeks: 10, cooldownWeeks: 24,

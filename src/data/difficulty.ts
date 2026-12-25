@@ -20,7 +20,7 @@ export interface DifficultyDef {
 }
 
 export const DIFFICULTIES: DifficultyDef[] = [
-  { id: 'easy', name: 'やさしい', description: '食料にゆとりがあり、悪いことが起きにくい。', consumption: 0.85, badEvent: 0.6, food: 50, raid: 0.5, research: 0.9, score: 0.7 },
-  { id: 'normal', name: 'ふつう', description: 'ほどよい手ごたえの、基本の遊び方。', consumption: 1, badEvent: 1, food: 30, raid: 1, research: 1, score: 1 },
+  { id: 'easy', name: 'やさしい', description: '食料にゆとりがあり、悪いことが起きにくい。', consumption: 0.85, badEvent: 0.6, food: 60, raid: 0.5, research: 0.9, score: 0.7 },
+  { id: 'normal', name: 'ふつう', description: 'ほどよい手ごたえの、基本の遊び方。', consumption: 1, badEvent: 1, food: 40, raid: 1, research: 1, score: 1 },
   { id: 'hard', name: 'きびしい', description: '食料はかつかつで、災いも多い。得点は 1.5 倍。', consumption: 1.2, badEvent: 1.4, food: 20, raid: 1.5, research: 1.1, score: 1.5 },
 ];

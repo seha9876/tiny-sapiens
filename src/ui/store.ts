@@ -16,6 +16,7 @@ import {
   type TurnDelta,
   checkAchievements,
   collectCodex,
+  chooseTalent,
   finishSpear,
   getAchievementDef,
   renameMember,
@@ -332,6 +333,12 @@ export function doChooseBlessing(id: BlessingId) {
   const s = game.value;
   if (!s) return;
   apply(chooseBlessing(s, id), { sound: 'blessing' });
+}
+
+export function doChooseTalent(memberId: number, id: string) {
+  const s = game.value;
+  if (!s) return;
+  apply(chooseTalent(s, memberId, id), { sound: 'blessing' });
 }
 
 /** 狩りの相手（今週の獲物・伝説の獣）を切り替える。自動セーブする */
