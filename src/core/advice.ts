@@ -53,6 +53,12 @@ export function getAdvice(state: GameState, assignments: Assignments): Advice | 
     if (a.scout === 0) return { tone: 'tip', text: 'この土地はやせてきた。偵察を出して、次の土地をさがそう。' };
   }
 
+  // 候補が見つかったあとの偵察は、何も進まない
+  if (state.migrationOptions.length > 0) {
+    const idleScout = state.members.find((m) => m.named?.job === 'scout' && isAssignable(m));
+    if (idleScout || a.scout > 0) return { tone: 'tip', text: `移住先はもう見つかっている。${idleScout ? `${idleScout.name}に` : '偵察の者に'}別の仕事をまかせよう。` };
+  }
+
   if (state.tools < getAssignableMembers(state).length * A.toolsPerWorker && a.craft === 0) {
     return { tone: 'tip', text: '道具が足りない。道具づくりに人を出すと、仕事がはかどり、知恵もたまる。' };
   }

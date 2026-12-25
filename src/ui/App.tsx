@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect } from 'preact/hooks';
 import { getCalendar } from '../core';
 import { pickAmbience, setAmbience } from './audio/ambience';
 import { ToastHost } from './components/ToastHost';
@@ -17,6 +17,8 @@ export function App() {
   const { sound, ambience, volume } = settings.value;
   const scape = s && current === 'game' && sound && ambience && volume > 0 ? pickAmbience(season, s.weather) : null;
   useEffect(() => setAmbience(scape), [scape]);
+  // 画面が変わったら、いちばん上から見せる
+  useLayoutEffect(() => window.scrollTo(0, 0), [current]);
   useEffect(() => {
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);

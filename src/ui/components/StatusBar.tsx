@@ -68,7 +68,7 @@ export function StatusBar() {
         {MATERIAL_IDS.map((id) => (
           <span class="material" key={id} title={getMaterialDef(id).description}>
             <Sprite id={`icon.material.${id}`} size={18} />
-            {getMaterialDef(id).name} {Math.floor(s.materials[id])}
+            <span class={s.neighbors.length > 0 ? 'material-name' : ''}>{getMaterialDef(id).name}</span> {Math.floor(s.materials[id])}
           </span>
         ))}
         <span class="status-links">

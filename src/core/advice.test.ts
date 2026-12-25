@@ -37,6 +37,12 @@ describe('getAdvice（長老の助言）', () => {
     poor.region.abundance = 0.4;
     expect(getAdvice(poor, { ...none, gather: 3 })!.text).toContain('偵察');
     expect(getAdvice({ ...poor, migrationOptions: [{ ...poor.region, id: 'grassland' }] }, { ...none, gather: 3 })!.text).toContain('移る');
+    const found = calm({ migrationOptions: [{ ...poor.region, id: 'grassland' }] });
+    for (const m of found.members) if (m.named) m.named.job = 'gather';
+    expect(getAdvice(found, { ...none, gather: 3 })).toBeNull();
+    expect(getAdvice(found, { ...none, gather: 2, scout: 1 })!.text).toContain('偵察の者に別の仕事');
+    found.members.find((m) => m.named)!.named!.job = 'scout';
+    expect(getAdvice(found, { ...none, gather: 3 })!.text).toContain('別の仕事');
     expect(getAdvice(calm({ tools: 0 }), { ...none, gather: 3 })!.text).toContain('道具');
     expect(getAdvice(calm({ wisdom: 50 }), { ...none, gather: 3 })!.text).toContain('発明');
     expect(getAdvice(calm(), none)!.text).toContain('手があいている');

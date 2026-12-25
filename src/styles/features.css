@@ -263,3 +263,12 @@ body, .app { overflow-x: clip; }
 .name-edit .seed-input { flex: 1; min-width: 0; margin: 0; }
 .name-edit .btn { flex: none; }
 .name-edit-open { margin: 4px 0; }
+
+/* 部族のボタンが並ぶと幅が足りないので、せまい画面では素材の名前を絵だけにする（読み上げには残す） */
+@media (max-width: 420px) {
+  .material-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* 発明したもの（たたんでおく） */
+.invention-done-list { margin-top: 14px; }
+.invention-done-list summary { padding: 10px 2px; font-weight: 800; color: var(--accent-ink); cursor: pointer; }
