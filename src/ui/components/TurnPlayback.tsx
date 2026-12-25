@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { Scene } from '../../core';
+import { getMemberJobs, type CommandId, type Scene } from '../../core';
 import { crowdVariant } from '../art/look';
+import { LandBg } from './LandBg';
+import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import type { SpriteId } from '../art/registry';
 import { playSound, type SoundId } from '../audio/sound';
-import { finishPlayback, playback, settings } from '../store';
+import { finishPlayback, game, playback, settings } from '../store';
 
 type Phase = 'prelude' | 'reveal';
 
@@ -49,9 +51,28 @@ function isSuccess(scene: Scene): boolean {
   return scene.entries[0]?.tone === 'good';
 }
 
+const WORKS: Partial<Record<Scene['kind'], CommandId>> = { gather: 'gather', hunt: 'hunt', craft: 'craft', scout: 'scout' };
+
+/** その場面にいる仲間。いま同じ仕事をしている者から、名のある者を先に、4 人まで出す */
+function Crew({ scene, waiting }: { scene: Scene; waiting: boolean }) {
+  const s = game.value;
+  const count = Math.min(4, Math.max(1, scene.crew ?? 1));
+  const work = WORKS[scene.kind];
+  const jobs = s && work ? getMemberJobs(s, s.lastAssignments) : null;
+  const people = s ? s.members.filter((m) => !work || jobs?.get(m.id) === work).sort((a, b) => Number(!!b.named) - Number(!!a.named)) : [];
+  return (
+    <div class="pb-crew">
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} class={waiting ? 'pb-bob' : ''} style={{ animationDelay: `${i * 0.12}s` }}>
+          {people[i] ? <MemberSprite id={people[i]!.id} size={46} /> : <Sprite id="member.adult" size={46} variant={crowdVariant(i)} />}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
   const waiting = phase === 'prelude';
-  const crew = Math.min(4, Math.max(1, scene.crew ?? 1));
   if (scene.kind === 'quest') {
     return (
       <div class="pb-stage">
@@ -64,13 +85,7 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
     const animalClass = waiting ? 'pb-sway' : scene.legend && !ok ? 'pb-hit' : ok ? 'pb-fall' : 'pb-run-away';
     return (
       <div class="pb-stage pb-hunt">
-        <div class="pb-crew">
-          {Array.from({ length: crew }, (_, i) => (
-            <span key={i} class={waiting ? 'pb-bob' : ''} style={{ animationDelay: `${i * 0.12}s` }}>
-              <Sprite id="member.adult" size={44} variant={crowdVariant(i)} />
-            </span>
-          ))}
-        </div>
+        <Crew scene={scene} waiting={waiting} />
         <span class={`pb-animal ${animalClass}`}>
           <Sprite id={scene.legend ? `legend.${scene.legend}` : `animal.${scene.animal}`} size={scene.legend ? 128 : 84} />
         </span>
@@ -92,9 +107,10 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
     );
   }
   if (scene.kind === 'birth') {
+    const newborn = [...(game.value?.members ?? [])].sort((a, b) => b.id - a.id)[0];
     return (
       <div class="pb-stage">
-        <span class="pb-pop"><Sprite id="member.child" size={72} /></span>
+        <span class="pb-pop">{newborn ? <MemberSprite id={newborn.id} size={72} /> : <Sprite id="member.child" size={72} />}</span>
       </div>
     );
   }
@@ -102,19 +118,14 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
     return (
       <div class="pb-stage pb-season">
         <span class={waiting ? 'pb-bob' : 'pb-pop'}><Sprite id="weather.snow" size={72} /></span>
-        <div class="pb-crew">
-          {Array.from({ length: crew }, (_, i) => (
-            <span key={i} class={waiting ? 'pb-bob' : ''} style={{ animationDelay: `${i * 0.12}s` }}>
-              <Sprite id="member.adult" size={44} variant={crowdVariant(i)} />
-            </span>
-          ))}
-        </div>
+        <Crew scene={scene} waiting={waiting} />
       </div>
     );
   }
   const icon = SCENE_ICON[scene.kind] ?? 'icon.population';
   return (
     <div class="pb-stage">
+      {WORKS[scene.kind] && scene.crew ? <Crew scene={scene} waiting={waiting} /> : null}
       <span class={waiting ? 'pb-bob' : 'pb-pop'}>
         <Sprite id={icon} size={72} />
       </span>
@@ -182,7 +193,10 @@ function Player({ scenes }: { scenes: Scene[] }) {
         スキップ
       </button>
       <div class={`playback-card playback-${scene.kind} ${!waiting ? (ok ? 'is-ok' : 'is-ng') : ''}`}>
-        <Stage scene={scene} phase={phase} />
+        <div class="pb-window">
+          <LandBg class="pb-land" />
+          <Stage scene={scene} phase={phase} />
+        </div>
         <div class="playback-text" role="status" aria-live="polite">
           {waiting ? (
             <p class="playback-prelude">

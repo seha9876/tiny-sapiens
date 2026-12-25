@@ -1,5 +1,6 @@
-import { ageYears, getAgeStage, getAnimalDef, getCalendar, getLegendDef, getMemberJobs, getMurmurs, getStructureDef } from '../../core';
+import { ageYears, getAgeStage, getAnimalDef, getLegendDef, getMemberJobs, getMurmurs, getStructureDef } from '../../core';
 import { MemberSprite } from './MemberSprite';
+import { LandBg } from './LandBg';
 import { Sprite } from '../art/Sprite';
 import { campSheetOpen, draft, game, memberSheet } from '../store';
 
@@ -22,7 +23,6 @@ function keepInside(el: HTMLElement | null) {
 export function TribeView() {
   const s = game.value;
   if (!s) return null;
-  const season = getCalendar(s.week).season;
   const n = s.members.length;
   const named = s.members.filter((m) => m.named).length;
   let room = MAX_SHOWN - named;
@@ -33,7 +33,7 @@ export function TribeView() {
 
   return (
     <section class="tribe" aria-label="部族">
-      <Sprite id="bg.land" variant={`${season}:${s.region.id}`} width="100%" height="100%" class="tribe-bg" />
+      <LandBg class="tribe-bg" />
       <div class="tribe-prey">
         {s.legend ? (
           <span class="tribe-legend"><Sprite id={`legend.${s.legend.id}`} size={100} title={`伝説の獣「${getLegendDef(s.legend.id).name}」`} /></span>

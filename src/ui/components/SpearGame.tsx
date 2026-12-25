@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { clampAssignments, getSpearView, preyPosition, spearHits } from '../../core';
 import { BALANCE } from '../../data/balance';
+import { LandBg } from './LandBg';
 import { Sprite } from '../art/Sprite';
 import { playSound } from '../audio/sound';
 import { doFinishSpear, draft, game, spearOpen } from '../store';
@@ -64,7 +65,7 @@ function Play({ view }: { view: NonNullable<ReturnType<typeof getSpearView>> }) 
       <div class="spear-card">
         <h2>{target.name}をねらえ！</h2>
         <button type="button" class="spear-field" onClick={throwSpear} disabled={done} ref={(el) => el?.focus()} aria-label="槍を投げる">
-          <Sprite id="bg.summer" width="100%" height="100%" class="spear-bg" />
+          <LandBg class="spear-bg" />
           <i class="spear-line" aria-hidden="true" />
           <span class={`spear-prey${lastHit && !flying ? ' spear-struck' : ''}`} ref={prey}>
             <Sprite id={target.legend ? `legend.${target.legend}` : `animal.${target.animal}`} size={target.legend ? 120 : 70 + target.difficulty * 8} />
