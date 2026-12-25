@@ -45,6 +45,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cave_deep', name: 'はじまりの壁画', description: '洞窟のいちばん奥にたどりついた。' },
   { id: 'bonded', name: '祖霊の輪', description: '加護の結びを 2 つ目ざめさせた。' },
   { id: 'opportunist', name: '風をよむ者', description: '1 回の物語で、好機を 12 回つかんだ。' },
+  { id: 'dream_five', name: '夢みる部族', description: 'ひとつの部族で、ネームドの夢を 5 つかなえた。' },
   { id: 'contest_master', name: 'わざの達人', description: 'わざくらべで、13 点以上をとった。' },
   { id: 'track_perfect', name: '森の目', description: '足あとたどりで、一度もまちがえなかった。' },
   { id: 'knap_perfect', name: '名人の刃', description: '石割りで、最高の刃を作った。' },

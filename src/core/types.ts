@@ -94,6 +94,16 @@ export interface Heir {
 }
 
 /** ネームド（名のある仲間）だけが持つ情報 */
+/** ネームドの夢。from は見はじめたときの値、mark は見はじめたときの土地（移住の夢だけ） */
+export interface Dream {
+  id: string;
+  goal: number;
+  from: number;
+  /** 見はじめた週 */
+  week: number;
+  mark?: string;
+}
+
 export interface NamedInfo {
   /** 仕事ごとの経験値。レベルはしきい値から計算する */
   skills: Record<WorkId, number>;
@@ -107,6 +117,11 @@ export interface NamedInfo {
   epithet?: string;
   /** 選んだ才能の id（SPEC §3.4）。まだなら省略 */
   talent?: string;
+  /** いま見ている夢（SPEC §38）。dreamFrom の週から次の夢を見る。lastDream はつづけて同じ夢を見ないため */
+  dream?: Dream;
+  dreamsDone?: number;
+  dreamFrom?: number;
+  lastDream?: string;
   /** 相棒の id（1 人に 1 人まで） */
   partnerId?: number;
   /** 相手のネームドの id → 同じ仕事で働いた連続の週 */
@@ -170,6 +185,7 @@ export type AchievementId =
   | 'knap_perfect'
   | 'track_perfect'
   | 'contest_master'
+  | 'dream_five'
   | 'festival'
   | 'warmth_five'
   | 'codex_half'
@@ -229,6 +245,8 @@ export interface GameStats {
   /** 大雪・厳寒・獣の冬を越えた回数 */
   harshWinters: number;
   /** 洞窟でたどりついた、いちばん深い間（SPEC §30） */
+  /** かなったネームドの夢の数（SPEC §38） */
+  dreams?: number;
   deepestCave?: number;
   /** つかんだ好機の数（SPEC §29） */
   opportunities?: number;

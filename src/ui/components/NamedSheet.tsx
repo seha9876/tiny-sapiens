@@ -1,4 +1,5 @@
 import { getNamedRows } from '../../core';
+import { DreamLine } from './DreamLine';
 import { MemberSprite } from './MemberSprite';
 import { BottomSheet } from './BottomSheet';
 import { NamedJobChips } from './NamedJobChips';
@@ -38,6 +39,7 @@ export function NamedSheet() {
                 <small class="named-more">くわしく ›</small>
               </button>
               <NamedJobChips r={r} />
+              <DreamLine s={s} id={r.id} />
             </li>
           ))}
         </ul>

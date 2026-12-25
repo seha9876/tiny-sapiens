@@ -553,3 +553,13 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
   .track-score { min-height: 0; }
 }
 .skill-pupils { margin: 0 0 8px; padding: 4px 10px; border-radius: 10px; background: #fdeec9; font-size: 0.86rem; font-weight: 700; }
+
+/* ネームドの夢 */
+.dream { margin: 6px 0; padding: 6px 10px; border-radius: 12px; background: #eef0fb; text-align: left; }
+.dream p { margin: 0; }
+.dream-text { padding-bottom: 4px; font-weight: 700; }
+.dream-wish { font-size: 0.84rem; }
+.dream-wish b { padding: 1px 8px; border-radius: 999px; background: #4b5b92; color: #fff; font-size: 0.74rem; }
+.dream-wish small { color: var(--ink-soft); font-weight: 700; }
+.dream-bar { display: block; height: 6px; margin-top: 4px; overflow: hidden; border-radius: 3px; background: #d3d8ee; }
+.dream-bar i { display: block; height: 100%; background: #6677c0; }

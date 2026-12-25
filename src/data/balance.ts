@@ -168,6 +168,11 @@ export const BALANCE = {
     pace: { easy: 1.25, normal: 1, hard: 0.85 },
     gradeShares: [0.4, 0.65, 0.88], rewards: [1, 1.08, 1.16, 1.25],
   },
+  /** ネームドの夢（SPEC §38）。上の段は目標、下の段はかなったときのほうび */
+  dream: {
+    fromWeek: 6, restWeeks: 6, changeWeeks: 36, bigDifficulty: 4, kills: 3, masterLevel: 4, stockPerMember: 7, stockBase: 30, people: 2, friend: 60, invent: 2,
+    wisdom: 3, health: 5, exp: 3,
+  },
   /** わざで最高の出来を出したとき、その仕事のネームドがもらう経験値（SPEC §37） */
   skill: { perfectExp: 2 },
   /** 石割り（SPEC §35）。strain は 1 打の負担の幅、grades は出来 1〜3 に必要な鋭さ、rewards は道具 */

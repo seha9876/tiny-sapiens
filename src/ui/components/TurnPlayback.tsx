@@ -78,7 +78,9 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
   if (scene.kind === 'quest') {
     return (
       <div class="pb-stage">
-        <span class={waiting ? 'pb-bob' : 'pb-pop'}><Sprite id="icon.quest" size={84} /></span>
+        {/* ネームドの夢なら、本人が出てくる */}
+        {scene.event?.heroId !== undefined ? <span class="pb-bob"><MemberSprite id={scene.event.heroId} size={92} /></span> : null}
+        <span class={waiting ? 'pb-bob' : 'pb-pop'}><Sprite id={scene.event?.heroId !== undefined ? 'icon.named' : 'icon.quest'} size={scene.event?.heroId !== undefined ? 56 : 84} /></span>
       </div>
     );
   }

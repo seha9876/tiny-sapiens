@@ -1,5 +1,6 @@
 import { BALANCE } from '../data/balance';
 import { getEpilogueView } from './epilogue';
+import { updateDreams } from './dreams';
 import { updateEpithets } from './epithets';
 import { offerBlessings } from './blessings';
 import { activeWinter, currentSeason, getWinterKindDef, rollWinterKind } from './climate';
@@ -334,6 +335,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     log.push({ tone: kind.harsh ? 'bad' : 'info', text: `${kind.omen}（${kind.name}: ${kind.effect}）`, scene: 'season', prelude: '長老が、空のにおいをかいでいる…' });
   }
   if (s.members.length > 0) {
+    updateDreams(s, log);
     checkQuest(s, log);
     if (isSeasonStart(s.week)) startQuest(s, rng, log);
     updateLegend(s, rng, log);

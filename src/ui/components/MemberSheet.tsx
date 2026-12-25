@@ -1,5 +1,6 @@
 import { getMemberDetail } from '../../core';
 import { COMMANDS as commands } from '../../data/commands';
+import { DreamLine } from './DreamLine';
 import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import { BottomSheet } from './BottomSheet';
@@ -76,6 +77,7 @@ export function MemberSheet() {
       </div>
       {s.status === 'playing' ? <NameEdit key={id} value={d.name} max={BALANCE.names.memberMax} label="名前を変える" onSave={(n) => doRenameMember(id, n)} /> : null}
       {d.trait ? <p class="sheet-note">{d.trait.description}</p> : null}
+      <DreamLine s={s} id={id} full />
 
       {d.partner || d.parents.length > 0 || d.children.length > 0 || d.heir ? (
         <>
