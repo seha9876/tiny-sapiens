@@ -1,4 +1,5 @@
 import type { PlaybackSpeed } from '../../persistence/settings';
+import { canVibrate } from '../audio/haptics';
 import { playSound } from '../audio/sound';
 import { leaveToTitle, screen, settings, settingsSheetOpen, updateSettings } from '../store';
 import { BackupBox } from './BackupBox';
@@ -56,6 +57,24 @@ export function SettingsSheet() {
           }}
         />
       </label>
+      {canVibrate() ? (
+        <div class="setting-row">
+          <span id="set-haptics">振動</span>
+          <button
+            type="button"
+            class={`toggle${v.haptics ? ' toggle-on' : ''}`}
+            role="switch"
+            aria-checked={v.haptics}
+            aria-labelledby="set-haptics"
+            onClick={() => {
+              updateSettings({ haptics: !v.haptics });
+              playSound('good');
+            }}
+          >
+            <i />
+          </button>
+        </div>
+      ) : null}
       <div class="setting-row">
         <span>結果の演出</span>
         <div class="seg" role="radiogroup" aria-label="結果の演出">

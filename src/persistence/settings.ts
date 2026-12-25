@@ -12,6 +12,8 @@ export interface Settings {
   sound: boolean;
   /** 環境音（風・虫・雨） */
   ambience: boolean;
+  /** 大事なところで端末をふるわせる */
+  haptics: boolean;
   /** 0..1 */
   volume: number;
   speed: PlaybackSpeed;
@@ -22,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   version: SETTINGS_VERSION,
   sound: true,
   ambience: false,
+  haptics: true,
   volume: 0.6,
   speed: 'normal',
   seenHelp: false,
@@ -47,6 +50,7 @@ function sanitize(raw: unknown): Settings {
   if (!isRecord(raw) || raw.version !== SETTINGS_VERSION) return settings;
   if (typeof raw.sound === 'boolean') settings.sound = raw.sound;
   if (typeof raw.ambience === 'boolean') settings.ambience = raw.ambience;
+  if (typeof raw.haptics === 'boolean') settings.haptics = raw.haptics;
   if (typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1) settings.volume = raw.volume;
   if (SPEEDS.includes(raw.speed as PlaybackSpeed)) settings.speed = raw.speed as PlaybackSpeed;
   if (typeof raw.seenHelp === 'boolean') settings.seenHelp = raw.seenHelp;

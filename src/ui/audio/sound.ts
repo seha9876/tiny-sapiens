@@ -1,6 +1,8 @@
 // 効果音。素材は使わず WebAudio で合成する（太鼓・木片・石・骨の笛）。
 // 鳴らせない環境でも、呼び出し側は気にしなくてよい（例外を投げない）。
 
+import { buzz } from './haptics';
+
 export type SoundId =
   | 'tap' | 'select' | 'turn' | 'gather' | 'craft' | 'hunt_wait' | 'hunt_win' | 'hunt_miss'
   | 'hurt' | 'death' | 'birth' | 'event' | 'good' | 'bad' | 'research' | 'build'
@@ -199,6 +201,7 @@ function schedule(a: Audio, id: SoundId): void {
 }
 
 export function playSound(id: SoundId): void {
+  if (!globalThis.document?.hidden) buzz(id);
   try {
     if (!enabled || volume <= 0) return;
     if (globalThis.document?.hidden) return;

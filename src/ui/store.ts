@@ -1,4 +1,4 @@
-import { signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import {
   advanceTurn,
   advanceWeeks,
@@ -65,6 +65,7 @@ import {
   type TurnResult,
 } from '../core';
 import { loadSettings, saveSettings, type Settings } from '../persistence/settings';
+import { setHaptics } from './audio/haptics';
 import { playSound, setSoundOptions, type SoundId } from './audio/sound';
 import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, recordScenario, setKeepsake, unlockAchievements, type Meta } from '../persistence/meta';
 import { clearAllData, clearSave, loadGame, saveGame, slotOf, type SaveSlot } from '../persistence/save';
@@ -100,6 +101,7 @@ export const turnDelta = signal<TurnDelta[] | null>(null);
 /** 効果音・演出の速さなど */
 export const settings = signal<Settings>(loadSettings());
 setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
+effect(() => setHaptics(settings.value.haptics));
 /** タイトル画面が「つづきから」を出すかどうか */
 export const saveExists = signal(loadGame() !== null);
 /** シナリオ・今日の部族の途中のセーブの名前（なければ null） */

@@ -887,6 +887,7 @@ PNG 差し替えの実データ、BGM、凝ったアニメーション（場面�
 ## 21. 効果音と PWA
 
 - 効果音は `src/ui/audio/sound.ts` で WebAudio により合成する（音声ファイルは使わない）。鳴らすのは store と TurnPlayback から。
+- 振動（`src/ui/audio/haptics.ts`）: 効果音と同じ合図で、狩り・死・加護・勝ち負けなど大事なところだけ短くふるえる。`navigator.vibrate` のない端末（iPhone など）では何もせず、設定にも出さない。音を切っていても効く。
 - 環境音は `src/ui/audio/ambience.ts`（最初はオフ）。季節と天気で、そよ風・虫の声・秋風・冬の風・雨・嵐を切り替える。画面を見ていないあいだは止める。
 - PWA: `public/manifest.webmanifest` と `public/sw.js`。ページは通信を優先し、つながらなければキャッシュを使う。ハッシュつきの assets はキャッシュを優先する。本番ビルドだけで登録する（`src/pwa.ts`）。
 
