@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SCENARIOS } from '../data/scenarios';
 import { checkAchievements } from './achievements';
 import { canContinue } from './epilogue';
-import { checkScenario, getScenarioView, listScenarios, newScenario } from './scenarios';
+import { checkScenario, getScenarioView, judgeScenario, listScenarios, newScenario } from './scenarios';
 import { buildShareText } from './report';
 import { advanceTurnWith } from './turn';
 
@@ -55,5 +55,19 @@ describe('シナリオ', () => {
 
   it('一覧に、これまでの最高の ★ が出る', () => {
     expect(listScenarios({ horn_king: 2 }).find((x) => x.id === 'horn_king')!.best).toBe(2);
+  });
+});
+
+describe('週の途中の達成', () => {
+  it('目標に届いていれば、その場で達成になる。生きのびる目標では変わらない', () => {
+    const s = newScenario('painted_depths');
+    expect(judgeScenario({ state: s, log: [] }).state).toBe(s);
+    s.stats.deepestCave = 6;
+    const r = judgeScenario({ state: s, log: [] });
+    expect(r.state.status).toBe('won');
+    expect(r.log).toHaveLength(1);
+    expect(s.status).toBe('playing');
+    const snow = { ...newScenario('first_snow'), week: 48 };
+    expect(judgeScenario({ state: snow, log: [] }).state).toBe(snow);
   });
 });

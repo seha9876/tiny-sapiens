@@ -51,7 +51,7 @@ export { getOpportunityView, type OpportunityView } from './opportunities';
 export { getTale } from './tale';
 
 /** シナリオ */
-export { getScenarioView, listScenarios, newScenario, type ScenarioItem, type ScenarioView } from './scenarios';
+export { getScenarioView, judgeScenario, listScenarios, newScenario, type ScenarioItem, type ScenarioView } from './scenarios';
 
 /** 食事の量 */
 export { getMeal, nextMeal, setMeal } from './meals';

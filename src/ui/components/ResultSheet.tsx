@@ -1,7 +1,8 @@
 import { BottomSheet } from './BottomSheet';
 import { Sprite } from '../art/Sprite';
 import type { SpriteId } from '../art/registry';
-import { closeResult, pendingLog, playback, turnDelta } from '../store';
+import { getScenarioView } from '../../core';
+import { closeResult, game, pendingLog, playback, turnDelta } from '../store';
 
 const DELTA_ICON: Record<string, SpriteId> = { population: 'icon.population', food: 'icon.food', tools: 'icon.tools', wisdom: 'icon.wisdom' };
 
@@ -27,9 +28,10 @@ function DeltaRow() {
 export function ResultSheet() {
   const log = pendingLog.value;
   if (log.length === 0 || playback.value !== null) return null;
+  const s = game.value;
   return (
     <BottomSheet
-      title={turnDelta.value ? '今週のできごと' : 'できごと'}
+      title={turnDelta.value ? '今週のできごと' : s?.scenario && s.scenario.from === s.week ? getScenarioView(s)!.name : 'できごと'}
       footer={
         <button type="button" class="btn btn-primary btn-wide" onClick={closeResult}>
           つづける

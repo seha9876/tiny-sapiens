@@ -8,7 +8,7 @@ import { getLegendDef } from './legends';
 import { addMember } from './population';
 import { createRng, int } from './rng';
 import { newGame } from './setup';
-import type { GameState, LogEntry, ScenarioDef } from './types';
+import type { GameState, LogEntry, ScenarioDef, TurnResult } from './types';
 
 export function getScenarioDef(id: string | undefined): ScenarioDef | undefined {
   return SCENARIOS.find((d) => d.id === id);
@@ -75,6 +75,16 @@ export function checkScenario(s: GameState, log: LogEntry[]): void {
     s.pendingEvent = null;
     s.blessingOffer = [];
   }
+}
+
+/** 週の途中の操作（発明・盟約・洞窟など）で目標に届いたら、その場で達成にする */
+export function judgeScenario(r: TurnResult): TurnResult {
+  const def = getScenarioDef(r.state.scenario?.id);
+  if (!def || r.state.status !== 'playing' || def.goal.metric === 'survive' || progressOf(r.state, def) < def.goal.target) return r;
+  const state = structuredClone(r.state);
+  const log = [...r.log];
+  checkScenario(state, log);
+  return { state, log };
 }
 
 export interface ScenarioView {

@@ -1,6 +1,6 @@
 // バックアップ: このゲームのデータを 1 つの文字列（JSON）に書き出し、読み込む。
 import { META_KEY } from './meta';
-import { parseSave, SAVE_KEY } from './save';
+import { parseSave, SAVE_KEY, SIDE_SAVE_KEY } from './save';
 import { SETTINGS_KEY } from './settings';
 
 const APP = 'tiny-sapiens';
@@ -8,7 +8,7 @@ const FORMAT = 1;
 /** 読み込むファイルの大きさの上限（文字数） */
 export const MAX_BACKUP_LENGTH = 4_000_000;
 
-const KEYS = { save: SAVE_KEY, meta: META_KEY, settings: SETTINGS_KEY } as const;
+const KEYS = { save: SAVE_KEY, side: SIDE_SAVE_KEY, meta: META_KEY, settings: SETTINGS_KEY } as const;
 type Part = keyof typeof KEYS;
 const PARTS = Object.keys(KEYS) as Part[];
 
@@ -43,7 +43,7 @@ export function importBackup(text: string): ImportResult {
   if (!isRecord(raw) || raw.app !== APP || !isRecord(raw.data)) return bad;
   if (raw.format !== FORMAT) return { ok: false, reason: '新しい版で作られたバックアップなので、読み込めません。' };
   const data = raw.data;
-  if (data.save !== undefined && parseSave(data.save) === null) return { ok: false, reason: 'セーブデータがこわれているので、読み込めません。' };
+  if ([data.save, data.side].some((d) => d !== undefined && parseSave(d) === null)) return { ok: false, reason: 'セーブデータがこわれているので、読み込めません。' };
   if ((data.meta !== undefined && !isRecord(data.meta)) || (data.settings !== undefined && !isRecord(data.settings))) return bad;
 
   let before: (string | null)[] = [];

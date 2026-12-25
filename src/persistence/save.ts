@@ -3,6 +3,11 @@ import { upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgrade
 /** このゲームが localStorage に書くキーはすべてこの接頭辞で始める */
 export const STORAGE_PREFIX = 'tiny-sapiens/';
 export const SAVE_KEY = `${STORAGE_PREFIX}save/v1`;
+/** シナリオと「今日の部族」のセーブ。ふだんの部族とは別に残す（SPEC §34） */
+export const SIDE_SAVE_KEY = `${STORAGE_PREFIX}save/side`;
+export type SaveSlot = 'main' | 'side';
+const SLOT_KEYS: Record<SaveSlot, string> = { main: SAVE_KEY, side: SIDE_SAVE_KEY };
+export const slotOf = (state: Pick<GameState, 'scenario' | 'daily'>): SaveSlot => (state.scenario || state.daily ? 'side' : 'main');
 export const CURRENT_SAVE_VERSION = 10;
 
 export interface SaveData {
@@ -72,11 +77,11 @@ export function parseSave(raw: unknown): GameState | null {
   }
 }
 
-export function loadGame(): GameState | null {
+export function loadGame(slot: SaveSlot = 'main'): GameState | null {
   const storage = getStorage();
   if (!storage) return null;
   try {
-    const text = storage.getItem(SAVE_KEY);
+    const text = storage.getItem(SLOT_KEYS[slot]);
     if (!text) return null;
     return upgrade(JSON.parse(text))?.state ?? null;
   } catch {
@@ -89,16 +94,16 @@ export function saveGame(state: GameState): boolean {
   if (!storage) return false;
   try {
     const data: SaveData = { version: CURRENT_SAVE_VERSION, savedAt: Date.now(), state };
-    storage.setItem(SAVE_KEY, JSON.stringify(data));
+    storage.setItem(SLOT_KEYS[slotOf(state)], JSON.stringify(data));
     return true;
   } catch {
     return false;
   }
 }
 
-export function clearSave(): void {
+export function clearSave(slot: SaveSlot = 'main'): void {
   try {
-    getStorage()?.removeItem(SAVE_KEY);
+    getStorage()?.removeItem(SLOT_KEYS[slot]);
   } catch {
     // 無視する
   }

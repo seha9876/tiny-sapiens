@@ -20,7 +20,7 @@ export function ScenarioEnd({ s }: { s: GameState }) {
       <p class="end-sub">「{v.name}」 {v.goalText}</p>
       <div class="scenario-stars"><Stars n={v.stars} /></div>
       <ul class="scenario-rules">
-        {v.starTexts.map((t, i) => <li key={t} class={v.stars >= 3 - i ? 'on' : ''}>★{3 - i} {t}</li>)}
+        {v.starTexts.map((t, i) => <li key={t} class={v.stars >= 3 - i ? 'on' : ''}>★{3 - i}： {t}</li>)}
       </ul>
       {review ? (
         <p class="end-review">

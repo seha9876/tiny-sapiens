@@ -1,6 +1,6 @@
 import type { PlaybackSpeed } from '../../persistence/settings';
 import { playSound } from '../audio/sound';
-import { settings, settingsSheetOpen, updateSettings } from '../store';
+import { leaveToTitle, screen, settings, settingsSheetOpen, updateSettings } from '../store';
 import { BackupBox } from './BackupBox';
 import { BottomSheet } from './BottomSheet';
 
@@ -66,6 +66,15 @@ export function SettingsSheet() {
           ))}
         </div>
       </div>
+      {screen.value === 'game' ? (
+        <div class="setting-row">
+          <span class="setting-quit">
+            タイトルへもどる
+            <small>いまの部族は、つづきから遊べます</small>
+          </span>
+          <button type="button" class="btn" onClick={leaveToTitle}>もどる</button>
+        </div>
+      ) : null}
       <BackupBox />
     </BottomSheet>
   );

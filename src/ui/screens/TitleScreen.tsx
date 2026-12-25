@@ -21,6 +21,7 @@ import {
   newGame,
   saveExists,
   settingsSheetOpen,
+  sideSave,
   scenarioSheetOpen,
   todayKey,
 } from '../store';
@@ -34,6 +35,7 @@ export function TitleScreen() {
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [seedText, setSeedText] = useState('');
   const has = saveExists.value;
+  const side = sideSave.value;
   const difficulties = listDifficulties();
   const { achievements, best } = meta.value;
   const unlockedCount = listAchievements().filter((a) => achievements[a.id] !== undefined).length;
@@ -46,7 +48,7 @@ export function TitleScreen() {
   const today = todayKey();
   const todayBest = meta.value.daily[today];
   const start = (mode: 'new' | 'daily') => (mode === 'daily' ? newDailyGame() : newGame(difficulty, seedText, origin, trials));
-  const request = (mode: 'new' | 'daily') => (has ? setConfirming(mode) : start(mode));
+  const request = (mode: 'new' | 'daily') => ((mode === 'daily' ? side : has) ? setConfirming(mode) : start(mode));
 
   return (
     <div class="title-screen">
@@ -70,8 +72,13 @@ export function TitleScreen() {
       <h1 class="title-logo">tiny sapiens</h1>
       <p class="title-sub">ちいさな部族を、新石器時代へ。</p>
       {has ? (
-        <button type="button" class="btn btn-primary btn-big title-continue" onClick={continueGame}>
+        <button type="button" class="btn btn-primary btn-big title-continue" onClick={() => continueGame()}>
           つづきから
+        </button>
+      ) : null}
+      {side ? (
+        <button type="button" class={`btn title-side ${has ? '' : 'btn-primary'}`} onClick={() => continueGame('side')}>
+          {side} のつづき
         </button>
       ) : null}
       <section class="title-setup" aria-label="あたらしいゲームの設定">
@@ -109,7 +116,7 @@ export function TitleScreen() {
         </details>
       </section>
       <div class="title-actions">
-        <button type="button" class={`btn btn-big ${has ? '' : 'btn-primary'}`} onClick={() => request('new')}>
+        <button type="button" class={`btn btn-big ${has || side ? '' : 'btn-primary'}`} onClick={() => request('new')}>
           はじめから
         </button>
         <button type="button" class="btn btn-daily" onClick={() => request('daily')}>
@@ -148,7 +155,7 @@ export function TitleScreen() {
         </button>
       </div>
       <p class="title-note">データはこの端末のブラウザにだけ保存されます。</p>
-      {has ? (
+      {has || side ? (
         <button type="button" class="btn-text" onClick={() => setConfirmingDelete(true)}>
           セーブデータを消す
         </button>
@@ -159,8 +166,8 @@ export function TitleScreen() {
       <ScenarioSheet />
       {confirming ? (
         <ConfirmDialog
-          message="いまのセーブデータは消えます。はじめからにしますか？"
-          confirmLabel="はじめから"
+          message={confirming === 'daily' ? `「${side}」のつづきは消えます。はじめますか？` : 'いまのセーブデータは消えます。はじめからにしますか？'}
+          confirmLabel="はじめる"
           onCancel={() => setConfirming(null)}
           onConfirm={() => {
             setConfirming(null);

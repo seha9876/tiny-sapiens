@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { getDifficultyDef, listScenarios } from '../../core';
 import { Sprite } from '../art/Sprite';
 import type { SpriteId } from '../art/registry';
-import { meta, newScenarioGame, saveExists, scenarioSheetOpen } from '../store';
+import { meta, newScenarioGame, scenarioSheetOpen, sideSave } from '../store';
 import { BottomSheet } from './BottomSheet';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -26,7 +26,7 @@ export function ScenarioSheet() {
         <ul class="scenario-list">
           {listScenarios(meta.value.scenarios).map((x) => (
             <li key={x.id}>
-              <button type="button" class="scenario-item" onClick={() => (saveExists.value ? setAsking(x.id) : newScenarioGame(x.id))}>
+              <button type="button" class="scenario-item" onClick={() => (sideSave.value ? setAsking(x.id) : newScenarioGame(x.id))}>
                 <Sprite id={ICONS[x.id] ?? 'icon.quest'} size={52} />
                 <span class="scenario-text">
                   <span class="scenario-head"><b>{x.name}</b><Stars n={x.best} /></span>
@@ -41,7 +41,7 @@ export function ScenarioSheet() {
       </BottomSheet>
       {asking ? (
         <ConfirmDialog
-          message="いまのセーブデータは消えます。シナリオをはじめますか？"
+          message={`「${sideSave.value}」のつづきは消えます。はじめますか？`}
           confirmLabel="はじめる"
           onCancel={() => setAsking(null)}
           onConfirm={() => {

@@ -41,6 +41,7 @@ import {
   newGame as createGame,
   newScenario as createScenario,
   getScenarioView,
+  judgeScenario,
   research,
   resolveEvent,
   setNamedJob as setNamedJobCore,
@@ -66,7 +67,7 @@ import {
 import { loadSettings, saveSettings, type Settings } from '../persistence/settings';
 import { playSound, setSoundOptions, type SoundId } from './audio/sound';
 import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, recordScenario, setKeepsake, unlockAchievements, type Meta } from '../persistence/meta';
-import { clearAllData, clearSave, loadGame, saveGame } from '../persistence/save';
+import { clearAllData, clearSave, loadGame, saveGame, slotOf, type SaveSlot } from '../persistence/save';
 
 export type Screen = 'title' | 'game' | 'end';
 export type CommandKey = Exclude<keyof Assignments, 'rest'>;
@@ -101,6 +102,21 @@ export const settings = signal<Settings>(loadSettings());
 setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
 /** タイトル画面が「つづきから」を出すかどうか */
 export const saveExists = signal(loadGame() !== null);
+/** シナリオ・今日の部族の途中のセーブの名前（なければ null） */
+export const sideSave = signal<string | null>(readSideSave());
+
+function readSideSave(): string | null {
+  const s = loadGame('side');
+  if (!s) return null;
+  return getScenarioView(s)?.name ?? `今日の部族（${s.daily ?? ''}）`;
+}
+
+/** 保存されているセーブがあるかを、読みなおす */
+function refreshSaves() {
+  saveExists.value = loadGame() !== null;
+  sideSave.value = readSideSave();
+}
+
 /** セーブとは別に残す記録（解除した実績・難易度ごとの最高点） */
 export const meta = signal<Meta>(loadMeta());
 export interface Toast {
@@ -149,7 +165,8 @@ function resetDraft(state: GameState, from: Assignments = state.lastAssignments)
 function commit(state: GameState) {
   game.value = state;
   saveGame(state);
-  saveExists.value = true;
+  if (slotOf(state) === 'main') saveExists.value = true;
+  else sideSave.value ??= readSideSave();
 }
 
 function showOrFinish(log: LogEntry[]) {
@@ -200,7 +217,8 @@ export async function copyText(text: string): Promise<boolean> {
 }
 
 /** 結果を反映する。sound は、演出を出さないとき（または演出のない操作）に鳴らす音 */
-function apply(result: TurnResult, options: { sound?: SoundId; delta?: boolean } = {}) {
+function apply(raw: TurnResult, options: { sound?: SoundId; delta?: boolean } = {}) {
+  const result = judgeScenario(raw);
   const prev = game.value;
   turnDelta.value = options.delta && prev ? summarizeTurn(prev, result.state) : null;
   commit(result.state);
@@ -236,7 +254,15 @@ export const scenarioSheetOpen = signal(false);
 
 export function newScenarioGame(id: string) {
   scenarioSheetOpen.value = false;
-  start(createScenario(id));
+  const state = createScenario(id);
+  start(state);
+  // はじまりの物語と目標を、最初に見せる
+  const v = getScenarioView(state)!;
+  pendingLog.value = [
+    { tone: 'event', text: v.story },
+    { tone: 'good', text: `目標: ${v.weeksLeft} 週のうちに、${v.goalText}` },
+    { tone: 'info', text: `★3： ${v.starTexts[0]} ／ ★2： ${v.starTexts[1]}` },
+  ];
 }
 
 /** 今日の日付（端末の時刻で YYYY-MM-DD） */
@@ -254,7 +280,9 @@ export function newDailyGame() {
 
 function start(state: GameState) {
   newBest.value = false;
-  clearSave();
+  clearSave(slotOf(state));
+  sideSave.value = readSideSave();
+  turnDelta.value = null;
   pendingLog.value = [];
   playback.value = null;
   closeSheets();
@@ -268,10 +296,10 @@ function start(state: GameState) {
   else playSound('season');
 }
 
-export function continueGame() {
-  const state = loadGame();
+export function continueGame(slot: SaveSlot = 'main') {
+  const state = loadGame(slot);
   if (!state) {
-    saveExists.value = false;
+    refreshSaves();
     return;
   }
   game.value = state;
@@ -428,7 +456,6 @@ export function doSetHuntTarget(target: 'prey' | 'legend') {
   }
 }
 
-/** 狩りの構えを変える。自動セーブする */
 /** 食事の量を、次のものに変える */
 export function doCycleMeal() {
   const s = game.value;
@@ -437,6 +464,7 @@ export function doCycleMeal() {
   playSound('select');
 }
 
+/** 狩りの構えを変える。自動セーブする */
 export function doSetHuntStance(id: HuntStanceId) {
   const s = game.value;
   if (!s) return;
@@ -462,7 +490,6 @@ export function doResearch(id: InventionId) {
   apply(research(s, id), { sound: 'research' });
 }
 
-/** 部族と index 番目の申し出で交易する（ログが短いので演出は出さず、結果シートだけ） */
 export function doImproveWarmth() {
   const s = game.value;
   if (!s) return;
@@ -470,6 +497,7 @@ export function doImproveWarmth() {
   apply(improveWarmth(s), { sound: 'research' });
 }
 
+/** 部族と index 番目の申し出で交易する（ログが短いので演出は出さず、結果シートだけ） */
 export function doTrade(tribeId: TribeId, index: number) {
   const s = game.value;
   if (!s) return;
@@ -534,7 +562,7 @@ export function reloadAll() {
   settings.value = loadSettings();
   setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
   toasts.value = [];
-  saveExists.value = loadGame() !== null;
+  refreshSaves();
   game.value = null;
   pendingLog.value = [];
   playback.value = null;
@@ -549,7 +577,7 @@ export function deleteAllData() {
   settings.value = loadSettings();
   setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
   toasts.value = [];
-  saveExists.value = false;
+  refreshSaves();
   game.value = null;
   pendingLog.value = [];
   playback.value = null;
@@ -565,10 +593,15 @@ export function doContinueAfterVictory() {
 
 /** 終了画面から: セーブを消してタイトルへ */
 export function backToTitle() {
-  chronicleSheetOpen.value = false;
-  tribesSheetOpen.value = false;
-  clearSave();
-  saveExists.value = false;
+  if (game.value) clearSave(slotOf(game.value));
+  leaveToTitle();
+}
+
+/** 遊んでいる途中で、セーブを残したままタイトルへ */
+export function leaveToTitle() {
+  closeSheets();
+  settingsSheetOpen.value = false;
+  refreshSaves();
   game.value = null;
   pendingLog.value = [];
   playback.value = null;

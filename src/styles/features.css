@@ -467,3 +467,8 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
   .status-materials .danger-badge { padding-inline: 5px; font-size: 0.68rem; }
   .status-links .chronicle-btn { min-width: 40px; }
 }
+.setting-quit { display: flex; flex-direction: column; min-width: 0; }
+.setting-quit small { font-weight: 400; color: var(--ink-soft); }
+.setting-quit + .btn { flex: none; width: auto; }
+.title-side { width: 100%; margin: 8px 0; }
+.end-sub { text-wrap: balance; }
