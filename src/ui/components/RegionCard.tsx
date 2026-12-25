@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
-import type { RegionInfo } from '../../core';
+import { getCalendar, type RegionInfo } from '../../core';
 import { Sprite } from '../art/Sprite';
+import { game } from '../store';
 import { stars } from './helpers';
 
 interface Props {
@@ -10,8 +11,10 @@ interface Props {
 
 /** 土地の情報: 実り・危険度・出会う獲物 */
 export function RegionCard({ info, children }: Props) {
+  const season = game.value ? getCalendar(game.value.week).season : 'spring';
   return (
     <div class={`region-card region-${info.danger}`}>
+      <div class="region-view"><Sprite id="bg.land" variant={`${season}:${info.id}`} width="100%" height="100%" /></div>
       <div class="region-head">
         <span class="region-name">{info.name}</span>
         <span class="region-badges">

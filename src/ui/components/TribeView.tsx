@@ -33,7 +33,7 @@ export function TribeView() {
 
   return (
     <section class="tribe" aria-label="部族">
-      <Sprite id={`bg.${season}`} width="100%" height="100%" class="tribe-bg" />
+      <Sprite id="bg.land" variant={`${season}:${s.region.id}`} width="100%" height="100%" class="tribe-bg" />
       <div class="tribe-prey">
         {s.legend ? (
           <span class="tribe-legend"><Sprite id={`legend.${s.legend.id}`} size={100} title={`伝説の獣「${getLegendDef(s.legend.id).name}」`} /></span>

@@ -1,4 +1,4 @@
-import type { GameState } from '../../core';
+import { getCalendar, type GameState } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { MemberSprite } from './MemberSprite';
 
@@ -10,7 +10,7 @@ export function FamilyPhoto({ s }: { s: GameState }) {
   const list = [...s.members].sort((a, b) => Number(!!a.named) - Number(!!b.named));
   return (
     <figure class="family">
-      <Sprite id="bg.summer" width="100%" height="100%" class="family-bg" />
+      <Sprite id="bg.land" variant={`${getCalendar(s.week).season}:${s.region.id}`} width="100%" height="100%" class="family-bg" />
       <div class="family-people">
         {list.map((m) => (
           <span key={m.id} class="family-member">
