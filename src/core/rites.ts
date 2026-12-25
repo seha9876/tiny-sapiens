@@ -1,0 +1,63 @@
+// 季節の行事（SPEC §26）。食料を使って、しばらく続く力を得る。
+import { BALANCE } from '../data/balance';
+import { RITES } from '../data/rites';
+import { getCalendar } from './calendar';
+import { record } from './chronicle';
+import type { GameState, RiteDef, TurnResult } from './types';
+
+/** 季節の通し番号 */
+const period = (week: number) => Math.floor(week / BALANCE.calendar.weeksPerSeason);
+
+export function riteCost(state: Pick<GameState, 'members'>): number {
+  return Math.ceil(BALANCE.rite.base + BALANCE.rite.perMember * state.members.length);
+}
+
+/** いま続いている行事 */
+export function activeRite(state: Pick<GameState, 'rite' | 'week'>): RiteDef | undefined {
+  const r = state.rite;
+  return r && state.week < r.until ? RITES.find((d) => d.id === r.id) : undefined;
+}
+
+export interface RiteView {
+  cost: number;
+  /** 続いている行事と、あと何週か */
+  active: { name: string; effect: string; weeksLeft: number } | null;
+  /** 今の季節に開けるもの */
+  options: { id: string; name: string; description: string; effect: string }[];
+  weeks: number;
+  ok: boolean;
+  reason?: string;
+}
+
+export function getRiteView(state: GameState): RiteView {
+  const season = getCalendar(state.week).season;
+  const cost = riteCost(state);
+  const now = activeRite(state);
+  const reason = state.status !== 'playing' ? 'ゲームは終わっている'
+    : state.rite && period(state.rite.heldWeek) === period(state.week) ? 'この季節は、もう開いた'
+    : state.food < cost ? `食料が ${cost} 必要`
+    : undefined;
+  return {
+    cost,
+    active: now ? { name: now.name, effect: now.effect, weeksLeft: state.rite!.until - state.week } : null,
+    options: RITES.filter((d) => d.season === season).map(({ id, name, description, effect }) => ({ id, name, description, effect })),
+    weeks: BALANCE.rite.weeks,
+    ok: reason === undefined,
+    reason,
+  };
+}
+
+/** 行事を開く。前の季節の行事が続いていれば、新しいものに変わる */
+export function holdRite(state: GameState, id: string): TurnResult {
+  const view = getRiteView(state);
+  const def = view.options.find((d) => d.id === id);
+  if (!def || !view.ok) return { state, log: [] };
+  const s = structuredClone(state);
+  s.food -= view.cost;
+  s.rite = { id, heldWeek: s.week, until: s.week + BALANCE.rite.weeks };
+  record(s, 'event', `「${def.name}」を開いた。`);
+  return {
+    state: s,
+    log: [{ tone: 'good', text: `「${def.name}」を開いた！（食料 -${view.cost}）${def.description}（${BALANCE.rite.weeks} 週のあいだ、${def.effect}）` }],
+  };
+}

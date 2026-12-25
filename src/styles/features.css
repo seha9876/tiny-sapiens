@@ -212,3 +212,12 @@ body, .app { overflow-x: clip; }
 .backup-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .backup-pick:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
 .backup .backup-message { color: var(--accent-ink); font-weight: 700; }
+
+/* 季節の行事 */
+.rites { margin-bottom: 14px; }
+.rites .sheet-h { margin-top: 0; }
+.rites .sheet-h small { margin-left: 4px; font-size: 0.74rem; font-weight: 600; color: var(--ink-soft); }
+.rite-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rite-list .choice { padding: 8px 10px; }
+.rite-active { margin: 0 0 8px; padding: 6px 12px; border-radius: 12px; background: #fff0c2; font-size: 0.88rem; font-weight: 700; }
+.rite-cost { display: block; margin-top: 6px; color: var(--ink-soft); font-weight: 700; text-align: center; }

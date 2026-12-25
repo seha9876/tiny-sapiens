@@ -37,6 +37,7 @@ import {
   trade,
   giveGift,
   holdAlliance,
+  holdRite,
   continueAfterVictory,
   inEpilogue,
   makePact,
@@ -263,6 +264,13 @@ export function autoAssign() {
   if (!s) return;
   draft.value = suggestAssignments(s);
   playSound('select');
+}
+
+export function doHoldRite(id: string) {
+  const s = game.value;
+  if (!s) return;
+  campSheetOpen.value = false;
+  apply(holdRite(s, id), { sound: 'quest' });
 }
 
 export function doBuild(id: StructureId) {

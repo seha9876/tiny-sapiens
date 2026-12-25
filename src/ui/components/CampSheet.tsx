@@ -1,6 +1,6 @@
-import { getBlessingDef, getCampView, getLegendDef, getOriginDef, getTrialDefs } from '../../core';
+import { getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
 import { Sprite } from '../art/Sprite';
-import { campSheetOpen, doBuild, game } from '../store';
+import { campSheetOpen, doBuild, doHoldRite, game } from '../store';
 import { BottomSheet } from './BottomSheet';
 
 /** 野営地（SPEC §14）。設備を築く。授かった加護・戦利品・起源もここで見られる */
@@ -10,6 +10,7 @@ export function CampSheet() {
   const close = () => (campSheetOpen.value = false);
   const camp = getCampView(s);
   const origin = getOriginDef(s.origin);
+  const rite = getRiteView(s);
   return (
     <BottomSheet
       title={`野営地（設備 ${camp.used} / ${camp.slots}）`}
@@ -20,6 +21,20 @@ export function CampSheet() {
         </button>
       }
     >
+      <section class="rites" aria-label="季節の行事">
+        <h3 class="sheet-h">季節の行事 <small>季節に 1 回・{rite.weeks} 週つづく</small></h3>
+        {rite.active ? <p class="rite-active">「{rite.active.name}」 {rite.active.effect}（あと {rite.active.weeksLeft} 週）</p> : null}
+        <div class="rite-list">
+          {rite.options.map((r) => (
+            <button type="button" key={r.id} class={`choice${rite.ok ? '' : ' choice-off'}`} disabled={!rite.ok} onClick={() => doHoldRite(r.id)}>
+              <span class="choice-label">{r.name}</span>
+              <small class="choice-hint">{r.effect}</small>
+            </button>
+          ))}
+        </div>
+        <small class="rite-cost">{rite.ok ? `食料 ${rite.cost} を使う` : rite.reason}</small>
+      </section>
+      <h3 class="sheet-h">設備</h3>
       <p class="sheet-note">設備は今の土地でだけ使えます。移住すると、道具と素材の半分だけ持っていけます。</p>
       <ul class="camp-list">
         {camp.structures.map((x) => (

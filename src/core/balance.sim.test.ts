@@ -19,6 +19,7 @@ import { setNamedJob } from './named';
 import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
 import { newGame } from './setup';
+import { getRiteView, holdRite } from './rites';
 import { giveGift, holdAlliance, makePact, raidWinChance, unmetTribes } from './tribes';
 import { advanceTurn } from './turn';
 import type { Assignments, Difficulty, HuntStanceId, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
@@ -182,6 +183,9 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
     if (s.status !== 'playing') break;
     if (features) {
       s = buildCamp(takeBlessing(s));
+      // 食料に余裕があれば、その季節の行事を開く
+      const rite = getRiteView(s);
+      if (rite.ok && s.food > rite.cost * 4) s = holdRite(s, rite.options[1]!.id).state;
       // 食料に余裕があれば伝説の獣に挑む
       if (s.legend) s = setHuntTarget(s, strat === thoughtful && s.food > computeConsumption(s) * 4 && s.members.length >= 9 ? 'legend' : 'prey');
     }

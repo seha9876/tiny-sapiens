@@ -131,6 +131,8 @@ export const BALANCE = {
   /** 土地の危険度の目安。獲物の (ケガ率 + 死亡率 × fatalWeight) の加重平均がこの値以上なら「注意」「危険」 */
   danger: { fatalWeight: 4, caution: 0.07, danger: 0.16 },
   event: { chance: 0.37 },
+  /** 季節の行事（SPEC §26）。食料 base + perMember × 人数で、weeks 週つづく */
+  rite: { base: 5, perMember: 1.5, weeks: 6 },
   /** 勝ったあとの物語（SPEC §25）。勝ってから冬を 1 回越えるごとに、採集と狩猟の実りに yieldPerWinter を、腐敗に rotPerWinter を掛ける */
   epilogue: { yieldPerWinter: 0.78, rotPerWinter: 1.2 },
   /** 長老の助言を出す目安（SPEC §24）。fatal は狩人 1 人あたりの死亡の確率で、人手不足なら少しでもあれば言う */

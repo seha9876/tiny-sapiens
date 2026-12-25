@@ -32,6 +32,9 @@ export { getAdvice, reviewDefeat, getNextGoals, type Advice, type Goal } from '.
 /** 勝ったあとの物語 */
 export { canContinue, continueAfterVictory, getEpilogueView, inEpilogue, type EpilogueView } from './epilogue';
 
+/** 季節の行事 */
+export { getRiteView, holdRite, type RiteView } from './rites';
+
 /** 移住。canMigrate は移住先の候補があるか。migrate(state, index) で候補の土地へ、discardMigrationOptions で見送り */
 export { migrate, canMigrate, discardMigrationOptions } from './migration';
 
