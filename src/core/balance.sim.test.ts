@@ -29,7 +29,7 @@ import { getRiteView, holdRite } from './rites';
 import { RAID_APPROACHES } from '../data/raids';
 import { raidTacticMult, giveGift, holdAlliance, makePact, raidWinChance, unmetTribes } from './tribes';
 import { advanceTurn } from './turn';
-import type { Assignments, Difficulty, HuntStanceId, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
+import type { Assignments, Difficulty, HuntStanceId, OriginId, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
 
 type Strategy = (s: GameState) => Assignments;
 
@@ -180,7 +180,7 @@ function doDiplomacy(state: GameState): GameState {
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480, choose = pickRegion, want: Researcher = cheapest, features = true) {
   // SIM_TRIALS に試練の id をカンマ区切りで渡すと、重ねた結果を見られる
-  let s = newGame(seed, difficulty, { trials: (env.SIM_TRIALS ?? '').split(',') as TrialId[] });
+  let s = newGame(seed, difficulty, { origin: (env.SIM_ORIGIN || undefined) as OriginId | undefined, trials: (env.SIM_TRIALS ?? '').split(',') as TrialId[] });
   // SIM_STANCE で狩りの構えを固定できる
   if (env.SIM_STANCE) s = setHuntStance(s, env.SIM_STANCE as HuntStanceId);
   for (let i = 0; i < turns && s.status === 'playing'; i++) {

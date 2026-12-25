@@ -1,6 +1,7 @@
 // 実績（SPEC §12.3）。判定は純粋関数で、解除の記録（meta）は persistence が持つ。
 import { ACHIEVEMENTS, type AchievementDef } from '../data/achievements';
 import { BALANCE } from '../data/balance';
+import { SCENARIOS } from '../data/scenarios';
 import { TRIALS } from '../data/trials';
 import { getActiveBonds } from './blessings';
 import { getScenarioView } from './scenarios';
@@ -21,8 +22,8 @@ export function wintersSurvived(state: Pick<GameState, 'week' | 'status' | 'memb
   return state.status === 'lost' && state.members.length === 0 && state.week % year === 0 ? Math.max(0, n - 1) : n;
 }
 
-/** いまの state で満たしている実績すべて（解除済みかどうかは見ない）。codexPercent は遊びをまたいだ図鑑の埋まり具合 */
-export function checkAchievements(state: GameState, codexPercent = 0): AchievementId[] {
+/** いまの state で満たしている実績すべて（解除済みかどうかは見ない）。codexPercent は図鑑の埋まり具合、scenariosDone は達成したシナリオの数（どちらも遊びをまたぐ） */
+export function checkAchievements(state: GameState, codexPercent = 0, scenariosDone = 0): AchievementId[] {
   const k = state.stats.kills;
   const st = state.stats;
   // シナリオは、はじまりが違うので、勝ち方と越えた冬の数の実績には数えない
@@ -63,6 +64,7 @@ export function checkAchievements(state: GameState, codexPercent = 0): Achieveme
     codex_all: codexPercent >= 100,
     scenario_one: !!scenario && state.status === 'won',
     scenario_star: !!scenario && state.status === 'won' && scenario.stars === 3,
+    scenario_all: scenariosDone >= SCENARIOS.length,
     cave_deep: (st.deepestCave ?? 0) >= BALANCE.cave.maxDepth,
     bonded: getActiveBonds(state).length >= 2,
     opportunist: (st.opportunities ?? 0) >= 12,

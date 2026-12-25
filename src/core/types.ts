@@ -60,7 +60,7 @@ export type WinterKind = 'mild' | 'normal' | 'snowy' | 'bitter' | 'beasts';
 /** 伝説の獣（SPEC §18） */
 export type LegendId = 'white_mammoth' | 'one_eye_tiger' | 'mountain_bear' | 'great_antler' | 'mist_wolf' | 'stone_back';
 /** 部族の起源（SPEC §19） */
-export type OriginId = 'wanderers' | 'hunters' | 'forest' | 'river' | 'sages' | 'wolf_friends' | 'last_two';
+export type OriginId = 'wanderers' | 'hunters' | 'forest' | 'river' | 'sages' | 'wolf_friends' | 'last_two' | 'cave_folk' | 'fire_circle';
 /** 近くの部族（SPEC §4.4） */
 export type TribeId = 'river_folk' | 'stone_clan' | 'wolf_fang' | 'shell_traders';
 /** 部族の気質: 友好・用心深い・好戦的・商い好き */
@@ -162,6 +162,7 @@ export type AchievementId =
   | 'cave_deep'
   | 'scenario_one'
   | 'scenario_star'
+  | 'scenario_all'
   | 'bonded'
   | 'opportunist'
   | 'spear_perfect'
@@ -927,6 +928,8 @@ export interface OriginDef extends EffectSource {
   flags?: string[];
   /** true なら水辺の土地からはじまる */
   water?: boolean;
+  /** true なら、すべての部族とはじめから知りあい */
+  knowsTribes?: boolean;
   /** スコアの倍率（なければ 1） */
   score?: number;
 }

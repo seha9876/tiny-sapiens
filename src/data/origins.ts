@@ -31,4 +31,14 @@ export const ORIGINS: OriginDef[] = [
     id: 'last_two', name: 'さいごのふたり', description: '残されたのは、たったふたり。それでも、火は消えていない。', effect: '大人 2 人だけ・食料 +10・得点 ×1.5',
     unlock: 'win_village', adults: 2, elders: 0, children: 0, food: 10, score: 1.5,
   },
+  {
+    id: 'cave_folk', name: '洞窟の民', description: '岩の奥でくらしてきた。嵐も雪もこわくないが、日の光の下の実には、くわしくない。', effect: '天候の害 ×0.75・道具 +2・骨 2 つ・採集 ×0.94',
+    unlock: 'scenario_star', tools: 2, materials: { bone: 2 },
+    modifiers: [{ target: 'weatherDamage', mult: 0.75 }, { target: 'gather', mult: 0.94 }],
+  },
+  {
+    id: 'fire_circle', name: '火をかこむ民', description: '旅の者をもてなし、遠くの友を大事にする。武器をとるのは、すきではない。', effect: '4 つの部族と、はじめから知りあい・狩猟の食料 ×0.92・守りの力 ×0.8',
+    unlock: 'scenario_all', knowsTribes: true,
+    modifiers: [{ target: 'hunt', mult: 0.92 }, { target: 'raid', mult: 0.8 }],
+  },
 ];

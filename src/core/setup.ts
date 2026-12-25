@@ -1,5 +1,6 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
+import { TRIBES } from '../data/tribes';
 import { getCalendar } from './calendar';
 import { record } from './chronicle';
 import { getKeepsakeDef } from './keepsakes';
@@ -8,6 +9,7 @@ import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
 import { rollPrey, rollRegionOptions } from './hunting';
 import { getOriginDef } from './origins';
+import { newNeighbor } from './tribes';
 import { getTrialDefs } from './trials';
 import { startQuest } from './quests';
 import { createRng, int, pick } from './rng';
@@ -125,7 +127,7 @@ export function newGame(seed: number, difficulty: Difficulty = 'normal', options
     victory: null,
     stats: emptyStats(),
     lastAssignments: { gather: 0, hunt: 0, craft: 0, scout: 0, rest: 0 },
-    neighbors: [],
+    neighbors: origin.knowsTribes ? TRIBES.map((t) => newNeighbor(t, 0)) : [],
     pendingEvent: null,
     flags: [...(origin.flags ?? [])],
     chronicle: [],

@@ -73,11 +73,16 @@ export function removeNeighbor(state: GameState, id: TribeId): void {
 
 // ---------- 出会い ----------
 
+/** はじめて会ったときの、部族とのつきあい */
+export function newNeighbor(def: TribeDef, week: number): Neighbor {
+  return { id: def.id, relation: def.initialRelation, strength: def.strength, metWeek: week, lastTradePeriod: -1 };
+}
+
 /** まだ出会っていない部族からランダムに 1 つと出会う（なければ何もしない。乱数は 1 回） */
 export function meetTribe(state: GameState, rng: Rng, log: LogEntry[], scene: SceneKind): Neighbor | undefined {
   const def = pick(rng, unmetTribes(state));
   if (!def) return undefined;
-  const n: Neighbor = { id: def.id, relation: def.initialRelation, strength: def.strength, metWeek: state.week, lastTradePeriod: -1 };
+  const n = newNeighbor(def, state.week);
   state.neighbors.push(n);
   log.push({ tone: 'event', text: `${def.name}と出会った。「部族」から様子を見られる。`, scene });
   record(state, 'tribe', `${def.name}と出会った。`);

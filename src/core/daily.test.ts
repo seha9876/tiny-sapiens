@@ -13,7 +13,7 @@ describe('今日の部族', () => {
 
   it('1 年のうちに、どの起源もまんべんなく出て、試練の日は 4 割ほど', () => {
     const all = days.map(getDailySetup);
-    for (const o of ORIGINS) expect(all.filter((d) => d.origin === o.id).length, o.id).toBeGreaterThan(25);
+    for (const o of ORIGINS) expect(all.filter((d) => d.origin === o.id).length, o.id).toBeGreaterThan(20);
     const trials = all.filter((d) => d.trials.length > 0).length;
     expect(trials).toBeGreaterThan(105);
     expect(trials).toBeLessThan(190);

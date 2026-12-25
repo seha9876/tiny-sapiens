@@ -179,18 +179,17 @@ function showOrFinish(log: LogEntry[]) {
 function trackProgress(prev: GameState | null, state: GameState) {
   const before = meta.value.codex;
   meta.value = recordCodex(meta.value, collectCodex(state));
-  const unlocked = unlockAchievements(meta.value, checkAchievements(state, getCodexView(meta.value.codex).percent), Date.now());
+  const scenario = getScenarioView(state);
+  if (scenario && state.status === 'won') meta.value = recordScenario(meta.value, scenario.id, scenario.stars);
+  const done = Object.keys(meta.value.scenarios).length;
+  const unlocked = unlockAchievements(meta.value, checkAchievements(state, getCodexView(meta.value.codex).percent, done), Date.now());
   meta.value = unlocked.meta;
   const added: Toast[] = unlocked.added.map((id) => ({ key: id, kind: 'achievement', text: getAchievementDef(id)?.name ?? id }));
   // 始めたばかりの土地などは知らせない
   const names = prev ? newCodexNames(before, meta.value.codex) : [];
   if (names.length > 0) added.push({ key: `codex-${names.join()}`, kind: 'codex', text: names.length > 1 ? `${names[0]} ほか ${names.length - 1} 件` : names[0]! });
   if (added.length > 0) toasts.value = [...toasts.value, ...added];
-  const scenario = getScenarioView(state);
-  if (scenario) {
-    if (state.status === 'won') meta.value = recordScenario(meta.value, scenario.id, scenario.stars);
-    return;
-  }
+  if (scenario) return;
   // 勝ったあとの物語では、得点や歴代の記録を残さない（勝ったときに残してある）
   if (state.status !== 'playing' && prev?.status === 'playing' && !inEpilogue(state)) {
     meta.value = recordRun(meta.value, toRunRecord(state, Date.now()));

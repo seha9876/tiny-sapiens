@@ -8,6 +8,7 @@ import { getLegendDef } from './legends';
 import { addMember } from './population';
 import { createRng, int } from './rng';
 import { newGame } from './setup';
+import { newNeighbor } from './tribes';
 import type { GameState, LogEntry, ScenarioDef, TurnResult } from './types';
 
 export function getScenarioDef(id: string | undefined): ScenarioDef | undefined {
@@ -40,7 +41,7 @@ export function newScenario(id: string): GameState {
     const hp = p.legendHp ?? getLegendDef(p.legend).hp;
     s.legend = { id: p.legend, hp, maxHp: hp, leaveWeek: s.scenario.until };
   }
-  s.neighbors = TRIBES.filter((t) => p.neighbors?.includes(t.id)).map((t) => ({ id: t.id, relation: t.initialRelation, strength: t.strength, metWeek: s.week, lastTradePeriod: -1 }));
+  s.neighbors = TRIBES.filter((t) => p.neighbors?.includes(t.id)).map((t) => newNeighbor(t, s.week));
   s.stats.peakPopulation = s.members.length;
   s.history = [{ week: s.week, population: s.members.length, food: Math.round(s.food) }];
   s.chronicle = [{ week: s.week, kind: 'founding', text: `「${def.name}」— ${def.story}` }];
