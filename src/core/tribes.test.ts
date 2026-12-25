@@ -39,7 +39,7 @@ const def = (id: string) => EVENTS.find((e) => e.id === id)!;
 const a0 = (s: GameState) => headcounts(s, clampAssignments(s, none));
 
 describe('出会い', () => {
-  it('偵察の候補が出たとき、まだ出会っていない部族と 50% で出会う', () => {
+  it('偵察の候補が出たとき、まだ出会っていない部族と 80% で出会う', () => {
     let met = 0;
     const N = 400;
     for (let seed = 1; seed <= N; seed++) {
@@ -59,8 +59,8 @@ describe('出会い', () => {
       expect(log[0]!.text).toContain(`${d.name}と出会った`);
       expect(s.chronicle[s.chronicle.length - 1]).toEqual({ week: 0, kind: 'tribe', text: `${d.name}と出会った。` });
     }
-    expect(met / N).toBeGreaterThan(0.42);
-    expect(met / N).toBeLessThan(0.58);
+    expect(met / N).toBeGreaterThan(0.72);
+    expect(met / N).toBeLessThan(0.88);
   });
 
   it('全部の部族に出会っていたら、何も起きず乱数も使わない', () => {
@@ -94,8 +94,8 @@ describe('出会い', () => {
         expect(r.log.some((e) => e.text.includes('と出会った') && e.scene === 'scout')).toBe(true);
       } else notMet += 1;
     }
-    expect(met).toBeGreaterThan(60);
-    expect(notMet).toBeGreaterThan(60);
+    expect(met).toBeGreaterThan(130);
+    expect(notMet).toBeGreaterThan(15);
     // 候補が出ない偵察では出会わない
     for (let seed = 1; seed <= 50; seed++) {
       const r = advanceTurnWith(base(seed), { ...none, scout: 1 }, { events: false });
@@ -115,8 +115,8 @@ describe('出会い', () => {
       expect(s.migrationOptions.length).toBe(3);
       if (s.neighbors.length > 0) met += 1;
     }
-    expect(met).toBeGreaterThan(60);
-    expect(met).toBeLessThan(140);
+    expect(met).toBeGreaterThan(130);
+    expect(met).toBeLessThan(185);
   });
 });
 

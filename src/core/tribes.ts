@@ -1,4 +1,4 @@
-// 近くの部族（SPEC §4.4）。出会い・仲の落ち着き・移住・迎え撃ち・交易。
+// 近くの部族（SPEC §4.4）。出会い・仲の落ち着き・移住・迎え撃ち・交易・贈り物・盟約・大集会。
 import { BALANCE } from '../data/balance';
 import { TEMPERAMENT_LABELS, TRIBES } from '../data/tribes';
 import { record } from './chronicle';
@@ -46,6 +46,7 @@ export function eligibleNeighbors(state: Pick<GameState, 'neighbors'>, c: TribeC
   return state.neighbors.filter((n) => {
     if (c.minRelation !== undefined && n.relation < c.minRelation) return false;
     if (c.maxRelation !== undefined && n.relation > c.maxRelation) return false;
+    if (c.pact !== undefined && (n.pact === true) !== c.pact) return false;
     if (c.temperament !== undefined && getTribeDef(n.id).temperament !== c.temperament) return false;
     return true;
   });
@@ -94,7 +95,7 @@ export function maybeMeetTribe(state: GameState, rng: Rng, log: LogEntry[], scen
 /** 毎週（手順 12）、仲が落ち着く仲へ 1 ずつ近づく。行きすぎない */
 export function settleRelations(state: GameState): void {
   for (const n of state.neighbors) {
-    const base = getTribeDef(n.id).baseline;
+    const base = n.pact ? Math.max(T.pact.settleAt, getTribeDef(n.id).baseline) : getTribeDef(n.id).baseline;
     if (n.relation < base) n.relation = Math.min(base, n.relation + T.settleStep);
     else if (n.relation > base) n.relation = Math.max(base, n.relation - T.settleStep);
   }
@@ -102,11 +103,17 @@ export function settleRelations(state: GameState): void {
 
 /**
  * 移住のとき（SPEC §4.4）。仲を半分（0 に向けて）にし、50% で離ればなれになる（neighbors から外れて、また出会える）。
- * 乱数: 部族ごとに 1 回（neighbors の順）。
+ * 盟約を結んだ部族は、仲も変わらず離れない。
+ * 乱数: 盟約のない部族ごとに 1 回（neighbors の順）。
  */
 export function leaveNeighbors(state: GameState, rng: Rng, log: LogEntry[]): void {
   const kept: Neighbor[] = [];
   for (const n of state.neighbors) {
+    // 盟約の相手とは、離れてもつながっている
+    if (n.pact) {
+      kept.push(n);
+      continue;
+    }
     // + 0 は -0 を 0 にするため
     n.relation = Math.trunc(n.relation * T.migration.relationKeep) + 0;
     if (chance(rng, T.migration.separateChance)) {
@@ -236,6 +243,110 @@ export function trade(state: GameState, tribeId: TribeId, index: number): TurnRe
   return { state: s, log };
 }
 
+// ---------- 贈り物・盟約・大集会（SPEC §4.5） ----------
+
+export interface TribeAction {
+  label: string;
+  ok: boolean;
+  reason?: string;
+}
+
+function toAction(label: string, reason: string | undefined): TribeAction {
+  return reason === undefined ? { label, ok: true } : { label, ok: false, reason };
+}
+
+export function getGiftAction(state: GameState, n: Neighbor): TribeAction {
+  const G = T.gift;
+  const likes = getTribeDef(n.id).likes;
+  const name = getMaterialDef(likes).name;
+  const wait = n.lastGiftWeek === undefined ? 0 : n.lastGiftWeek + G.cooldownWeeks - state.week;
+  const reason = state.status !== 'playing' ? 'ゲームは終わっている'
+    : wait > 0 ? `あと ${wait} 週で、また贈れる`
+    : n.relation >= T.relation.max ? 'これ以上ないほど仲がよい'
+    : state.materials[likes] < G.materials ? `${name}が足りない`
+    : undefined;
+  return toAction(`贈り物をする（${name} ${G.materials} → 仲 +${G.relationGain}）`, reason);
+}
+
+/** 好む素材を贈って、仲を深める */
+export function giveGift(state: GameState, id: TribeId): TurnResult {
+  const found = getNeighbor(state, id);
+  if (!found || !getGiftAction(state, found).ok) return { state, log: [] };
+  const s = structuredClone(state);
+  const n = getNeighbor(s, id)!;
+  const def = getTribeDef(id);
+  s.materials[def.likes] -= T.gift.materials;
+  n.relation = clampRelation(n.relation + T.gift.relationGain);
+  n.lastGiftWeek = s.week;
+  return { state: s, log: [{ tone: 'good', text: `${def.name}に${getMaterialDef(def.likes).name}を贈った。とても喜んでくれた！（仲 +${T.gift.relationGain}）` }] };
+}
+
+export function getPactAction(state: GameState, n: Neighbor): TribeAction {
+  const P = T.pact;
+  const likes = getTribeDef(n.id).likes;
+  const name = getMaterialDef(likes).name;
+  const reason = state.status !== 'playing' ? 'ゲームは終わっている'
+    : n.relation < P.minRelation ? '「親友」になると結べる'
+    : state.food < P.food ? '食料が足りない'
+    : state.materials[likes] < P.materials ? `${name}が足りない`
+    : undefined;
+  return toAction(`盟約を結ぶ（食料 ${P.food}・${name} ${P.materials}）`, reason);
+}
+
+export function countPacts(state: Pick<GameState, 'neighbors'>): number {
+  return state.neighbors.filter((n) => n.pact).length;
+}
+
+/** 盟約を結ぶ。仲が下がりにくくなり、移住しても離れず、その部族の力を借りられる */
+export function makePact(state: GameState, id: TribeId): TurnResult {
+  const found = getNeighbor(state, id);
+  if (!found || found.pact || !getPactAction(state, found).ok) return { state, log: [] };
+  const s = structuredClone(state);
+  const n = getNeighbor(s, id)!;
+  const def = getTribeDef(id);
+  s.food -= T.pact.food;
+  s.materials[def.likes] -= T.pact.materials;
+  n.pact = true;
+  const text = `${def.name}と盟約を結んだ！`;
+  record(s, 'tribe', text);
+  const left = T.alliance.pacts - countPacts(s);
+  return {
+    state: s,
+    log: [
+      { tone: 'good', text: `${text}（${def.pact.effect}）`, scene: 'quest', prelude: 'ふたつの部族の長が、火を囲んでいる…' },
+      { tone: 'info', text: left > 0 ? `あと ${left} つの部族と盟約を結ぶと、大集会を開ける。` : '大集会を開く用意ができた。「部族」から開ける！' },
+    ],
+  };
+}
+
+export interface AllianceView extends TribeAction {
+  pacts: number;
+  needed: number;
+}
+
+export function getAllianceView(state: GameState): AllianceView {
+  const A = T.alliance;
+  const pacts = countPacts(state);
+  const reason = state.status !== 'playing' ? 'ゲームは終わっている'
+    : pacts < A.pacts ? `盟約があと ${A.pacts - pacts} つ必要`
+    : state.members.length < A.minPopulation ? `人口が ${A.minPopulation} 人必要`
+    : state.food < A.food ? `食料が ${A.food} 必要`
+    : undefined;
+  return { ...toAction(`大集会を開く（食料 ${A.food}）`, reason), pacts, needed: A.pacts };
+}
+
+/** 大集会を開いて勝つ */
+export function holdAlliance(state: GameState): TurnResult {
+  if (!getAllianceView(state).ok) return { state, log: [] };
+  const s = structuredClone(state);
+  s.food -= T.alliance.food;
+  s.status = 'won';
+  s.victory = 'alliance';
+  const names = s.neighbors.filter((n) => n.pact).map((n) => getTribeDef(n.id).name).join('・');
+  record(s, 'tribe', `${names}とともに大集会を開き、部族たちはひとつの輪になった。`);
+  return { state: s, log: [{ tone: 'good', text: `${names}が、旗をかかげて集まってきた。大集会のはじまりだ！` }] };
+}
+
 // ---------- UI 用 ----------
 
 export interface TribeInfo {
@@ -253,6 +364,10 @@ export interface TribeInfo {
   /** 仲のバー。中央が 0 で、仲がよければ右へ、悪ければ左へ伸びる（% 単位） */
   bar: { left: number; width: number };
   offers: TradeOffer[];
+  gift: TribeAction;
+  /** 盟約を結ぶ操作。結んだあとは null */
+  pact: TribeAction | null;
+  pactEffect: string;
 }
 
 /** TribesSheet 用。出会った順に、部族ごとの表示データと交易の申し出を返す */
@@ -274,6 +389,9 @@ export function getTribesView(state: GameState): TribeInfo[] {
       color: def.color,
       bar: { left: Math.min(50, pos), width: Math.abs(pos - 50) },
       offers: getTradeOffers(state, n.id),
+      gift: getGiftAction(state, n),
+      pact: n.pact ? null : getPactAction(state, n),
+      pactEffect: def.pact.effect,
     };
   });
 }

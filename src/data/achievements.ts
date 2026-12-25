@@ -21,6 +21,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'win_agriculture', name: '農耕の民', description: '農耕で勝った。' },
   { id: 'win_pastoralism', name: '牧畜の民', description: '牧畜で勝った。' },
   { id: 'win_village', name: 'はじまりの村', description: '村づくりで勝った。' },
+  { id: 'win_alliance', name: 'ひとつの輪', description: '大集会で勝った。' },
   { id: 'fast', name: '駆け足の文明', description: '120 週より前に勝った。' },
   { id: 'hard_win', name: 'きびしい世界で', description: 'きびしいで勝った。' },
   { id: 'merge', name: 'ひとつの部族', description: 'ほかの部族と合流した。' },

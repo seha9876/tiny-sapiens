@@ -78,7 +78,7 @@ function isRun(v: unknown): v is RunRecord {
   return (
     isRecord(v) &&
     (['at', 'trials', 'week', 'peak', 'legends', 'score'] as const).every((k) => typeof v[k] === 'number' && Number.isFinite(v[k])) &&
-    (v.victory === null || v.victory === 'agriculture' || v.victory === 'pastoralism' || v.victory === 'village') &&
+    (v.victory === null || v.victory === 'agriculture' || v.victory === 'pastoralism' || v.victory === 'village' || v.victory === 'alliance') &&
     DIFFICULTY_IDS.some((d) => d === v.difficulty) &&
     listOrigins({}).some((o) => o.id === v.origin)
   );

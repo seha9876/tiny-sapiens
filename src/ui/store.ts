@@ -35,6 +35,9 @@ import {
   type InventionId,
   toScenes,
   trade,
+  giveGift,
+  holdAlliance,
+  makePact,
   type TribeId,
   type LogEntry,
   type Scene,
@@ -313,6 +316,26 @@ export function doTrade(tribeId: TribeId, index: number) {
   const s = game.value;
   if (!s) return;
   apply(trade(s, tribeId, index), { sound: 'good' });
+}
+
+export function doGift(id: TribeId) {
+  const s = game.value;
+  if (!s) return;
+  apply(giveGift(s, id), { sound: 'good' });
+}
+
+export function doPact(id: TribeId) {
+  const s = game.value;
+  if (!s) return;
+  tribesSheetOpen.value = false;
+  apply(makePact(s, id), { sound: 'blessing' });
+}
+
+export function doAlliance() {
+  const s = game.value;
+  if (!s) return;
+  tribesSheetOpen.value = false;
+  apply(holdAlliance(s), { sound: 'legend' });
 }
 
 export function doMigrate(index: number) {

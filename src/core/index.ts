@@ -73,7 +73,7 @@ export { getChronicle, type ChronicleGroup } from './chronicle';
 export { getWinterOutlook, type WinterOutlook } from './winter';
 
 /** 近くの部族（SPEC §4.4）。TribesSheet 用の表示データ、交易の申し出と交易、仲の言葉 */
-export { getTribesView, getTradeOffers, trade, relationLabel, type TribeInfo, type TradeOffer, type TradeItem } from './tribes';
+export { giveGift, makePact, holdAlliance, getAllianceView, type AllianceView, type TribeAction, getTribesView, getTradeOffers, trade, relationLabel, type TribeInfo, type TradeOffer, type TradeItem } from './tribes';
 
 /** 難易度（SPEC §12.1）とシード。seedFromText は「シードを指定」欄の文字をシードにする */
 export { getDifficultyDef, listDifficulties, seedFromText } from './difficulty';

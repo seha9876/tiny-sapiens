@@ -45,6 +45,17 @@ function VictoryArt({ victory }: { victory: VictoryId }) {
       </>
     );
   }
+  if (victory === 'alliance') {
+    return (
+      <>
+        {['#4f9ed8', '#8d8a82'].map((c) => <Sprite key={c} id="icon.tribe" size={52} variant={c} />)}
+        <Sprite id="member.adult" size={76} />
+        <Sprite id="structure.plaza" size={72} />
+        <Sprite id="member.elder" size={68} />
+        {['#b8452f', '#e0a23a'].map((c) => <Sprite key={c} id="icon.tribe" size={52} variant={c} />)}
+      </>
+    );
+  }
   return (
     <>
       <Sprite id="member.elder" size={72} />
@@ -80,7 +91,7 @@ export function EndScreen() {
 
   return (
     <div class={`end-screen ${won ? 'end-won' : 'end-lost'}`}>
-      <div class={`end-art${s.victory === 'village' ? ' end-art-crowd' : ''}`}>
+      <div class={`end-art${s.victory === 'village' || s.victory === 'alliance' ? ' end-art-crowd' : ''}`}>
         {won ? (
           <VictoryArt victory={s.victory ?? 'agriculture'} />
         ) : (

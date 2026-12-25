@@ -17,7 +17,7 @@ export function blessingsSilenced(state: Pick<GameState, 'trials'>): boolean {
 
 /** 試練は、一度でも勝つと選べるようになる */
 export function trialsUnlocked(achievements: Partial<Record<AchievementId, unknown>>): boolean {
-  return (['win_agriculture', 'win_pastoralism', 'win_village'] as const).some((id) => achievements[id] !== undefined);
+  return (['win_agriculture', 'win_pastoralism', 'win_village', 'win_alliance'] as const).some((id) => achievements[id] !== undefined);
 }
 
 export function listTrials(): TrialDef[] {

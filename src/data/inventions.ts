@@ -14,6 +14,7 @@ export const VICTORIES: Record<VictoryId, { title: string; text: string }> = {
   agriculture: { title: '新石器時代へ！', text: '種をまいて実りを待つ暮らしが、部族に定住の安らぎをもたらした。' },
   pastoralism: { title: '牧畜の民へ！', text: '獣を追う日々は終わり、家畜とともに草原を渡る新しい暮らしがはじまった。' },
   village: { title: 'はじまりの村！', text: 'たくさんの仲間が肩を寄せ合い、ひとつの村が生まれた。ここから歴史がつづいていく。' },
+  alliance: { title: '大集会の民へ！', text: '旗のちがう部族たちが、ひとつの火を囲んだ。争いのかわりに、歌と約束が谷をわたっていく。' },
 };
 
 export const INVENTIONS: InventionDef[] = [

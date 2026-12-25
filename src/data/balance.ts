@@ -80,7 +80,7 @@ export const BALANCE = {
   /** 近くの部族（SPEC §4.4） */
   tribe: {
     /** 偵察の候補が出たとき、まだ出会っていない部族と出会う確率 */
-    meetChance: 0.5,
+    meetChance: 0.8,
     /** 仲の範囲と、言葉の段階のしきい値（未満）。敵対 < hostile ≤ 冷たい < cold ≤ ふつう < normal ≤ 友好 < friendly ≤ 親友 */
     relation: { min: -100, max: 100, hostile: -40, cold: 0, normal: 30, friendly: 60 },
     /** 毎週、仲が落ち着く仲へ近づく量 */
@@ -113,6 +113,12 @@ export const BALANCE = {
       foodBatch: 15, materialReturn: 2,
       relationGain: 2,
     },
+    /** 贈り物（SPEC §4.5）。好む素材を materials 個。cooldownWeeks 週に 1 回 */
+    gift: { materials: 3, relationGain: 20, cooldownWeeks: 4 },
+    /** 盟約。結ぶと、仲が落ち着く先が settleAt まで上がる */
+    pact: { minRelation: 60, food: 25, materials: 4, settleAt: 60 },
+    /** 大集会（勝利）。盟約の数・人口・食料 */
+    alliance: { pacts: 3, minPopulation: 12, food: 80 },
   },
   /** 年代記の最大件数。超えたら founding を残して古い順に捨てる */
   chronicle: { max: 300 },

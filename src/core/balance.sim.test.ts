@@ -14,12 +14,12 @@ import { getRegionInfo, previewHunt, setHuntStance } from './hunting';
 import { clampAssignments, headcounts } from './commands';
 import { getPendingEvent, resolveEvent } from './events';
 import { canResearch, getResearchCost, research } from './inventions';
-import { canMigrate, migrate } from './migration';
+import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { setNamedJob } from './named';
 import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
 import { newGame } from './setup';
-import { raidWinChance } from './tribes';
+import { giveGift, holdAlliance, makePact, raidWinChance, unmetTribes } from './tribes';
 import { advanceTurn } from './turn';
 import type { Assignments, Difficulty, HuntStanceId, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
 
@@ -105,6 +105,8 @@ const cheapest: Researcher = (s) => {
 const PRIORITY: InventionId[] = ['stone_tools', 'fire', 'spear', 'trap', 'herbalism', 'bone_needle', 'pottery', 'fur_clothes', 'agriculture'];
 const priorityList: Researcher = (s) => PRIORITY.find((id) => !s.inventions.includes(id)) ?? null;
 
+const diplomatList: Researcher = (s) => PRIORITY.find((id) => id !== 'agriculture' && !s.inventions.includes(id)) ?? null;
+
 /** 設備の優先順。発明に使う素材を残せるときだけ築く */
 const CAMP: StructureId[] = ['drying_rack', 'plaza', 'windbreak', 'storage_pit', 'workshop', 'herb_garden'];
 function buildCamp(state: GameState): GameState {
@@ -142,6 +144,26 @@ function assignNamed(state: GameState): GameState {
   return s;
 }
 
+/** 大集会をめざす: まだ出会っていない部族がいれば偵察を続け、贈り物と盟約を欠かさない */
+const diplomat: Strategy = (s) => {
+  const a = { ...thoughtful(s) };
+  if (unmetTribes(s).length > 1 && s.members.length >= 6 && getCalendar(s.week).season !== 'winter' && !a.scout && a.gather > 1) {
+    a.scout = 1;
+    a.gather -= 1;
+  }
+  return a;
+};
+function doDiplomacy(state: GameState): GameState {
+  let s = state;
+  for (const { id } of state.neighbors) {
+    if (id === 'wolf_fang') continue;
+    s = makePact(giveGift(s, id).state, id).state;
+  }
+  s = holdAlliance(s).state;
+  if (s.status === 'playing' && s.migrationOptions.length > 0 && s.region.abundance >= 0.6) s = discardMigrationOptions(s).state;
+  return s;
+}
+
 /** 環境変数 SIM_SEEDS で数を、SIM_ONLY で行（名前の一部）を変えられる。行ごとに別プロセスで並べて走らせると速い */
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480, choose = pickRegion, want: Researcher = cheapest, features = true) {
@@ -156,6 +178,8 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
     s = resolvePending(s);
     if (s.status !== 'playing') break;
     s = assignNamed(s);
+    if (strat === diplomat) s = doDiplomacy(s);
+    if (s.status !== 'playing') break;
     if (features) {
       s = buildCamp(takeBlessing(s));
       // 食料に余裕があれば伝説の獣に挑む
@@ -178,6 +202,7 @@ describe('balance simulation', () => {
       ['normal auto', 'normal', suggestAssignments, pickRegion, cheapest, true],
       ['normal no camp', 'normal', thoughtful, pickRegion, priorityList, false],
       ['normal preyBlind', 'normal', preyBlind, () => 0, cheapest, true],
+      ['normal diplomat', 'normal', diplomat, pickRegion, diplomatList, true],
       ['hard thoughtful', 'hard', thoughtful, pickRegion, priorityList, true],
       ['easy thoughtful', 'easy', thoughtful, pickRegion, priorityList, true],
     ] as const) {
@@ -188,7 +213,7 @@ describe('balance simulation', () => {
       const avg = (xs: number[]) => (xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(0) : '-');
       lines.push(
         `${name.padEnd(18)} won ${won.length}/${seeds.length} (${((won.length / seeds.length) * 100).toFixed(0)}%, avg ${avg(won.map((r) => r.week))}w)` +
-          ` [${(['agriculture', 'pastoralism', 'village'] as const).map((v) => `${v} ${won.filter((r) => r.victory === v).length}`).join(' / ')}]` +
+          ` [${(['agriculture', 'pastoralism', 'village', 'alliance'] as const).map((v) => `${v} ${won.filter((r) => r.victory === v).length}`).join(' / ')}]` +
           ` lost ${lost.length} (avg ${avg(lost.map((r) => r.week))}w)` +
           ` peakPop avg ${avg(results.map((r) => r.stats.peakPopulation))}` +
           ` legends ${results.reduce((n, r) => n + r.legendsSlain.length, 0)} quests avg ${avg(results.map((r) => r.stats.questsDone * 10))}/10` +

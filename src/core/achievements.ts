@@ -40,6 +40,7 @@ export function checkAchievements(state: GameState): AchievementId[] {
     win_agriculture: won && state.victory === 'agriculture',
     win_pastoralism: won && state.victory === 'pastoralism',
     win_village: won && state.victory === 'village',
+    win_alliance: won && state.victory === 'alliance',
     fast: won && state.week < 120,
     hard_win: won && state.difficulty === 'hard',
     merge: st.merges >= 1,

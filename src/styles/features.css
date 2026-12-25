@@ -168,3 +168,11 @@ body, .app { overflow-x: clip; }
 
 .toggle:disabled { opacity: 0.4; cursor: default; }
 .next-invention { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: #fff0c2; color: #7a5a10; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+
+/* 盟約・大集会 */
+.alliance { display: grid; gap: 6px; margin-bottom: 12px; padding: 10px 12px; border: 2px solid #c9a24a; border-radius: 14px; background: linear-gradient(120deg, #fff4d2, #fbe3cf); text-align: center; }
+.alliance small { color: var(--ink-soft); }
+.alliance b span { color: var(--primary-dark); letter-spacing: 3px; }
+.pact-badge { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #e0b43a; color: #4a3200; font-size: 0.75rem; vertical-align: middle; }
+.pact-effect { padding: 8px 14px; border-radius: 12px; background: #fff6d6; font-weight: 700; font-size: 0.9rem; }
+.trade-title { margin-top: 4px; color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; }

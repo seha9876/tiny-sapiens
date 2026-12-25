@@ -24,8 +24,8 @@ export type InventionId =
   | 'agriculture'
   | 'pastoralism'
   | 'village';
-/** 勝ち方（SPEC §7）。勝利の発明ごとに 1 つ */
-export type VictoryId = 'agriculture' | 'pastoralism' | 'village';
+/** 勝ち方（SPEC §7）。勝利の発明ごとに 1 つと、大集会（SPEC §4.5） */
+export type VictoryId = 'agriculture' | 'pastoralism' | 'village' | 'alliance';
 /** 素材（SPEC §4.3）。毛皮・骨は狩り、薬草は採集で手に入る */
 export type MaterialId = 'hide' | 'bone' | 'herb';
 /** 野営地の設備（SPEC §14） */
@@ -155,6 +155,7 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
+  | 'win_alliance'
   | 'trial_one'
   | 'trial_all'
   | 'first_winter'
@@ -321,6 +322,10 @@ export interface Neighbor {
   metWeek: number;
   /** 最後に交易した季節の通し番号（floor(週 ÷ 12)）。まだなら -1 */
   lastTradePeriod: number;
+  /** 最後に贈り物をした通算週（まだなら省略） */
+  lastGiftWeek?: number;
+  /** 盟約を結んでいるか（SPEC §4.5） */
+  pact?: boolean;
 }
 
 export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter' | 'tribe' | 'camp' | 'blessing' | 'quest' | 'legend';
@@ -503,6 +508,8 @@ export interface TribeCondition {
   minRelation?: number;
   maxRelation?: number;
   temperament?: Temperament;
+  /** false なら、盟約を結んでいない相手だけ */
+  pact?: boolean;
 }
 
 /** ネームドが主役のイベントの条件（SPEC §8.1）。動けるネームドのうち満たすものから 1 人を主役に選ぶ */
@@ -619,6 +626,8 @@ export interface TribeDef {
   baseline: number;
   /** 旗の色（#rrggbb） */
   color: string;
+  /** 盟約を結んでいるあいだの力（SPEC §4.5） */
+  pact: EffectSource & { effect: string };
 }
 
 /** 補正（倍率）とボーナス（足し込み）を持つもの。発明・設備・加護・戦利品・起源に共通 */

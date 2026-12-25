@@ -375,7 +375,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: 'tribe_merge', title: '合流の申し出', weight: 2, condition: { tribe: { minRelation: 60 } },
+    id: 'tribe_merge', title: '合流の申し出', weight: 2, condition: { tribe: { minRelation: 60, pact: false } },
     text: '{tribe}の長が、「いっしょに暮らさないか」と言ってきた。',
     outcomes: [],
     choices: [
