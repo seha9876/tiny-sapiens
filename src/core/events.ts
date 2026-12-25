@@ -284,7 +284,8 @@ export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssi
  *  1. 発生するか（37%）
  *  2. 条件を満たすイベントそれぞれについて、部族のイベントなら相手を 1 つ、主役のいるイベントなら主役を 1 人選ぶ（イベントの並び順に 1 回ずつ）。
  *     相手の候補（出会っていて条件を満たす部族）がいなければ、そのイベントはここに残らない
- *  3. （イベント, 相手）の組を重みで 1 回抽選。略奪（warlikeBoost）は、相手が好戦的なら重みが 2 倍
+ *  3. （イベント, 相手）の組を重みで 1 回抽選。略奪（warlikeBoost）は、相手が好戦的なら重みが 2 倍。
+ *     最近起きた選択式のイベントは重みを下げる（BALANCE.event.repeat）
  */
 export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: LogEntry[]): void {
   if (!chance(rng, BALANCE.event.chance)) return;
@@ -294,12 +295,19 @@ export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: Lo
     tribe: def.condition?.tribe ? pick(rng, eligibleNeighbors(s, def.condition.tribe)) : undefined,
   }));
   const diff = difficultyOf(s);
+  const repeatMult = (def: EventDef) => {
+    const last = s.eventWeeks?.[def.id];
+    // 略奪は部族との仲で決まる脅威なので、間をあけない
+    if (last === undefined || def.id === 'tribe_raid') return 1;
+    return BALANCE.event.repeat.find((r) => s.week - last < r.weeks)?.mult ?? 1;
+  };
   const weightOf = (c: { def: EventDef; tribe?: Neighbor }) =>
-    c.def.weight * (c.def.bad ? diff.badEvent : 1) * (c.def.id === 'tribe_raid' ? diff.raid : 1) * (c.def.warlikeBoost && c.tribe && getTribeDef(c.tribe.id).temperament === 'warlike' ? BALANCE.tribe.warlikeWeightMult : 1);
+    c.def.weight * repeatMult(c.def) * (c.def.bad ? diff.badEvent : 1) * (c.def.id === 'tribe_raid' ? diff.raid : 1) * (c.def.warlikeBoost && c.tribe && getTribeDef(c.tribe.id).temperament === 'warlike' ? BALANCE.tribe.warlikeWeightMult : 1);
   const picked = weightedPick(rng, candidates, weightOf);
   if (!picked) return;
   const { def, tribe, hero } = picked;
   if (def.choices && def.choices.length > 0) {
+    s.eventWeeks = { ...s.eventWeeks, [def.id]: s.week };
     s.pendingEvent = { id: def.id, ...(tribe ? { tribeId: tribe.id } : {}), ...(hero ? { heroId: hero.id } : {}) };
     log.push({ tone: 'event', text: `【${fillNames(s, def.title, { heroId: hero?.id })}】${fillNames(s, def.text ?? '', { tribeId: tribe?.id, heroId: hero?.id })}`, scene: 'event', prelude: '……おや？' });
     return;

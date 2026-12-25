@@ -185,6 +185,7 @@ describe('条件つきの抽選', () => {
     const hits: { id: string; tribeId?: TribeId; text: string }[] = [];
     for (let seed = 1; seed <= trials; seed++) {
       s.pendingEvent = null;
+      delete s.eventWeeks; // 前の抽選の記録で重みが変わらないように
       const log: LogEntry[] = [];
       rollEvent(s, createRng(seed), a, log);
       const ev = s.pendingEvent as GameState['pendingEvent']; // rollEvent が書き換える
@@ -239,6 +240,29 @@ describe('条件つきの抽選', () => {
     expect(share('wolf_fang')).toBeLessThan(0.79);
     expect(share('stone_clan')).toBeGreaterThan(0.48);
     expect(share('stone_clan')).toBeLessThan(0.63);
+  });
+
+  it('最近起きた選択式のできごとは出にくい（略奪は変わらない）', () => {
+    const count = (id: string, eventWeeks?: Record<string, number>) => {
+      const s = withNeighbors([neighbor('wolf_fang', { relation: -30 })], { week: 100 });
+      let n = 0;
+      for (let seed = 1; seed <= 4000; seed++) {
+        s.pendingEvent = null;
+        s.eventWeeks = eventWeeks;
+        rollEvent(s, createRng(seed), a0(s), []);
+        if ((s.pendingEvent as GameState['pendingEvent'])?.id === id) {
+          n++;
+          expect(s.eventWeeks![id]).toBe(100);
+        }
+      }
+      return n;
+    };
+    const base = count('tribe_quarrel');
+    expect(base).toBeGreaterThan(30);
+    expect(count('tribe_quarrel', { tribe_quarrel: 90 })).toBeLessThan(base * 0.2);
+    expect(count('tribe_quarrel', { tribe_quarrel: 60 })).toBeLessThan(base * 0.6);
+    expect(count('tribe_quarrel', { tribe_quarrel: 20 })).toBe(base);
+    expect(count('tribe_raid', { tribe_raid: 99 })).toBe(count('tribe_raid'));
   });
 
   it('遠くの煙は、まだ出会っていない部族がいて 12 週以降のときだけ', () => {

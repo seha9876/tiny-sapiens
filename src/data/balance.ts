@@ -132,7 +132,11 @@ export const BALANCE = {
   migration: { yieldMult: 0.3 },
   /** 土地の危険度の目安。獲物の (ケガ率 + 死亡率 × fatalWeight) の加重平均がこの値以上なら「注意」「危険」 */
   danger: { fatalWeight: 4, caution: 0.07, danger: 0.16 },
-  event: { chance: 0.37 },
+  event: {
+    chance: 0.37,
+    /** 選択式のできごとは、前に起きてから weeks 週たつまで重みを mult 倍にする（上から順に、はじめに当てはまるもの） */
+    repeat: [{ weeks: 24, mult: 0.04 }, { weeks: 72, mult: 0.3 }],
+  },
   /** 名前の長さの上限（SPEC §27） */
   names: { memberMax: 6, tribeMax: 10 },
   /** 季節の行事（SPEC §26）。食料 base + perMember × 人数で、weeks 週つづく */
