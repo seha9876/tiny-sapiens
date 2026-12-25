@@ -412,3 +412,21 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
   .murmur { zoom: 1.6; }
   .assign-row { padding: 0; }
 }
+
+/* 食事の量 */
+.assign-summary { gap: 6px; }
+.assign-summary > span { white-space: nowrap; }
+.btn-meal { padding-inline: 8px; white-space: nowrap; }
+.btn-auto { padding-inline: 10px; white-space: nowrap; }
+.btn-meal.meal-less { border-color: #7fa8d0; background: #e4f0fb; }
+.btn-meal.meal-plenty { border-color: #d9a24a; background: #fdeec9; }
+.meal-note { margin: 0 0 4px; padding: 2px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; }
+.meal-note.meal-less { background: #e4f0fb; color: #274a6b; }
+.meal-note.meal-plenty { background: #fdeec9; color: #6b4a10; }
+@media (max-width: 380px) { .auto-icon { display: none; } }
+@media (max-width: 340px) {
+  .crew-count { display: none; }
+  .status-materials { gap: 4px 6px; }
+  .status-materials .status-region { padding-inline: 6px; }
+  .status-stats { grid-template-columns: 2fr 3fr; }
+}

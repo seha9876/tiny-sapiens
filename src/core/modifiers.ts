@@ -4,6 +4,7 @@ import { BLESSING_BONDS } from '../data/bonds';
 import { BLESSINGS } from '../data/blessings';
 import { INVENTIONS } from '../data/inventions';
 import { KEEPSAKES } from '../data/keepsakes';
+import { MEALS } from '../data/meals';
 import { LEGENDS } from '../data/legends';
 import { HUNT_STANCES } from '../data/stances';
 import { ORIGINS } from '../data/origins';
@@ -16,7 +17,7 @@ import { TRIALS } from '../data/trials';
 import type { BonusType, EffectSource, GameState, InventionId, ModifierTarget } from './types';
 
 /** 補正のもとになる状態。発明の id の配列だけを渡してもよい */
-export type ModSource = Partial<Pick<GameState, 'members' | 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite' | 'spear' | 'berries' | 'keepsake' | 'warmth'>>;
+export type ModSource = Partial<Pick<GameState, 'members' | 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite' | 'spear' | 'berries' | 'meal' | 'keepsake' | 'warmth'>>;
 
 /** 勝ってから越えた冬の数。勝ったあとの物語でなければ 0 */
 export function wintersSinceVictory(s: Partial<Pick<GameState, 'epilogueFrom' | 'week'>>): number {
@@ -39,18 +40,19 @@ function coldEarth(s: ModSource): EffectSource[] {
   return [{ modifiers: [{ target: 'gather', mult: crop }, { target: 'hunt', mult: crop }, { target: 'spoilage', mult: BALANCE.epilogue.rotPerWinter ** n }] }];
 }
 
-/** 今週の槍投げで当てた数（SPEC §28） */
+/** 今週の木の実つみの出来（SPEC §32） */
 function berrySource(s: ModSource): EffectSource[] {
   const mult = s.berries && s.berries.week === s.week ? BALANCE.berries.rewards[s.berries.grade] : undefined;
   return mult ? [{ modifiers: [{ target: 'gather', mult }] }] : [];
 }
 
+/** 今週の槍投げで当てた数（SPEC §28） */
 function spearSource(s: ModSource): EffectSource[] {
   const reward = s.spear && s.spear.week === s.week ? BALANCE.spear.rewards[s.spear.hits] : undefined;
   return reward ? [{ modifiers: [{ target: 'huntSuccess', mult: reward[0]! }, { target: 'hunt', mult: reward[1]! }] }] : [];
 }
 
-/** いま効いている補正のもとを、発明 → 土地 → 設備 → 加護とその結び → ネームドの才能 → 戦利品 → 形見 → 起源 → 盟約 → 行事 → 槍投げ → 狩りの構え → 試練の順に集める */
+/** いま効いている補正のもとを、発明 → 土地 → 設備 → 加護とその結び → ネームドの才能 → 戦利品 → 形見 → 起源 → 盟約 → 行事 → 槍投げ → 木の実つみ → 狩りの構え → 食事の量 → 試練の順に集める */
 function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] {
   if (Array.isArray(src)) return INVENTIONS.filter((i) => src.includes(i.id));
   const s = src as ModSource;
@@ -69,6 +71,7 @@ function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] 
     ...spearSource(s),
     ...berrySource(s),
     ...HUNT_STANCES.filter((d) => d.id === s.huntStance),
+    ...MEALS.filter((d) => d.id === s.meal),
     ...TRIALS.filter((d) => s.trials?.includes(d.id)),
     ...coldEarth(s),
   ];

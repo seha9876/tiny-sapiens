@@ -3,6 +3,7 @@ import { BALANCE } from '../data/balance';
 import { ORIGINS } from '../data/origins';
 import { getCalendar } from './calendar';
 import { getCaveView } from './caves';
+import { getMeal } from './meals';
 import { getDeathCounts, type DeathCause } from './chronicle';
 import { clampAssignments } from './commands';
 import { forecastFood } from './food';
@@ -34,6 +35,14 @@ export function getAdvice(state: GameState, assignments: Assignments): Advice | 
     if (weeks < A.foodWeeks) {
       return { tone: 'warn', text: weeks < 1 ? '今週、食べものが足りなくなる。採集か狩りに人をまわそう。' : `このままだと、${weeks} 週あまりで食べものがなくなる。` };
     }
+  }
+
+  const meal = getMeal(state).id;
+  const health = state.members.reduce((t, m) => t + m.health, 0) / Math.max(1, state.members.length);
+  if (meal === 'less' && health < A.weakHealth) return { tone: 'warn', text: 'ひかえめな食事で、みんな弱ってきた。食料の印のボタンで、量をもどそう。' };
+  if (meal === 'plenty' && net < 0 && state.food / -net < A.foodWeeks * 2) return { tone: 'warn', text: 'たっぷり食べすぎて、たくわえが減ってきた。食事の量をもどそう。' };
+  if (meal === 'normal' && net < 0 && health >= A.strongHealth && state.food / -net < A.foodWeeks * 2 && getCalendar(state.week).season === 'winter') {
+    return { tone: 'tip', text: 'みんなまだ元気だ。食事を「ひかえめ」にすれば、たくわえが長もちする。' };
   }
 
   const hunt = previewHunt(state, a);

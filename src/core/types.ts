@@ -309,6 +309,8 @@ export interface GameState {
   /** 今週の好機（SPEC §29）。week が今週のときだけ有効 */
   opportunity?: { id: string; week: number };
   /** 最後の槍投げ（SPEC §28）。hits はその週の狩りにだけ効く。perfects は全部当てた回数 */
+  /** 食事の量（SPEC §33）。なければ「ふつう」 */
+  meal?: MealId;
   /** 木の実つみ（SPEC §32）。week につんだときの出来 */
   berries?: { week: number; grade: number; perfects: number };
   spear?: { week: number; hits: number; perfects: number };
@@ -774,6 +776,15 @@ export interface QuestReward {
 /** 略奪のとき、相手の近づき方と、こちらの迎え撃ち方（SPEC §4.4） */
 export type RaidApproach = 'charge' | 'sneak' | 'siege';
 export type RaidTactic = 'surround' | 'fire' | 'strike';
+
+export type MealId = 'less' | 'normal' | 'plenty';
+
+/** 食事の量のマスタ（SPEC §33） */
+export interface MealDef extends EffectSource {
+  id: MealId;
+  name: string;
+  effect: string;
+}
 
 /** 形見のマスタ（SPEC §31） */
 export interface KeepsakeDef extends EffectSource {

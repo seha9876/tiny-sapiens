@@ -20,6 +20,7 @@ import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
 import { enterCave, getCaveView, goDeeper, leaveCave } from './caves';
 import { finishBerries, getBerryView } from './berries';
+import { setMeal } from './meals';
 import { chooseTalent, getTalentOffer } from './talents';
 import { getOpportunityView } from './opportunities';
 import { finishSpear } from './spear';
@@ -212,6 +213,13 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
     // 伝説の獣に挑む週は、ようすに合う構えを選ぶ
     if (env.SIM_READ && isHuntingLegend(s)) s = (['careful', 'normal', 'bold'] as const).map((id) => setHuntStance(s, id)).find(readsLegend) ?? s;
     else if (env.SIM_READ) s = setHuntStance(s, 'normal');
+    // SIM_MEAL を付けると、たくわえと体力を見て食事の量を変える
+    if (env.SIM_MEAL) {
+      const hp = s.members.reduce((t, m) => t + m.health, 0) / s.members.length;
+      const weeks = s.food / computeConsumption(setMeal(s, 'normal'));
+      const winter = getCalendar(s.week).season === 'winter';
+      s = setMeal(s, hp > 55 && (weeks < 3 || (winter && weeks < 8)) ? 'less' : weeks > (winter ? 14 : 9) && hp < 85 ? 'plenty' : 'normal');
+    }
     let plan = strat(s);
     // SIM_CHANCE を付けると、食料に余裕があるとき、足りない人数を採集・狩猟から回して好機をつかむ
     const view = env.SIM_CHANCE ? getOpportunityView(s, plan) : null;

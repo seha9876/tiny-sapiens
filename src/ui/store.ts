@@ -23,6 +23,8 @@ import {
   goDeeper,
   keepsakeKey,
   leaveCave,
+  nextMeal,
+  setMeal,
   getAchievementDef,
   renameMember,
   renameTribe,
@@ -412,6 +414,14 @@ export function doSetHuntTarget(target: 'prey' | 'legend') {
 }
 
 /** 狩りの構えを変える。自動セーブする */
+/** 食事の量を、次のものに変える */
+export function doCycleMeal() {
+  const s = game.value;
+  if (!s) return;
+  commit(setMeal(s, nextMeal(s)));
+  playSound('select');
+}
+
 export function doSetHuntStance(id: HuntStanceId) {
   const s = game.value;
   if (!s) return;
