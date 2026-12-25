@@ -391,3 +391,24 @@ body, .app { overflow-x: clip; }
 .berry-actions .btn { flex: 1; }
 @keyframes berry-pop { from { transform: scale(0.3); } }
 @media (prefers-reduced-motion: reduce) { .berry-item { animation: none; } }
+
+/* 遊び方の組 */
+.help-group { border-bottom: 1px dashed var(--line); }
+.help-group summary { padding: 12px 4px; font-weight: 800; color: var(--accent-ink); cursor: pointer; }
+
+/* 知らせは、食料などの数字を隠さないように、部族の絵の上に出す */
+body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--safe-top)); }
+.event-hero b { white-space: nowrap; }
+
+/* とても小さい画面では、割り振りを先に見せる */
+@media (max-width: 340px) {
+  .named-summary-title { font-size: 0; }
+  .quest-line b small { display: none; }
+  .named-summary { padding-block: 3px; }
+}
+@media (max-height: 600px) {
+  .tribe { flex-basis: 84px; min-height: 84px; }
+  .tribe-members, .tribe-camp, .tribe-prey { zoom: 0.56; }
+  .murmur { zoom: 1.6; }
+  .assign-row { padding: 0; }
+}
