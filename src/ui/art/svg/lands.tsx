@@ -20,6 +20,8 @@ const TONES: Record<string, Tone> = {
   spring: { sky: '#d4ecf3', back: '#b5dca0', front: '#9ccc82', ground: '#8bbf73', crowns: ['#8fcf7a', '#7fc46d'], water: '#8fd0e6', rock: '#b3ada2', rockShade: '#8f897e', far: '#b9cdd6', snow: false },
   summer: { sky: '#bfe6f6', back: '#a8d57c', front: '#8cc563', ground: '#7fb858', crowns: ['#6fb35a', '#7cc065'], water: '#6fc3e4', rock: '#aaa498', rockShade: '#868075', far: '#a6c6d4', snow: false },
   autumn: { sky: '#f7dfb8', back: '#e0b46a', front: '#d49a52', ground: '#c68a46', crowns: ['#e2793f', '#e9a23b'], water: '#8dbfca', rock: '#a99c8c', rockShade: '#85796b', far: '#d9c0a0', snow: false },
+  night: { sky: '#2c3767', back: '#3f5f63', front: '#35544f', ground: '#2d4a43', crowns: ['#2f5a4b', '#386652'], water: '#4a6fa5', rock: '#6d7083', rockShade: '#565a6e', far: '#46548a', snow: false },
+  winternight: { sky: '#27325f', back: '#7f93b8', front: '#93a6c8', ground: '#a4b5d3', crowns: ['#3e6457', '#34574b'], water: '#5f82b5', rock: '#6d7083', rockShade: '#565a6e', far: '#4b5b92', snow: true },
   winter: { sky: '#dbe7f2', back: '#eef4fa', front: '#f6fafd', ground: '#ffffff', crowns: ['#5d8f69', '#4f7d5b'], water: '#b8dcee', rock: '#a9b0ba', rockShade: '#87909c', far: '#c3d2e0', snow: true },
 };
 
@@ -198,6 +200,15 @@ const LANDS: Record<string, (t: Tone) => ComponentChildren> = {
 };
 
 function Sky({ season, t }: { season: string; t: Tone }) {
+  if (season.endsWith('night')) {
+    return (
+      <g>
+        <rect width="320" height="200" fill={t.sky} />
+        <circle cx="250" cy="62" r="14" fill="#fff3c9" /><circle cx="250" cy="62" r="22" fill="#fff3c9" opacity="0.15" />
+        <g fill="#fff">{[[22, 60], [58, 74], [96, 54], [128, 78], [160, 58], [196, 70], [220, 52], [292, 84], [304, 56], [40, 90]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 1.6 : 1} />)}</g>
+      </g>
+    );
+  }
   return (
     <g>
       <rect width="320" height="200" fill={t.sky} />
@@ -215,6 +226,8 @@ export function BgLand(props: SvgProps) {
     <Svg props={props} viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice">
       <Sky season={season} t={t} />
       {(LANDS[land] ?? LANDS.riverside_forest!)(t)}
+      {/* 季節によらない色を使う土地は、夜の色をかぶせる */}
+      {season.endsWith('night') && ['sea_cave', 'red_rocks', 'frozen_plain'].includes(land) ? <rect width="320" height="200" fill="#1c2657" opacity="0.45" /> : null}
       {t.snow ? <g fill="#fff">{[[20, 60], [60, 90], [110, 56], [150, 90], [190, 70], [225, 100], [270, 62], [300, 90], [40, 120], [95, 140], [175, 120]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 2.6 : 1.8} />)}</g> : null}
     </Svg>
   );

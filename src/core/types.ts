@@ -402,6 +402,8 @@ export interface LogEntry {
   animal?: AnimalId;
   /** 伝説の獣との戦いなら、その獣（animal より優先して描く） */
   legend?: LegendId;
+  /** できごとの場面なら、その挿絵のもとになるもの */
+  event?: { id: string; tribeId?: TribeId; heroId?: number };
   /** 場面に描く人数（狩人・採集者など） */
   crew?: number;
   /** 一覧で見出しとして出す（まとめて進めたときの「春 3週」） */

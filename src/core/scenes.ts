@@ -7,6 +7,7 @@ export interface Scene {
   animal?: AnimalId;
   legend?: LegendId;
   crew?: number;
+  event?: LogEntry['event'];
   entries: LogEntry[];
 }
 
@@ -24,7 +25,7 @@ export function toScenes(log: LogEntry[]): Scene[] {
       last.entries.push(e);
       continue;
     }
-    scenes.push({ kind: e.scene, prelude: e.prelude, animal: e.animal, legend: e.legend, crew: e.crew, entries: [e] });
+    scenes.push({ kind: e.scene, prelude: e.prelude, animal: e.animal, legend: e.legend, crew: e.crew, ...(e.event ? { event: e.event } : {}), entries: [e] });
   }
   return scenes;
 }

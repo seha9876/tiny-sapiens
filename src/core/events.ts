@@ -297,7 +297,7 @@ function pickOutcome(s: GameState, rng: Rng, outcomes: EventOutcome[], a: Clampe
 export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssignments, log: LogEntry[], tribeId?: TribeId): void {
   const outcome = pickOutcome(s, rng, def.outcomes, a);
   if (!outcome) return;
-  log.push({ tone: outcome.tone, text: `【${def.title}】${fillNames(s, outcome.text, { tribeId })}${effectSummary(outcome.effects)}`, scene: 'event', prelude: '……おや？' });
+  log.push({ tone: outcome.tone, text: `【${def.title}】${fillNames(s, outcome.text, { tribeId })}${effectSummary(outcome.effects)}`, scene: 'event', event: { id: def.id, tribeId }, prelude: '……おや？' });
   for (const e of outcome.effects) applyEffect(s, rng, e, log, { a, tribeId });
 }
 
@@ -339,7 +339,7 @@ export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: Lo
   if (def.choices && def.choices.length > 0) {
     s.eventWeeks = { ...s.eventWeeks, [def.id]: s.week };
     s.pendingEvent = { id: def.id, ...(tribe ? { tribeId: tribe.id } : {}), ...(hero ? { heroId: hero.id } : {}), ...(raid ? { raid } : {}) };
-    log.push({ tone: 'event', text: `【${fillNames(s, def.title, { heroId: hero?.id })}】${fillNames(s, def.text ?? '', { tribeId: tribe?.id, heroId: hero?.id, raid })}`, scene: 'event', prelude: '……おや？' });
+    log.push({ tone: 'event', text: `【${fillNames(s, def.title, { heroId: hero?.id })}】${fillNames(s, def.text ?? '', { tribeId: tribe?.id, heroId: hero?.id, raid })}`, scene: 'event', event: { id: def.id, tribeId: tribe?.id, heroId: hero?.id }, prelude: '……おや？' });
     return;
   }
   applyEvent(s, rng, def, a, log, tribe?.id);
@@ -415,7 +415,7 @@ export function resolveEvent(state: GameState, choiceIndex: number): TurnResult 
   const outcome = pickOutcome(s, rng, choice.outcomes, a);
   if (outcome) {
     const text = fillNames(s, outcome.text, cast);
-    log.push({ tone: outcome.tone, text: `【${title}】${text}${effectSummary(outcome.effects)}`, scene: 'event' });
+    log.push({ tone: outcome.tone, text: `【${title}】${text}${effectSummary(outcome.effects)}`, scene: 'event', event: { id: def.id, tribeId: cast.tribeId, heroId: cast.heroId } });
     for (const e of outcome.effects) applyEffect(s, rng, e, log, { a, ...cast });
     record(s, 'event', `【${title}】『${label}』— ${text}`);
   }

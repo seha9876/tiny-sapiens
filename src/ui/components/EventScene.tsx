@@ -1,20 +1,18 @@
-import { getTribeDef, type GameState } from '../../core';
+import { getTribeDef, type GameState, type Scene } from '../../core';
 import { EVENT_ART } from '../art/eventArt';
 import { crowdVariant } from '../art/look';
 import { Sprite } from '../art/Sprite';
 import { LandBg } from './LandBg';
 import { MemberSprite } from './MemberSprite';
 
-/** 選択式のできごとの挿絵 */
-export function EventScene({ s }: { s: GameState }) {
-  const cast = s.pendingEvent;
+/** できごとの挿絵 */
+export function EventScene({ s, cast }: { s: GameState; cast: Scene['event'] | null }) {
   const art = cast ? EVENT_ART[cast.id] : undefined;
   if (!cast || !art) return null;
   const partnerId = s.members.find((m) => m.id === cast.heroId)?.named?.partnerId;
   return (
-    <div class={`event-scene${art.scene ? ` event-${art.scene}` : ''}`} aria-hidden="true">
-      {art.scene === 'cave' ? <Sprite id="bg.cave" width="100%" height="100%" class="event-land" /> : <LandBg class="event-land" />}
-      {art.scene === 'night' ? <span class="event-dark" /> : null}
+    <div class="event-scene" aria-hidden="true">
+      {art.scene === 'cave' ? <Sprite id="bg.cave" width="100%" height="100%" class="event-land" /> : <LandBg class="event-land" night={art.scene === 'night'} />}
       <div class="event-props">
         {art.props.map((p, i) => {
           if (p === 'tribe') {

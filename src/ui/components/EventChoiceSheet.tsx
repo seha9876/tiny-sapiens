@@ -13,7 +13,7 @@ export function EventChoiceSheet() {
   if (!ev) return null;
   return (
     <BottomSheet title={ev.title}>
-      <EventScene s={s} />
+      <EventScene s={s} cast={s.pendingEvent} />
       {ev.hero ? (
         <div class="event-hero">
           <span><Sprite id="icon.named" size={18} /> <b>{ev.hero.name}</b> <small>{ev.hero.traitName}</small></span>

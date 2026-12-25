@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { getMemberJobs, type CommandId, type Scene } from '../../core';
+import { EVENT_ART } from '../art/eventArt';
 import { crowdVariant } from '../art/look';
+import { EventScene } from './EventScene';
 import { LandBg } from './LandBg';
 import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
@@ -93,6 +95,7 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
     );
   }
   if (scene.kind === 'event') {
+    if (!waiting && scene.event && EVENT_ART[scene.event.id] && game.value) return <EventScene s={game.value} cast={scene.event} />;
     return (
       <div class={`pb-stage ${waiting ? 'pb-shake' : 'pb-pop'}`}>
         <span class="pb-bang" aria-hidden="true">{waiting ? '！' : '！？'}</span>

@@ -3,8 +3,8 @@ import { EVENTS } from '../../data/events';
 import { EVENT_ART } from './eventArt';
 import { registry } from './registry';
 
-it('選択式のできごとには、どれも絵がある', () => {
-  const ids = EVENTS.filter((e) => e.choices).map((e) => e.id);
+it('できごとには、どれも絵がある', () => {
+  const ids = EVENTS.map((e) => e.id);
   expect(ids.filter((id) => !EVENT_ART[id])).toEqual([]);
   expect(Object.keys(EVENT_ART).filter((id) => !ids.includes(id))).toEqual([]);
 });

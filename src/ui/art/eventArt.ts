@@ -18,6 +18,9 @@ const night = (...props: EventProp[]): EventArt => ({ props, scene: 'night' });
 const cave = (...props: EventProp[]): EventArt => ({ props, scene: 'cave' });
 
 export const EVENT_ART: Record<string, EventArt> = {
+  // 選ぶことのない、起きるだけのもの
+  bumper_crop: day('icon.cmd.gather', a, 'berry.ripe'), plague: day(a, 'icon.material.herb', c), strange_stone: day(c, 'blessing.flint'), tool_break: day(a, 'icon.tools'),
+  bitter_night: night('weather.coldsnap', a, c), elder_tale: night(e, c, c), earthquake: day(a, 'legend.stone_back'),
   beast_attack: day(a, 'animal.tiger'), wanderer: day(a), flood: day('weather.rain', 'structure.storage_pit'), herd: day('animal.deer', 'animal.deer', 'animal.boar'),
   ember: day('weather.storm', a), injured_traveler: day(a, 'icon.material.herb'), cave_noise: day('icon.cave', a), strange_fruit: day('berry.ripe', c),
   wolf_pup: day('animal.wolf'), storm_warning: day('weather.storm', e), frozen_river: day(a, 'structure.fish_weir'), elder_request: day(e, a, c),
