@@ -1,10 +1,11 @@
-import type { AnimalId, LogEntry, SceneKind } from './types';
+import type { AnimalId, LegendId, LogEntry, SceneKind } from './types';
 
 /** 演出で 1 回に再生するひとまとまり */
 export interface Scene {
   kind: SceneKind;
   prelude?: string;
   animal?: AnimalId;
+  legend?: LegendId;
   crew?: number;
   entries: LogEntry[];
 }
@@ -23,7 +24,7 @@ export function toScenes(log: LogEntry[]): Scene[] {
       last.entries.push(e);
       continue;
     }
-    scenes.push({ kind: e.scene, prelude: e.prelude, animal: e.animal, crew: e.crew, entries: [e] });
+    scenes.push({ kind: e.scene, prelude: e.prelude, animal: e.animal, legend: e.legend, crew: e.crew, entries: [e] });
   }
   return scenes;
 }

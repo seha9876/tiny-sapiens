@@ -1,6 +1,7 @@
 // 実績（SPEC §12.3）。判定は純粋関数で、解除の記録（meta）は persistence が持つ。
 import { ACHIEVEMENTS, type AchievementDef } from '../data/achievements';
 import { BALANCE } from '../data/balance';
+import { LEGENDS } from '../data/legends';
 import type { AchievementId, GameState } from './types';
 
 export function listAchievements(): AchievementDef[] {
@@ -42,6 +43,14 @@ export function checkAchievements(state: GameState): AchievementId[] {
     hard_win: won && state.difficulty === 'hard',
     merge: st.merges >= 1,
     defender: st.raidsRepelled >= 1,
+    legend: state.legendsSlain.length >= 1,
+    legend_all: state.legendsSlain.length >= LEGENDS.length,
+    builder: state.camp.structures.length >= 3,
+    wishes: st.questsDone >= 6,
+    blessed: state.blessings.length >= 3,
+    harsh_winter: st.harshWinters >= 1,
+    lightning: won && state.week < 90,
+    last_two_win: won && state.origin === 'last_two',
   };
   return ACHIEVEMENTS.filter((a) => rules[a.id]).map((a) => a.id);
 }

@@ -1,9 +1,10 @@
 import { BALANCE } from '../data/balance';
-import { getCalendar } from './calendar';
 import { clampAssignments, crewPower, headcount, type ClampedAssignments } from './commands';
 import { difficultyOf } from './difficulty';
-import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
+import { currentSeason } from './climate';
+import { getAnimalDef, getRegionDef, getWeatherDef } from './defs';
 import { huntSuccessChance } from './hunting';
+import { isHuntingLegend } from './legends';
 import { getBonus, getModifier } from './modifiers';
 import { foodUseMult } from './named';
 import { getAgeStage } from './population';
@@ -17,7 +18,7 @@ export interface FoodContext {
 
 /** 今週の季節と天候 */
 export function currentFoodContext(state: GameState): FoodContext {
-  return { season: getSeasonDef(getCalendar(state.week).season), weather: getWeatherDef(state.weather) };
+  return { season: currentSeason(state), weather: getWeatherDef(state.weather) };
 }
 
 export interface Production {
@@ -29,7 +30,7 @@ export interface Production {
 
 /** 罠の食料 = 罠の補正 × 季節の採集係数 × 豊かさ。罠がなければ 0 */
 export function computeTrapFood(state: GameState, ctx: FoodContext = currentFoodContext(state)): number {
-  const amount = getBonus(state.inventions, 'trapFood');
+  const amount = getBonus(state, 'trapFood');
   if (amount <= 0) return 0;
   return amount * ctx.season.gather * state.region.abundance;
 }
@@ -51,14 +52,15 @@ export function computeProduction(
   const mig = state.migrating ? BALANCE.migration.yieldMult : 1;
   const ab = state.region.abundance;
   // 水辺の土地でだけ釣りの補正が採集に掛かる
-  const water = getRegionDef(state.region.id).water ? getModifier(state.inventions, 'waterGather') : 1;
+  const water = getRegionDef(state.region.id).water ? getModifier(state, 'waterGather') : 1;
   const gather =
     crewPower(state, a, 'gather') * BALANCE.gather.yieldPerPerson * season.gather * weather.gather * toolBonus * ab *
-    getModifier(state.inventions, 'gather') * water * mig;
-  const hunt =
+    getModifier(state, 'gather') * water * mig;
+  // 伝説の獣を追っている週は、ふつうの獲物はとれない
+  const hunt = isHuntingLegend(state) ? 0 :
     crewPower(state, a, 'hunt') * BALANCE.hunt.yieldPerPerson * getAnimalDef(state.prey).yield * season.hunt * weather.hunt * toolBonus *
     (BALANCE.hunt.abundanceBase + BALANCE.hunt.abundanceWeight * ab) *
-    getModifier(state.inventions, 'hunt') * huntFactor * mig;
+    getModifier(state, 'hunt') * huntFactor * mig;
   return { gather, hunt, trap: computeTrapFood(state, ctx) };
 }
 
@@ -71,8 +73,8 @@ export function computeConsumption(state: GameState, ctx: FoodContext = currentF
     base += use * foodUseMult(m);
   }
   const factor =
-    1 + (season.consumption - 1) * getModifier(state.inventions, 'winterConsumption') + weather.consumptionAdd;
-  return base * factor * getModifier(state.inventions, 'consumption') * difficultyOf(state).consumption;
+    1 + (season.consumption - 1) * getModifier(state, 'winterConsumption') + weather.consumptionAdd;
+  return base * factor * getModifier(state, 'consumption') * difficultyOf(state).consumption;
 }
 
 /** 今週の食料の見込み。狩猟は 成功率 × 成功時の収穫、イベント・腐敗は含めない */

@@ -1,9 +1,12 @@
 import { AssignPanel } from '../components/AssignPanel';
+import { BlessingSheet } from '../components/BlessingSheet';
+import { CampSheet } from '../components/CampSheet';
 import { ChronicleSheet } from '../components/ChronicleSheet';
 import { EventChoiceSheet } from '../components/EventChoiceSheet';
 import { InventionSheet } from '../components/InventionSheet';
 import { MemberSheet } from '../components/MemberSheet';
 import { NamedSheet } from '../components/NamedSheet';
+import { QuestStrip } from '../components/QuestStrip';
 import { RegionSheet } from '../components/RegionSheet';
 import { ResultSheet } from '../components/ResultSheet';
 import { StatusBar } from '../components/StatusBar';
@@ -17,6 +20,7 @@ export function GameScreen() {
     <div class="game">
       <StatusBar />
       <WinterBanner />
+      <QuestStrip />
       <TribeView />
       <AssignPanel />
       <InventionSheet />
@@ -25,6 +29,8 @@ export function GameScreen() {
       <MemberSheet />
       <ChronicleSheet />
       <TribesSheet />
+      <CampSheet />
+      <BlessingSheet />
       <EventChoiceSheet />
       <ResultSheet />
       <TurnPlayback />

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { META_KEY, emptyMeta, loadMeta, recordBest, saveMeta, unlockAchievements } from './meta';
+import { META_KEY, emptyMeta, loadMeta, recordBest, recordDaily, saveMeta, unlockAchievements } from './meta';
 import { clearAllData, saveGame } from './save';
 import { newGame } from '../core';
 
@@ -26,7 +26,7 @@ describe('meta', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('何もなければ空の meta', () => {
-    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {} });
+    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {}, daily: {} });
   });
 
   it('書いて読み込める（キーは tiny-sapiens/meta）', () => {
@@ -53,7 +53,7 @@ describe('meta', () => {
       META_KEY,
       JSON.stringify({ version: 1, achievements: { mammoth: 5, nope: 1, tiger: 'x' }, best: { easy: 10, normal: 'a', extra: 3 } }),
     );
-    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 } });
+    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 }, daily: {} });
   });
 
   it('localStorage が使えなくても落ちない', () => {
@@ -99,6 +99,35 @@ describe('meta', () => {
     expect(b.meta.best).toEqual({ normal: 500, hard: 100 });
     expect(loadMeta().best).toEqual({ normal: 500, hard: 100 });
     expect(recordBest(b.meta, 'normal', 800).meta.best).toEqual({ normal: 800, hard: 100 });
+  });
+
+  it('recordDaily: その日の最高点を更新して保存し、低い点は無視する', () => {
+    const a = recordDaily(emptyMeta(), '2026-12-25', 100);
+    expect(a.daily).toEqual({ '2026-12-25': 100 });
+    expect(recordDaily(a, '2026-12-25', 80)).toBe(a);
+    expect(recordDaily(a, '2026-12-25', 100)).toBe(a);
+    const b = recordDaily(a, '2026-12-25', 150);
+    expect(b.daily).toEqual({ '2026-12-25': 150 });
+    expect(loadMeta().daily).toEqual({ '2026-12-25': 150 });
+  });
+
+  it('daily の壊れた日付・数でない値は捨てる', () => {
+    storage.map.set(
+      META_KEY,
+      JSON.stringify({ version: 1, daily: { '2026-12-25': 10, '2026-1-1': 5, today: 3, '2026-12-24': 'x' } }),
+    );
+    expect(loadMeta().daily).toEqual({ '2026-12-25': 10 });
+  });
+
+  it('recordDaily: 新しい日付の 60 日ぶんだけ残す', () => {
+    let meta = emptyMeta();
+    for (let i = 0; i < 61; i++) {
+      const date = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+      meta = recordDaily(meta, date, i);
+    }
+    expect(Object.keys(meta.daily)).toHaveLength(60);
+    expect(meta.daily['2026-01-01']).toBeUndefined();
+    expect(meta.daily['2026-03-02']).toBe(60);
   });
 
   it('「セーブデータを消す」（clearAllData）で meta も消える', () => {

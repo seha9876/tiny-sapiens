@@ -25,4 +25,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'hard_win', name: 'きびしい世界で', description: 'きびしいで勝った。' },
   { id: 'merge', name: 'ひとつの部族', description: 'ほかの部族と合流した。' },
   { id: 'defender', name: '守り抜く', description: '略奪を迎え撃って追い払った。' },
+  { id: 'legend', name: '語りつがれる狩り', description: '伝説の獣をたおした。' },
+  { id: 'legend_all', name: '伝説をこえて', description: '1 つの部族で、伝説の獣を 4 頭すべてたおした。' },
+  { id: 'builder', name: 'くらしの場所', description: '1 つの土地に設備を 3 つ築いた。' },
+  { id: 'wishes', name: 'かなえる部族', description: '1 つの部族で、季節の願いを 6 つかなえた。' },
+  { id: 'blessed', name: '祖霊とともに', description: '祖霊の加護を 3 つ授かった。' },
+  { id: 'harsh_winter', name: '氷をこえて', description: '大雪・厳寒・獣の冬を越えた。' },
+  { id: 'lightning', name: 'ひらめきの民', description: '90 週より前に勝った。' },
+  { id: 'last_two_win', name: 'ふたりからはじまる', description: '「さいごのふたり」で勝った。' },
 ];

@@ -1,16 +1,29 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
+import { getCalendar } from './calendar';
 import { record } from './chronicle';
 import { TRAITS } from '../data/traits';
 import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
 import { rollPrey, rollRegionOptions } from './hunting';
+import { getOriginDef } from './origins';
+import { startQuest } from './quests';
 import { createRng, int, pick } from './rng';
 import { getDifficultyDef } from './difficulty';
-import type { Difficulty, GameState, GameStats, LogEntry, Member, NamedInfo, RegionId } from './types';
+import type { Difficulty, GameState, GameStats, LogEntry, Member, NamedInfo, OriginId, RegionId } from './types';
+
+/** schemaVersion 9 のセーブ（起源・設備・加護・冬の種類・願い・伝説の獣・移り変わりの記録がない） */
+export type GameStateV9 = Omit<
+  GameState,
+  | 'schemaVersion' | 'origin' | 'daily' | 'camp' | 'blessings' | 'blessingOffer' | 'winterKind' | 'quest'
+  | 'legend' | 'legendsSlain' | 'nextLegendWeek' | 'huntTarget' | 'history' | 'stats'
+> & {
+  schemaVersion: 9;
+  stats: Omit<GameStats, 'structuresBuilt' | 'questsDone' | 'harshWinters'>;
+};
 
 /** schemaVersion 8 のセーブ（難易度・シードがなく、stats は births / deaths / peakPopulation だけ） */
-export type GameStateV8 = Omit<GameState, 'schemaVersion' | 'difficulty' | 'seed' | 'stats'> & {
+export type GameStateV8 = Omit<GameStateV9, 'schemaVersion' | 'difficulty' | 'seed' | 'stats'> & {
   schemaVersion: 8;
   stats: Pick<GameState['stats'], 'births' | 'deaths' | 'peakPopulation'>;
 };
@@ -38,16 +51,44 @@ export type GameStateV2 = Omit<GameStateV3, 'schemaVersion'> & { schemaVersion: 
 
 /** 0 から始まる統計 */
 function emptyStats(): GameStats {
-  return { births: 0, deaths: 0, peakPopulation: 0, kills: {}, maxSkillLevel: 0, partnerships: 0, inheritances: 0, perfectWinters: 0, merges: 0, raidsRepelled: 0 };
+  return { births: 0, deaths: 0, peakPopulation: 0, kills: {}, maxSkillLevel: 0, partnerships: 0, inheritances: 0, perfectWinters: 0, merges: 0, raidsRepelled: 0, structuresBuilt: 0, questsDone: 0, harshWinters: 0 };
 }
 
-export function newGame(seed: number, difficulty: Difficulty = 'normal'): GameState {
+/** v10 で足した欄の最初の値 */
+function emptyV10(): Pick<GameState, 'daily' | 'camp' | 'blessings' | 'blessingOffer' | 'winterKind' | 'quest' | 'legend' | 'legendsSlain' | 'nextLegendWeek' | 'huntTarget' | 'history'> {
+  return {
+    daily: null,
+    camp: { structures: [], builtWeek: -1 },
+    blessings: [],
+    blessingOffer: [],
+    winterKind: null,
+    quest: null,
+    legend: null,
+    legendsSlain: [],
+    nextLegendWeek: 0,
+    huntTarget: 'prey',
+    history: [],
+  };
+}
+
+export interface NewGameOptions {
+  origin?: OriginId;
+  /** 「今日の部族」の日付 */
+  daily?: string;
+}
+
+export function newGame(seed: number, difficulty: Difficulty = 'normal', options: NewGameOptions = {}): GameState {
+  const origin = getOriginDef(options.origin);
   const rng = createRng(seed);
   const I = BALANCE.initial;
-  const start = pick(rng, REGIONS.filter((r) => r.start)) ?? REGIONS[0];
+  const start = pick(rng, REGIONS.filter((r) => r.start && (!origin.water || r.water))) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
+  const M = origin.materials ?? {};
   const state: GameState = {
-    schemaVersion: 9,
+    ...emptyV10(),
+    schemaVersion: 10,
+    origin: origin.id,
+    daily: options.daily ?? null,
     difficulty,
     seed,
     rngState: 0,
@@ -56,10 +97,10 @@ export function newGame(seed: number, difficulty: Difficulty = 'normal'): GameSt
     prey: 'rabbit',
     members: [],
     nextMemberId: 1,
-    food: getDifficultyDef(difficulty).food,
-    materials: { ...I.materials },
-    tools: I.tools,
-    wisdom: I.wisdom,
+    food: getDifficultyDef(difficulty).food + (origin.food ?? 0),
+    materials: { hide: I.materials.hide + (M.hide ?? 0), bone: I.materials.bone + (M.bone ?? 0), herb: I.materials.herb + (M.herb ?? 0) },
+    tools: I.tools + (origin.tools ?? 0),
+    wisdom: I.wisdom + (origin.wisdom ?? 0),
     inventions: [],
     scoutProgress: 0,
     region: {
@@ -76,18 +117,20 @@ export function newGame(seed: number, difficulty: Difficulty = 'normal'): GameSt
     lastAssignments: { gather: 0, hunt: 0, craft: 0, scout: 0, rest: 0 },
     neighbors: [],
     pendingEvent: null,
-    flags: [],
+    flags: [...(origin.flags ?? [])],
     chronicle: [],
   };
   const health = () => int(rng, I.healthMin, I.healthMax);
-  for (let i = 0; i < I.adults; i++) addMember(state, rng, int(rng, I.adultAgeMin, I.adultAgeMax), health());
-  for (let i = 0; i < I.elders; i++) addMember(state, rng, I.elderAge, health());
-  for (let i = 0; i < I.children; i++) addMember(state, rng, I.childAge, health());
+  for (let i = 0; i < (origin.adults ?? I.adults); i++) addMember(state, rng, int(rng, I.adultAgeMin, I.adultAgeMax), health());
+  for (let i = 0; i < (origin.elders ?? I.elders); i++) addMember(state, rng, I.elderAge, health());
+  for (let i = 0; i < (origin.children ?? I.children); i++) addMember(state, rng, I.childAge, health());
   state.stats.peakPopulation = state.members.length;
   record(state, 'founding', `${start.name}で、${state.members.length} 人の部族の物語がはじまった。`);
   // 最初のネームド
   for (let i = 0; i < BALANCE.named.initial; i++) promoteRandom(state, rng, []);
   state.prey = rollPrey(rng, state.region.id, state.week);
+  startQuest(state, rng, []);
+  state.history.push({ week: 0, population: state.members.length, food: Math.round(state.food) });
   state.rngState = rng.state;
   return state;
 }
@@ -198,9 +241,10 @@ export function upgradeStateV7(old: unknown): GameStateV8 {
  * schemaVersion 8 のセーブ（難易度・シードがない）を 9 に変換する。
  * 難易度は 'normal'、シードは 0。新しい stats は 0 で、kills だけは生きているネームドの戦績の合計から始める。
  */
-export function upgradeStateV8(old: unknown): GameState {
+export function upgradeStateV8(old: unknown): GameStateV9 {
   const s = structuredClone(old) as GameStateV8;
-  const stats = { ...emptyStats(), ...s.stats };
+  const { structuresBuilt: _s, questsDone: _q, harshWinters: _h, ...base } = emptyStats();
+  const stats = { ...base, ...s.stats };
   for (const m of s.members) {
     if (!m.named) continue;
     for (const [id, n] of Object.entries(m.named.record.kills) as [keyof GameStats['kills'], number][]) {
@@ -208,4 +252,22 @@ export function upgradeStateV8(old: unknown): GameState {
     }
   }
   return { ...s, schemaVersion: 9, difficulty: 'normal', seed: 0, stats };
+}
+
+/**
+ * schemaVersion 9 のセーブを 10 に変換する。起源は「旅の民」、設備・加護・伝説の獣はなし。
+ * 冬の種類は「いつもの冬」（秋か冬のとき）、願いは次の季節のはじめから。
+ */
+export function upgradeStateV9(old: unknown): GameState {
+  const s = structuredClone(old) as GameStateV9;
+  const season = getCalendar(s.week).season;
+  return {
+    ...s,
+    ...emptyV10(),
+    schemaVersion: 10,
+    origin: 'wanderers',
+    winterKind: season === 'autumn' || season === 'winter' ? 'normal' : null,
+    history: [{ week: s.week, population: s.members.length, food: Math.round(s.food) }],
+    stats: { ...emptyStats(), ...s.stats },
+  };
 }

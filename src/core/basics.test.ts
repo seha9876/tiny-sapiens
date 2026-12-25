@@ -53,7 +53,7 @@ describe('setup / population', () => {
     expect(new Set(s.members.map((m) => m.name)).size).toBe(6);
     expect(s).toMatchObject({ food: 30, tools: 2, wisdom: 0, week: 0, weather: 'sunny', status: 'playing' });
     // ネームド 2 人は人数の割り振りには入らない
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     expect(s.members.filter((m) => m.named).length).toBe(2);
     expect(getAssignableCount(s)).toBe(3);
     expect(newGame(1)).toEqual(s);

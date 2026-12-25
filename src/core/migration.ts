@@ -1,7 +1,9 @@
 import { BALANCE } from '../data/balance';
+import { dismantleCamp } from './camp';
 import { record } from './chronicle';
 import { getAnimalDef, getRegionDef } from './defs';
 import { rollPrey } from './hunting';
+import { clearLegend, getLegendDef } from './legends';
 import { createRng } from './rng';
 import { leaveNeighbors } from './tribes';
 import type { GameState, LogEntry, TurnResult } from './types';
@@ -31,6 +33,11 @@ export function migrate(state: GameState, index: number): TurnResult {
     { tone: 'event', text: `${def.name}へ移住することにした！ 引っ越しの間、採集と狩猟は思うように進まない。` },
     { tone: 'info', text: `このあたりでは${getAnimalDef(s.prey).name}の気配がする。` },
   ];
+  dismantleCamp(s, log);
+  if (s.legend) {
+    log.push({ tone: 'info', text: `「${getLegendDef(s.legend.id).name}」のなわばりから離れた。` });
+    clearLegend(s);
+  }
   // 近くの部族とは、仲が半分になり、離ればなれになることもある（乱数は獲物の抽選のあと）
   leaveNeighbors(s, rng, log);
   s.rngState = rng.state;

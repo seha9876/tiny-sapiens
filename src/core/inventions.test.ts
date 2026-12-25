@@ -55,7 +55,7 @@ describe('3 通りの勝利', () => {
     const r = research(s, 'agriculture');
     expect(r.state.status).toBe('won');
     expect(r.state.victory).toBe('agriculture');
-    expect(r.state.wisdom).toBe(350);
+    expect(r.state.wisdom).toBe(305);
     expect(r.state.chronicle.at(-1)!.text).toBe('『農耕』を発明し、部族は新しい時代へ踏み出した。');
   });
   it('牧畜（犬と住居、毛皮 4）', () => {
@@ -66,13 +66,13 @@ describe('3 通りの勝利', () => {
     expect(r.state.materials.hide).toBe(46);
     expect(canResearch({ ...s, materials: { hide: 3, bone: 50, herb: 0 } }, 'pastoralism')).toEqual({ ok: false, reason: '毛皮が足りない' });
   });
-  it('村づくりは人口 15 人以上のときだけ', () => {
+  it('村づくりは人口 18 人以上のときだけ', () => {
     const s = rich(['shelter', 'cave_painting']);
-    expect(s.members.length).toBeLessThan(15);
-    expect(canResearch(s, 'village')).toEqual({ ok: false, reason: '人口が 15 人必要' });
+    expect(s.members.length).toBeLessThan(18);
+    expect(canResearch(s, 'village')).toEqual({ ok: false, reason: '人口が 18 人必要' });
     expect(research(s, 'village').state.status).toBe('playing');
     const rng = createRng(3);
-    while (s.members.length < 15) addMember(s, rng, 100, 80);
+    while (s.members.length < 18) addMember(s, rng, 100, 80);
     expect(canResearch(s, 'village').ok).toBe(true);
     const r = research(s, 'village');
     expect(r.state.victory).toBe('village');
@@ -213,7 +213,7 @@ describe('getInventionTree', () => {
     expect(all.herbalism!).toMatchObject({ status: 'locked', reason: '知恵が足りない', wisdomEnough: false });
     expect(all.fire!.materials).toEqual([]);
     expect(all.village!.victory).toBe('village');
-    expect(all.village!.minPopulation).toBe(15);
+    expect(all.village!.minPopulation).toBe(18);
     expect(all.agriculture!.victory).toBe('agriculture');
     expect(all.trap!.victory).toBeNull();
   });

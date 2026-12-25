@@ -1,9 +1,9 @@
-import { clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
 import { canMigrateNow, stars } from './helpers';
-import { draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
+import { autoAssign, campSheetOpen, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
 
 function HuntInfo({ h }: { h: HuntPreview }) {
   return (
@@ -24,6 +24,30 @@ function HuntInfo({ h }: { h: HuntPreview }) {
             h.drops[id] ? <span key={id}><Sprite id={`icon.material.${id}`} size={14} />{h.drops[id]}</span> : null,
           )}
         </small>
+      </div>
+    </div>
+  );
+}
+
+/** 伝説の獣があらわれているあいだの、狩りの相手えらび（SPEC §18） */
+function LegendInfo({ g }: { g: LegendView }) {
+  return (
+    <div class={`legend-card${g.targeted ? ' legend-on' : ''}`}>
+      <div class="legend-head">
+        <Sprite id={`legend.${g.id}`} size={64} />
+        <div class="legend-text">
+          <b>{g.name}</b>
+          <div class="legend-hp"><i style={{ width: `${g.hpPercent}%` }} /><span>{g.hp} / {g.maxHp}</span></div>
+          <small>あと {g.weeksLeft} 週で去る ・ ケガ {g.injuryPercent}% 命 {g.fatalPercent}%</small>
+          <small>
+            {g.weeksToSlay === null ? '狩りに人を出すと挑める' : `今の人数なら、たおすまで約 ${g.weeksToSlay} 週`}
+          </small>
+          <small class="legend-trophy">戦利品「{g.trophy}」{g.effect}</small>
+        </div>
+      </div>
+      <div class="seg legend-seg" role="radiogroup" aria-label="狩りの相手">
+        <button type="button" role="radio" aria-checked={!g.targeted} class={g.targeted ? '' : 'on'} onClick={() => doSetHuntTarget('prey')}>今週の獲物</button>
+        <button type="button" role="radio" aria-checked={g.targeted} class={g.targeted ? 'on' : ''} onClick={() => doSetHuntTarget('legend')}>伝説に挑む</button>
       </div>
     </div>
   );
@@ -73,14 +97,22 @@ export function AssignPanel() {
   const remaining = clamped.rest;
   const hunt = previewHunt(s, clamped);
   const namedCounts = getNamedAssignedCounts(s);
+  const preview = previewWork(s, clamped);
+  const legend = getLegendView(s, clamped);
+  const canInvent = getInventionTree(s).some((t) => t.inventions.some((i) => i.status === 'ready'));
+  const canBuild = getCampView(s).canBuildAny;
+  const waiting = isAwaitingChoice(s);
 
   return (
     <section class="assign">
       <div class="assign-summary">
-        <span>ふつうの仲間の人数: <b>{assignable}</b></span>
+        <span>仲間 <b>{assignable}</b>人</span>
         <span class="rest-count">
           <Sprite id="icon.cmd.rest" size={18} /> 休養: {remaining}人
         </span>
+        <button type="button" class="btn btn-small btn-auto" onClick={autoAssign}>
+          <Sprite id="icon.auto" size={18} /> おまかせ
+        </button>
       </div>
       <NamedSummary s={s} />
       <ul class="assign-list">
@@ -96,8 +128,8 @@ export function AssignPanel() {
                   {namedCounts[id] > 0 ? <em class="named-plus">＋ネームド {namedCounts[id]}人</em> : null}
                   {c.id === 'scout' ? <em class="scout-note">{scoutNote(s)}</em> : null}
                 </span>
-                <small>{c.description}</small>
-                {c.id === 'hunt' ? <HuntInfo h={hunt} /> : null}
+                {preview[id] ? <small class="work-preview">{preview[id]}</small> : c.id === 'hunt' && !legend?.targeted ? null : <small>{c.description}</small>}
+                {c.id === 'hunt' && !legend?.targeted ? <HuntInfo h={hunt} /> : null}
               </div>
               <div class="stepper">
                 <button
@@ -120,6 +152,7 @@ export function AssignPanel() {
                   ＋
                 </button>
               </div>
+              {c.id === 'hunt' && legend ? <LegendInfo g={legend} /> : null}
             </li>
           );
         })}
@@ -128,16 +161,27 @@ export function AssignPanel() {
         <div class="sub-actions">
           <button type="button" class="btn" onClick={() => (inventionSheetOpen.value = true)}>
             <Sprite id="icon.invention" size={22} /> 発明
+            {canInvent ? <i class="dot" aria-label="発明できるものがある" /> : null}
+          </button>
+          <button type="button" class="btn" onClick={() => (campSheetOpen.value = true)}>
+            <Sprite id="icon.camp" size={22} /> 野営地
+            {canBuild ? <i class="dot" aria-label="築けるものがある" /> : null}
           </button>
           {canMigrateNow(s) ? (
             <button type="button" class="btn btn-migrate" onClick={() => (regionSheet.value = 'choose')}>
-              <Sprite id="icon.migrate" size={22} /> 移住先をえらぶ
+              <Sprite id="icon.migrate" size={22} /> 移住
             </button>
           ) : null}
         </div>
-        <button type="button" class="btn btn-primary btn-end" disabled={isAwaitingChoice(s)} onClick={endTurn}>
-          {isAwaitingChoice(s) ? 'できごとに答えてください' : 'ターン終了'}
-        </button>
+        <div class="end-row">
+          <button type="button" class="btn btn-skip" disabled={waiting} onClick={fastForward} aria-label="同じ割り振りで、何か起きるまで最大4週進める">
+            <Sprite id="icon.fast" size={26} />
+            <small>4週まで</small>
+          </button>
+          <button type="button" class="btn btn-primary btn-end" disabled={waiting} onClick={endTurn}>
+            {waiting ? 'できごとに答えてください' : 'ターン終了'}
+          </button>
+        </div>
       </div>
     </section>
   );

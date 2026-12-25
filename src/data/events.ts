@@ -444,4 +444,359 @@ export const EVENTS: EventDef[] = [
       },
     ],
   },
+  // ---- 連続する物語（フラグでつながる）----
+  {
+    id: 'lost_calf', title: '迷子の子マンモス', weight: 5, condition: { minWeek: 16, lacksFlag: 'calf_done' },
+    text: '群れからはぐれた子マンモスが、さびしそうに鳴いている。まんまるの目で、こちらを見ている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '育てる', hint: '食料 8 が必要。いつか恩返しがあるかも', requires: { food: 8 },
+        outcomes: [
+          { text: '木の葉や実を分けてあげると、子マンモスは鼻をすりよせてきた。大きくなるまで見守ろう。', tone: 'good', effects: [{ type: 'food', amount: -8 }, { type: 'flag', flag: 'calf' }, { type: 'flag', flag: 'calf_done' }] },
+        ],
+      },
+      {
+        label: '群れへ返す', hint: '知恵が少し増える',
+        outcomes: [
+          { text: '遠くの群れのそばまで送った。親の呼ぶ声がして、子マンモスは走っていった。', tone: 'event', effects: [{ type: 'wisdom', amount: 3 }] },
+        ],
+      },
+      {
+        label: '食べる', hint: '食料が増えるが、健康が少し下がる',
+        outcomes: [
+          { text: '今日を生きるために、いただくことにした。おなかは満ちたけれど、みんなの心は重い。', tone: 'bad', effects: [{ type: 'food', amount: 18 }, { type: 'healthAll', amount: -3 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'calf_returns', title: '帰ってきたマンモス', weight: 14, condition: { minWeek: 40, hasFlag: 'calf' },
+    text: 'ずしん、ずしんと地面がゆれる。大きくなったあのマンモスが、鼻をふって帰ってきた！',
+    outcomes: [],
+    choices: [
+      {
+        label: 'いっしょに荷を運ぶ', hint: '食料と骨が増える',
+        outcomes: [
+          { text: 'マンモスは背中にたくさんの荷を乗せてくれた。骨や実を運び終えると、手を振るように鼻を上げて帰っていった。', tone: 'good', effects: [{ type: 'food', amount: 28 }, { type: 'material', id: 'bone', amount: 4 }, { type: 'unflag', flag: 'calf' }, { type: 'flag', flag: 'calf_done' }] },
+        ],
+      },
+      {
+        label: 'なでて見送る', hint: '健康と知恵が増える',
+        outcomes: [
+          { text: 'みんなでそっと鼻をなでた。マンモスはうれしそうに鳴いて、ゆっくりと群れへ帰っていった。', tone: 'good', effects: [{ type: 'healthAll', amount: 10 }, { type: 'wisdom', amount: 8 }, { type: 'unflag', flag: 'calf' }, { type: 'flag', flag: 'calf_done' }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'painted_cave', title: '古い壁画の洞窟', weight: 5, condition: { minWeek: 8, lacksFlag: 'painted_cave' },
+    text: '岩の裂け目の先に、洞窟を見つけた。壁に、赤い手形がならんでいる。',
+    outcomes: [],
+    choices: [
+      {
+        label: '奥まで調べる', hint: '知恵が大きく増えるかも。ケガをするかもしれない',
+        outcomes: [
+          { chance: 0.6, text: '奥の壁いっぱいに、獣と人の絵が描かれていた。昔の人の知恵にふれた気がする。', tone: 'good', effects: [{ type: 'wisdom', amount: 6 }, { type: 'flag', flag: 'painted_cave' }] },
+          { text: '暗い足場で転んで、ケガ人が出た。それでも、奥の絵はしっかり目に焼きついた。', tone: 'bad', effects: [{ type: 'injure', count: 1 }, { type: 'flag', flag: 'painted_cave' }] },
+        ],
+      },
+      {
+        label: '入口だけ見る', hint: '安全。知恵が少し増える',
+        outcomes: [
+          { text: '入口の手形に、自分の手を重ねてみた。ふしぎな気持ちになった。', tone: 'event', effects: [{ type: 'wisdom', amount: 2 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'cave_secret', title: '壁画のなぞ', weight: 13, condition: { hasFlag: 'painted_cave', lacksFlag: 'cave_secret', hasElder: true },
+    text: '長老が、ひざを打った。「あの洞窟の絵は、道しるべじゃ。宝のありかを描いておる」',
+    outcomes: [],
+    choices: [
+      {
+        label: '絵の示す場所へ行く', hint: '骨・毛皮・知恵が手に入るかも。迷うと体力を失う',
+        outcomes: [
+          { chance: 0.7, text: '絵のとおりに岩をどけると、昔の人の蓄えがあった！骨と毛皮がぎっしりだ。', tone: 'good', effects: [{ type: 'material', id: 'bone', amount: 4 }, { type: 'material', id: 'hide', amount: 4 }, { type: 'wisdom', amount: 4 }, { type: 'flag', flag: 'cave_secret' }] },
+          { text: '道に迷って、くたくたになって帰ってきた。絵のなぞは、そのまま胸にしまった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -4 }, { type: 'flag', flag: 'cave_secret' }] },
+        ],
+      },
+      {
+        label: '忘れる', hint: 'なにも起きない',
+        outcomes: [
+          { text: '昔の人の宝は、昔の人のもの。そっとしておくことにした。', tone: 'info', effects: [{ type: 'flag', flag: 'cave_secret' }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rival_boast', title: '若者の力くらべ', weight: 4,
+    text: '若者ふたりが「おれのほうが強い！」と胸をはって、にらみ合っている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '勝負をさせる', hint: '元気になるかも。ケガをするかもしれない',
+        outcomes: [
+          { chance: 0.5, text: '石を持ち上げ、走り、大声で笑いあった。勝ち負けより、仲が深まったようだ。', tone: 'good', effects: [{ type: 'healthAll', amount: 4 }, { type: 'wisdom', amount: 2 }] },
+          { text: 'はりきりすぎて、ケガ人が出てしまった。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+        ],
+      },
+      {
+        label: '止める', hint: 'なにも起きない',
+        outcomes: [
+          { text: 'なだめると、ふたりはしぶしぶ座った。', tone: 'info', effects: [] },
+        ],
+      },
+    ],
+  },
+  // ---- そのほかの出来事 ----
+  {
+    id: 'star_shower', title: '星の降る夜', weight: 4,
+    text: '夜空を、光の粒がつぎつぎに流れていく。みんな、口をあけて見上げている。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'みんなで見上げる', hint: '健康と知恵が増える',
+        outcomes: [
+          { text: '寝ころんで、流れる星を数えた。心がすっと軽くなった。', tone: 'good', effects: [{ type: 'healthAll', amount: 4 }, { type: 'wisdom', amount: 2 }] },
+        ],
+      },
+      {
+        label: '星をたよりに歩く', hint: '偵察が進む',
+        outcomes: [
+          { text: '星の明かりをたよりに遠くまで歩き、新しい道を見つけた。', tone: 'event', effects: [{ type: 'scout', amount: 20 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'eclipse', title: '日食', weight: 3, condition: { minWeek: 24 },
+    text: '昼なのに、おひさまが欠けていく。あたりが暗くなって、みんなが騒ぎだした。',
+    outcomes: [],
+    choices: [
+      {
+        label: '祈る', hint: '老人がいれば知恵が増える。いないと体力を失う',
+        outcomes: [
+          { when: { hasElder: true }, text: '長老の声にあわせて祈ると、おひさまが戻ってきた。長老はこの日のことを語り伝えるという。', tone: 'good', effects: [{ type: 'wisdom', amount: 5 }, { type: 'healthAll', amount: 2 }] },
+          { text: '祈り方がわからず、みんなおびえて眠れなかった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -4 }] },
+        ],
+      },
+      {
+        label: 'いつも通り働く', hint: '知恵が増えるか、体力を失う',
+        outcomes: [
+          { chance: 0.5, text: '怖がらずに空を見ていると、やがておひさまは戻った。なるほど、また戻るのだ。', tone: 'good', effects: [{ type: 'wisdom', amount: 3 }] },
+          { text: '暗い中で働いて、みんな不安で疲れてしまった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -5 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'honey', title: '蜂の巣', weight: 5, condition: { seasons: ['spring', 'summer'] },
+    text: '高い木の上に、大きな蜂の巣がある。あまい匂いがする。ぶんぶんと音もする。',
+    outcomes: [],
+    choices: [
+      {
+        label: '煙でいぶす', hint: '火があれば安全。ないとケガをする',
+        outcomes: [
+          { when: { hasInvention: 'fire' }, text: '火の煙で蜂をおとなしくさせた。とろりとあまい蜜を、みんなでなめた！', tone: 'good', effects: [{ type: 'food', amount: 15 }, { type: 'healthAll', amount: 3 }] },
+          { text: '火がないまま手をのばして、さんざん刺された。それでも蜜は少しとれた。', tone: 'bad', effects: [{ type: 'injure', count: 1 }, { type: 'food', amount: 8 }] },
+        ],
+      },
+      {
+        label: 'あきらめる', hint: 'なにも起きない',
+        outcomes: [
+          { text: '蜂を怒らせないように、そっと離れた。', tone: 'info', effects: [] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'child_adventure', title: '子どもの冒険', weight: 4, condition: { hasChild: true },
+    text: '子どもの姿が見えない。「ちょっと冒険してくる」と言っていたらしい。',
+    outcomes: [],
+    choices: [
+      {
+        label: '探しに行く', hint: '偵察が進むかも。ケガをするかもしれない',
+        outcomes: [
+          { chance: 0.75, text: '子どもは丘の上で得意そうに手を振っていた。おかげで、遠くの様子がよくわかった。', tone: 'good', effects: [{ type: 'scout', amount: 15 }, { type: 'wisdom', amount: 2 }] },
+          { text: '急いで探すうちに、足をくじいた人がいた。子どもは無事だった。', tone: 'bad', effects: [{ type: 'injure', count: 1 }] },
+        ],
+      },
+      {
+        label: '待つ', hint: '何もないか、体力を失う',
+        outcomes: [
+          { chance: 0.5, text: '日が暮れるころ、子どもは何もなかった顔で帰ってきた。', tone: 'info', effects: [] },
+          { text: '心配で、みんな一晩じゅう眠れなかった。子どもは朝に帰ってきた。', tone: 'bad', effects: [{ type: 'healthAll', amount: -5 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'feast', title: '宴のさそい', weight: 4, condition: { seasons: ['autumn', 'winter'], minPopulation: 5 },
+    text: '誰かが言いだした。「たまには、腹いっぱい食べて笑いたい！」',
+    outcomes: [],
+    choices: [
+      {
+        label: 'ごちそうを出す', hint: '食料 12 が必要。健康が大きく増える', requires: { food: 12 },
+        outcomes: [
+          { text: '蓄えをふるまって、歌って笑った。みんなの顔がつやつやしている。', tone: 'good', effects: [{ type: 'food', amount: -12 }, { type: 'healthAll', amount: 12 }] },
+        ],
+      },
+      {
+        label: 'つつましく', hint: '健康が少し増える',
+        outcomes: [
+          { text: '少しの食べ物を囲んで、静かに語りあった。', tone: 'good', effects: [{ type: 'healthAll', amount: 2 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'earthquake', title: '地震', weight: 3, bad: true, condition: { minWeek: 20 },
+    outcomes: [
+      { when: { hasStructure: 'storage_pit' }, text: '地面が大きくゆれた！道具が壊れ、みんな青ざめた。でも貯蔵穴の食べ物は、ほとんど無事だった。', tone: 'bad', effects: [{ type: 'tools', amount: -1 }, { type: 'healthAll', amount: -3 }, { type: 'foodPercent', percent: -5 }] },
+      { text: '地面が大きくゆれた！道具が壊れ、蓄えもくずれて土まみれになった。', tone: 'bad', effects: [{ type: 'tools', amount: -1 }, { type: 'healthAll', amount: -3 }, { type: 'foodPercent', percent: -15 }] },
+    ],
+  },
+  {
+    id: 'locusts', title: '虫の大群', weight: 4, bad: true, condition: { seasons: ['summer', 'autumn'] },
+    text: '空が暗くなるほどの虫の群れが、こちらに向かってくる！蓄えがねらわれる。',
+    outcomes: [],
+    choices: [
+      {
+        label: '火で追い払う', hint: '火があれば被害が少ない',
+        outcomes: [
+          { when: { hasInvention: 'fire' }, text: 'たいまつを振って追い払った。被害は少しですんだ。', tone: 'good', effects: [{ type: 'foodPercent', percent: -5 }] },
+          { text: '火がないので、手で追うしかなかった。蓄えをかじられてしまった。', tone: 'bad', effects: [{ type: 'foodPercent', percent: -15 }] },
+        ],
+      },
+      {
+        label: '虫を食べる', hint: '食料が増えるが、体力を失う',
+        outcomes: [
+          { text: '虫をつかまえて食べた。おなかは満ちたけれど、なんだか気分がわるい。', tone: 'bad', effects: [{ type: 'food', amount: 8 }, { type: 'healthAll', amount: -4 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'stranger_healer', title: '旅の薬師', weight: 4, condition: { minWeek: 12 },
+    text: '草の束をたくさん背負った旅人がやってきた。薬草にくわしいようだ。',
+    outcomes: [],
+    choices: [
+      {
+        label: '薬草を渡して習う', hint: '薬草 2 が必要。ケガを治し、知恵が増える', requires: { materials: { herb: 2 } },
+        outcomes: [
+          { text: '薬草をわたすと、手当てのしかたを教えてくれた。ケガ人の顔色もよくなった。', tone: 'good', effects: [{ type: 'material', id: 'herb', amount: -2 }, { type: 'cure', count: 2 }, { type: 'wisdom', amount: 3 }] },
+        ],
+      },
+      {
+        label: '食料と交換', hint: '食料 6 が必要。薬草が手に入る', requires: { food: 6 },
+        outcomes: [
+          { text: 'あたたかい食事のお礼に、薬草をたくさん分けてくれた。', tone: 'good', effects: [{ type: 'food', amount: -6 }, { type: 'material', id: 'herb', amount: 4 }] },
+        ],
+      },
+      {
+        label: '見送る', hint: 'なにも起きない',
+        outcomes: [
+          { text: '薬師は軽く手を振って、道を歩いていった。', tone: 'info', effects: [] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'watch_alert', title: '見張りの知らせ', weight: 6, condition: { hasStructure: 'watchtower' },
+    text: '見張り台から声がした。「おーい！向こうに獣の群れがいるぞ！」',
+    outcomes: [],
+    choices: [
+      {
+        label: '群れをねらう', hint: '食料が増える',
+        outcomes: [
+          { text: '見張りの合図にあわせて、うまく獲物をしとめた！', tone: 'good', effects: [{ type: 'food', amount: 14 }] },
+        ],
+      },
+      {
+        label: '道を調べる', hint: '偵察が進む',
+        outcomes: [
+          { text: '群れの通り道をたどって、遠くの土地の様子がわかった。', tone: 'event', effects: [{ type: 'scout', amount: 15 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'workshop_idea', title: '作業場のひらめき', weight: 5, condition: { hasStructure: 'workshop' },
+    text: '作業場で石をけずっていた者が、急に立ち上がった。「もっといい形を思いついた！」',
+    outcomes: [],
+    choices: [
+      {
+        label: '新しい道具を試す', hint: 'うまくいけば道具と知恵が増える。失敗すると道具が減る',
+        outcomes: [
+          { chance: 0.7, text: '新しい形の道具は、よく切れた！作り方をみんなで覚えた。', tone: 'good', effects: [{ type: 'tools', amount: 2 }, { type: 'wisdom', amount: 3 }] },
+          { text: '力を入れたとたん、ぱきんと割れた。使っていた道具も一緒に壊れてしまった。', tone: 'bad', effects: [{ type: 'tools', amount: -1 }] },
+        ],
+      },
+      {
+        label: 'いつもの道具を作る', hint: '道具が 1 増える',
+        outcomes: [
+          { text: '手なれた形の道具を、ていねいに仕上げた。', tone: 'good', effects: [{ type: 'tools', amount: 1 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'plaza_dance', title: '広場のおどり', weight: 5, condition: { hasStructure: 'plaza' },
+    text: '広場で、だれかが石を打ち鳴らしはじめた。足が自然に動きだす。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'おどる', hint: '健康が増える',
+        outcomes: [
+          { text: '土ぼこりをあげて、へとへとになるまでおどった。体の底から元気がわいた。', tone: 'good', effects: [{ type: 'healthAll', amount: 7 }] },
+        ],
+      },
+      {
+        label: '語り合う', hint: '知恵が増える',
+        outcomes: [
+          { text: '広場に座りこんで、狩りや星の話をした。知らないことが、まだたくさんある。', tone: 'good', effects: [{ type: 'wisdom', amount: 4 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'thin_ice', title: 'うすい氷', weight: 5, bad: true, condition: { seasons: ['winter'], water: true },
+    text: '向こう岸に食べ物がありそうだ。でも、道をふさぐ氷はうすく、みしみし鳴っている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '回り道をする', hint: '安全だが、体力を失う',
+        outcomes: [
+          { text: '遠回りをして帰ってきた。寒さで、みんなくたくただ。', tone: 'bad', effects: [{ type: 'healthAll', amount: -3 }] },
+        ],
+      },
+      {
+        label: 'わたる', hint: '食料が増えるかも。落ちるとケガをする',
+        outcomes: [
+          { chance: 0.65, text: '息を止めて、そろりそろりと渡った。向こう岸で食べ物を見つけた！', tone: 'good', effects: [{ type: 'food', amount: 10 }] },
+          { text: '氷が割れて、冷たい水に落ちた人がいた。', tone: 'bad', effects: [{ type: 'injure', count: 1 }, { type: 'healthAll', amount: -3 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'old_tool', title: '埋もれた石斧', weight: 4,
+    text: '土の中から、古い石斧が出てきた。ずっと昔の誰かが作ったものだ。',
+    outcomes: [],
+    choices: [
+      {
+        label: '使ってみる', hint: '道具が 1 増える',
+        outcomes: [
+          { text: '握ってみると、手にしっくりなじんだ。まだまだ使えそうだ。', tone: 'good', effects: [{ type: 'tools', amount: 1 }] },
+        ],
+      },
+      {
+        label: '飾って学ぶ', hint: '知恵が増える',
+        outcomes: [
+          { text: 'けずり跡をじっくり眺めて、作り方のこつを学んだ。', tone: 'event', effects: [{ type: 'wisdom', amount: 3 }] },
+        ],
+      },
+    ],
+  },
 ];

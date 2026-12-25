@@ -2,6 +2,7 @@
 import { BALANCE } from '../data/balance';
 import { getCalendar } from './calendar';
 import { clampAssignments } from './commands';
+import { winterSeason } from './climate';
 import { getSeasonDef, getWeatherDef } from './defs';
 import { computeConsumption, computeProduction, type FoodContext } from './food';
 import { huntSuccessChance } from './hunting';
@@ -58,14 +59,14 @@ export function getWinterOutlook(state: GameState, assignments: Assignments): Wi
     return null;
   }
 
-  // 移動中の ×0.3 は一時的なので見通しには入れない。狩りは今週の獲物の期待値（成功率 × 成功したときの食料）
-  const base: GameState = { ...state, migrating: false };
+  // 移動中の ×0.3 は一時的なので見通しには入れない。狩りは今週の獲物の期待値（成功率 × 成功したときの食料）で、伝説の獣は追わないものとする
+  const base: GameState = { ...state, migrating: false, huntTarget: 'prey' };
   const a = clampAssignments(base, assignments);
-  const ctx: FoodContext = { season: getSeasonDef('winter'), weather: winterWeatherAverage() };
+  const ctx: FoodContext = { season: winterSeason(state), weather: winterWeatherAverage() };
   const p = computeProduction(base, a, huntSuccessChance(base, a), ctx);
   const weeklyNet = p.gather + p.hunt + p.trap - computeConsumption(base, ctx);
 
-  const rot = BALANCE.spoilage * getModifier(state.inventions, 'spoilage');
+  const rot = BALANCE.spoilage * getModifier(state, 'spoilage');
   const needFood = Math.ceil(Math.max(0, -weeklyNet * weeksLeft) * (1 + (rot * weeksLeft) / 2));
   return { phase, weeksUntil, weeksLeft, weeklyNet, needFood, enough: state.food >= needFood };
 }

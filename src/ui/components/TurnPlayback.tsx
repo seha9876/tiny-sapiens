@@ -2,7 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Scene } from '../../core';
 import { Sprite } from '../art/Sprite';
 import type { SpriteId } from '../art/registry';
-import { finishPlayback, playback } from '../store';
+import { playSound, type SoundId } from '../audio/sound';
+import { finishPlayback, playback, settings } from '../store';
 
 type Phase = 'prelude' | 'reveal';
 
@@ -22,6 +23,27 @@ function startPhase(scene: Scene): Phase {
   return scene.prelude ? 'prelude' : 'reveal';
 }
 
+/** 「はやい」のときの、待ち時間の割合 */
+const FAST_RATE = 0.45;
+
+/** 場面ごとの効果音。溜めのあいだは、狩りの足音と「おや？」だけ */
+function sceneSound(scene: Scene, phase: Phase): SoundId | null {
+  if (phase === 'prelude') return scene.kind === 'hunt' ? (scene.legend ? 'legend' : 'hunt_wait') : scene.kind === 'event' ? 'event' : null;
+  const bad = scene.entries.some((e) => e.tone === 'bad');
+  switch (scene.kind) {
+    case 'gather': return 'gather';
+    case 'craft': return 'craft';
+    case 'hunt': return bad ? 'hurt' : isSuccess(scene) ? 'hunt_win' : scene.legend ? 'hurt' : 'hunt_miss';
+    case 'death': return 'death';
+    case 'birth': return 'birth';
+    case 'quest': return 'quest';
+    case 'season': return 'season';
+    case 'hunger': return 'bad';
+    case 'event': return bad ? 'bad' : scene.entries[0]?.tone === 'good' ? 'good' : null;
+    default: return null;
+  }
+}
+
 function isSuccess(scene: Scene): boolean {
   return scene.entries[0]?.tone === 'good';
 }
@@ -29,9 +51,16 @@ function isSuccess(scene: Scene): boolean {
 function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
   const waiting = phase === 'prelude';
   const crew = Math.min(4, Math.max(1, scene.crew ?? 1));
+  if (scene.kind === 'quest') {
+    return (
+      <div class="pb-stage">
+        <span class={waiting ? 'pb-bob' : 'pb-pop'}><Sprite id="icon.quest" size={84} /></span>
+      </div>
+    );
+  }
   if (scene.kind === 'hunt' && scene.animal) {
     const ok = isSuccess(scene);
-    const animalClass = waiting ? 'pb-sway' : ok ? 'pb-fall' : 'pb-run-away';
+    const animalClass = waiting ? 'pb-sway' : scene.legend && !ok ? 'pb-hit' : ok ? 'pb-fall' : 'pb-run-away';
     return (
       <div class="pb-stage pb-hunt">
         <div class="pb-crew">
@@ -42,7 +71,7 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
           ))}
         </div>
         <span class={`pb-animal ${animalClass}`}>
-          <Sprite id={`animal.${scene.animal}`} size={84} />
+          <Sprite id={scene.legend ? `legend.${scene.legend}` : `animal.${scene.animal}`} size={scene.legend ? 128 : 84} />
         </span>
       </div>
     );
@@ -114,7 +143,10 @@ function Player({ scenes }: { scenes: Scene[] }) {
 
   useEffect(() => {
     if (!scene) return;
-    const ms = phase === 'prelude' ? (scene.kind === 'hunt' ? HUNT_PRELUDE_MS : PRELUDE_MS) : REVEAL_MS;
+    const sound = sceneSound(scene, phase);
+    if (sound) playSound(sound);
+    const rate = settings.value.speed === 'fast' ? FAST_RATE : 1;
+    const ms = rate * ( phase === 'prelude' ? (scene.kind === 'hunt' ? HUNT_PRELUDE_MS : PRELUDE_MS) : REVEAL_MS);
     const id = setTimeout(() => advance(), ms);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

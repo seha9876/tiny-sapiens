@@ -1,6 +1,6 @@
 import { forecastFood, getCalendar, getMaterialDef, getRegionInfo, type MaterialId, getWeatherDef } from '../../core';
 import { Sprite } from '../art/Sprite';
-import { chronicleSheetOpen, draft, game, regionSheet, tribesSheetOpen } from '../store';
+import { chronicleSheetOpen, draft, game, helpSheetOpen, regionSheet, settingsSheetOpen, tribesSheetOpen } from '../store';
 
 const MATERIAL_IDS: MaterialId[] = ['hide', 'bone', 'herb'];
 
@@ -19,18 +19,16 @@ export function StatusBar() {
       <div class="status-top">
         <div class="status-date">
           {cal.year}年目 {cal.seasonName} {cal.weekOfSeason}週
-          <button type="button" class="chronicle-btn" onClick={() => (chronicleSheetOpen.value = true)} aria-label="年代記を開く">
-            <Sprite id="icon.chronicle" size={18} /> 年代記
-          </button>
-          {s.neighbors.length > 0 ? (
-            <button type="button" class="chronicle-btn" onClick={() => (tribesSheetOpen.value = true)} aria-label="近くの部族を開く">
-              <Sprite id="icon.tribe" size={18} /> 部族
-            </button>
-          ) : null}
         </div>
         <div class="status-weather">
           <Sprite id={`weather.${s.weather}`} size={28} title={weather?.name} />
           <span>{weather?.name ?? s.weather}</span>
+          <button type="button" class="icon-btn" onClick={() => (helpSheetOpen.value = true)} aria-label="遊び方">
+            <Sprite id="icon.help" size={24} />
+          </button>
+          <button type="button" class="icon-btn" onClick={() => (settingsSheetOpen.value = true)} aria-label="設定">
+            <Sprite id="icon.settings" size={24} />
+          </button>
         </div>
       </div>
       <button type="button" class="status-region" onClick={() => (regionSheet.value = 'here')}>
@@ -67,6 +65,16 @@ export function StatusBar() {
             {getMaterialDef(id).name} {Math.floor(s.materials[id])}
           </span>
         ))}
+        <span class="status-links">
+          <button type="button" class="chronicle-btn" onClick={() => (chronicleSheetOpen.value = true)} aria-label="年代記を開く">
+            <Sprite id="icon.chronicle" size={18} /> 年代記
+          </button>
+          {s.neighbors.length > 0 ? (
+            <button type="button" class="chronicle-btn" onClick={() => (tribesSheetOpen.value = true)} aria-label="近くの部族を開く">
+              <Sprite id="icon.tribe" size={18} /> 部族
+            </button>
+          ) : null}
+        </span>
       </div>
     </header>
   );

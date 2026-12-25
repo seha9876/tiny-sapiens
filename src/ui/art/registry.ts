@@ -14,11 +14,38 @@ import {
 } from './svg/animals';
 import { BgAutumn, BgSpring, BgSummer, BgWinter } from './svg/backgrounds';
 import {
+  BlessingAnt,
+  BlessingBear,
+  BlessingDeer,
+  BlessingFlint,
+  BlessingMammoth,
+  BlessingOwl,
+  BlessingRabbit,
+  BlessingRaven,
+  BlessingRiver,
+  BlessingSabre,
+  BlessingSquirrel,
+  BlessingSun,
+  BlessingTree,
+  BlessingTurtle,
+  BlessingWolf,
+} from './svg/blessings';
+import {
   IconChronicle,
   IconCraft,
   IconFood,
   IconGather,
   IconHunt,
+  IconCamp,
+  IconBlessing,
+  IconQuest,
+  IconSettings,
+  IconHelp,
+  IconAuto,
+  IconFast,
+  IconLegend,
+  IconCalendar,
+  IconShare,
   IconInvention,
   IconMaterialBone,
   IconMaterialHerb,
@@ -33,7 +60,23 @@ import {
   IconTrophy,
   IconWisdom,
 } from './svg/icons';
+import {
+  LegendGreatAntler,
+  LegendMountainBear,
+  LegendOneEyeTiger,
+  LegendWhiteMammoth,
+} from './svg/legends';
 import { MemberAdult, MemberChild, MemberElder } from './svg/members';
+import {
+  StructureDryingRack,
+  StructureFishWeir,
+  StructureHerbGarden,
+  StructurePlaza,
+  StructureStoragePit,
+  StructureWatchtower,
+  StructureWindbreak,
+  StructureWorkshop,
+} from './svg/structures';
 import {
   WeatherColdsnap,
   WeatherHeat,
@@ -66,6 +109,43 @@ export type SpriteId =
   /** 部族の旗。色は Sprite の variant に '#rrggbb' で渡す（部族ごとの色は data/tribes.ts） */
   | 'icon.tribe'
   | `icon.material.${MaterialId}`
+  | 'structure.storage_pit'
+  | 'structure.drying_rack'
+  | 'structure.windbreak'
+  | 'structure.watchtower'
+  | 'structure.herb_garden'
+  | 'structure.workshop'
+  | 'structure.plaza'
+  | 'structure.fish_weir'
+  | 'blessing.mammoth'
+  | 'blessing.bear'
+  | 'blessing.wolf'
+  | 'blessing.rabbit'
+  | 'blessing.owl'
+  | 'blessing.turtle'
+  | 'blessing.squirrel'
+  | 'blessing.tree'
+  | 'blessing.sun'
+  | 'blessing.river'
+  | 'blessing.flint'
+  | 'blessing.raven'
+  | 'blessing.sabre'
+  | 'blessing.deer'
+  | 'blessing.ant'
+  | 'legend.white_mammoth'
+  | 'legend.one_eye_tiger'
+  | 'legend.mountain_bear'
+  | 'legend.great_antler'
+  | 'icon.camp'
+  | 'icon.blessing'
+  | 'icon.quest'
+  | 'icon.settings'
+  | 'icon.help'
+  | 'icon.auto'
+  | 'icon.fast'
+  | 'icon.legend'
+  | 'icon.calendar'
+  | 'icon.share'
   | `icon.cmd.${CommandId}`;
 
 export interface SpriteEntry {
@@ -110,6 +190,43 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'icon.material.hide': { svg: IconMaterialHide },
   'icon.material.bone': { svg: IconMaterialBone },
   'icon.material.herb': { svg: IconMaterialHerb },
+  'structure.storage_pit': { svg: StructureStoragePit },
+  'structure.drying_rack': { svg: StructureDryingRack },
+  'structure.windbreak': { svg: StructureWindbreak },
+  'structure.watchtower': { svg: StructureWatchtower },
+  'structure.herb_garden': { svg: StructureHerbGarden },
+  'structure.workshop': { svg: StructureWorkshop },
+  'structure.plaza': { svg: StructurePlaza },
+  'structure.fish_weir': { svg: StructureFishWeir },
+  'blessing.mammoth': { svg: BlessingMammoth },
+  'blessing.bear': { svg: BlessingBear },
+  'blessing.wolf': { svg: BlessingWolf },
+  'blessing.rabbit': { svg: BlessingRabbit },
+  'blessing.owl': { svg: BlessingOwl },
+  'blessing.turtle': { svg: BlessingTurtle },
+  'blessing.squirrel': { svg: BlessingSquirrel },
+  'blessing.tree': { svg: BlessingTree },
+  'blessing.sun': { svg: BlessingSun },
+  'blessing.river': { svg: BlessingRiver },
+  'blessing.flint': { svg: BlessingFlint },
+  'blessing.raven': { svg: BlessingRaven },
+  'blessing.sabre': { svg: BlessingSabre },
+  'blessing.deer': { svg: BlessingDeer },
+  'blessing.ant': { svg: BlessingAnt },
+  'legend.white_mammoth': { svg: LegendWhiteMammoth },
+  'legend.one_eye_tiger': { svg: LegendOneEyeTiger },
+  'legend.mountain_bear': { svg: LegendMountainBear },
+  'legend.great_antler': { svg: LegendGreatAntler },
+  'icon.camp': { svg: IconCamp },
+  'icon.blessing': { svg: IconBlessing },
+  'icon.quest': { svg: IconQuest },
+  'icon.settings': { svg: IconSettings },
+  'icon.help': { svg: IconHelp },
+  'icon.auto': { svg: IconAuto },
+  'icon.fast': { svg: IconFast },
+  'icon.legend': { svg: IconLegend },
+  'icon.calendar': { svg: IconCalendar },
+  'icon.share': { svg: IconShare },
   'icon.cmd.gather': { svg: IconGather },
   'icon.cmd.hunt': { svg: IconHunt },
   'icon.cmd.craft': { svg: IconCraft },

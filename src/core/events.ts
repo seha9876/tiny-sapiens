@@ -45,6 +45,8 @@ export function meetsCondition(s: GameState, c: EventCondition | undefined, a: C
   if (c.hasElder !== undefined && s.members.some((m) => getAgeStage(m) === 'elder') !== c.hasElder) return false;
   if (c.assigned && (a[c.assigned.command] ?? 0) < c.assigned.min) return false;
   if (c.minTools !== undefined && s.tools < c.minTools) return false;
+  if (c.hasStructure && !s.camp.structures.includes(c.hasStructure)) return false;
+  if (c.hasChild !== undefined && s.members.some((m) => getAgeStage(m) === 'child') !== c.hasChild) return false;
   if (c.hasFlag !== undefined && !s.flags.includes(c.hasFlag)) return false;
   if (c.lacksFlag !== undefined && s.flags.includes(c.lacksFlag)) return false;
   return true;
@@ -130,6 +132,15 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ct
       break;
     case 'flag':
       if (!s.flags.includes(e.flag)) s.flags.push(e.flag);
+      break;
+    case 'unflag':
+      s.flags = s.flags.filter((f) => f !== e.flag);
+      break;
+    case 'cure':
+      for (const m of s.members.filter((x) => x.injured).slice(0, e.count)) {
+        m.injured = false;
+        log.push({ tone: 'good', text: `${m.name}のケガが治った。`, scene: 'event' });
+      }
       break;
     case 'relation':
       changeRelation(s, ctx.tribeId, e.amount);

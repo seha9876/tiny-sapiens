@@ -3,6 +3,8 @@ import { record } from './chronicle';
 import { getInventionDef } from './defs';
 import { difficultyOf } from './difficulty';
 import { findShortMaterial, getMaterialCosts, spendMaterials, type MaterialAmounts, type MaterialCostView } from './materials';
+import { getModifier, type ModSource } from './modifiers';
+import { addQuestProgress } from './quests';
 import type { Difficulty, GameState, InventionId, LogEntry, TurnResult, VictoryId } from './types';
 
 export interface ResearchCost {
@@ -15,12 +17,12 @@ export interface ResearchCost {
   materials: MaterialAmounts | undefined;
 }
 
-/** 発明の実際のコスト。割引のフラグが立っていれば知恵のコストに mult を、さらに難易度の倍率を掛ける（切り上げ。素材は割り引かない） */
-export function getResearchCost(state: Pick<GameState, 'flags'> & { difficulty?: Difficulty }, id: InventionId): ResearchCost {
+/** 発明の実際のコスト。割引のフラグが立っていれば知恵のコストに mult を、さらに難易度の倍率と、加護などの補正を掛ける（切り上げ。素材は割り引かない） */
+export function getResearchCost(state: Pick<GameState, 'flags'> & { difficulty?: Difficulty } & ModSource, id: InventionId): ResearchCost {
   const def = getInventionDef(id);
   const discounted = !!def.discount && state.flags.includes(def.discount.flag);
   // 割引と難易度の倍率を続けて掛け、最後に切り上げる（浮動小数の誤差で 1 増えないよう丸めてから）
-  const raw = def.cost * (discounted ? def.discount!.mult : 1) * difficultyOf(state).research;
+  const raw = def.cost * (discounted ? def.discount!.mult : 1) * difficultyOf(state).research * getModifier(state, 'researchCost');
   const wisdom = Math.ceil(Math.round(raw * 1e6) / 1e6);
   return { wisdom, baseWisdom: def.cost, discounted, materials: def.materials };
 }
@@ -58,6 +60,7 @@ export function research(state: GameState, id: InventionId): TurnResult {
     log.push({ tone: 'good', text: '部族は新しい時代へ踏み出した。おめでとう！' });
   } else {
     record(s, 'invention', `『${def.name}』を発明した。`);
+    addQuestProgress(s, 'research', 1, log);
   }
   return { state: s, log };
 }

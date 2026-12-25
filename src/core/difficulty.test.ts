@@ -25,7 +25,7 @@ describe('newGame の難易度とシード', () => {
     const s = newGame(5);
     expect(s.difficulty).toBe('normal');
     expect(s.seed).toBe(5);
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     const h = newGame(9, 'hard');
     expect(h.difficulty).toBe('hard');
     expect(h.seed).toBe(9);
@@ -56,8 +56,8 @@ describe('倍率が効く', () => {
     const s = newGame(2);
     const normal = computeConsumption(withDifficulty(s, 'normal'));
     expect(computeConsumption(withDifficulty(s, 'easy'))).toBeCloseTo(normal * 0.85, 9);
-    expect(computeConsumption(withDifficulty(s, 'hard'))).toBeCloseTo(normal * 1.15, 9);
-    expect(forecastFood(withDifficulty(s, 'hard'), none).consumption).toBeCloseTo(normal * 1.15, 9);
+    expect(computeConsumption(withDifficulty(s, 'hard'))).toBeCloseTo(normal * 1.18, 9);
+    expect(forecastFood(withDifficulty(s, 'hard'), none).consumption).toBeCloseTo(normal * 1.18, 9);
   });
 
   it('発明の知恵のコストに掛かる（切り上げ。割引のあとに掛ける）', () => {
@@ -83,9 +83,9 @@ describe('倍率が効く', () => {
     expect(canResearch(withDifficulty(s, 'hard'), 'stone_tools')).toEqual({ ok: false, reason: '知恵が足りない' });
   });
 
-  it('悪いイベントは 8 つ（略奪は略奪の倍率だけが掛かるので外す）', () => {
+  it('悪いイベントは 11（略奪は略奪の倍率だけが掛かるので外す）', () => {
     expect(EVENTS.filter((e) => e.bad).map((e) => e.id).sort()).toEqual(
-      ['beast_attack', 'bitter_night', 'cold_wind', 'flood', 'plague', 'storm_warning', 'tool_break', 'tribe_quarrel'].sort(),
+      ['beast_attack', 'bitter_night', 'cold_wind', 'flood', 'plague', 'storm_warning', 'tool_break', 'tribe_quarrel', 'earthquake', 'locusts', 'thin_ice'].sort(),
     );
   });
 

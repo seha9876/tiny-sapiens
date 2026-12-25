@@ -1,0 +1,36 @@
+import { Sprite } from '../art/Sprite';
+import type { SpriteId } from '../art/registry';
+import { helpSheetOpen, updateSettings } from '../store';
+import { BottomSheet } from './BottomSheet';
+
+const PAGES: { icon: SpriteId; title: string; text: string }[] = [
+  { icon: 'icon.invention', title: 'めざすもの', text: '知恵をためて発明を重ね、「農耕」「牧畜」「村づくり」のどれかにたどりつけば勝ち。全員いなくなると絶滅です。' },
+  { icon: 'icon.cmd.gather', title: '毎週すること', text: '仲間を採集・狩猟・道具づくり・偵察に割り振って「ターン終了」。割り振らなかった人は休んで元気になります。迷ったら「おまかせ」。' },
+  { icon: 'icon.named', title: 'ネームド', text: '★のついた名のある仲間。働くほど腕が上がり、相棒ができたり、子に腕を受け継いだりします。「変える」で仕事を決めます。' },
+  { icon: 'weather.snow', title: '冬がいちばんの敵', text: '冬は食べものがとれず、たくさん食べます。秋のはじめに冬の種類がわかるので、12 週のあいだに備えましょう。冬は年ごとにきびしくなります。' },
+  { icon: 'icon.blessing', title: '祖霊の加護', text: '冬を越えるたびに、ずっと続く力を 1 つ選べます。誰も欠けなければ、候補が 1 つ増えます。' },
+  { icon: 'icon.camp', title: '野営地', text: '道具と素材で設備を築けます。置けるのは 3 つまでで、移住すると置いていくことになります。' },
+  { icon: 'icon.quest', title: '季節の願い', text: '季節ごとに 1 つ、小さな目標が出ます。かなえるとほうびがもらえます。できなくても罰はありません。' },
+  { icon: 'icon.legend', title: '伝説の獣', text: 'ときどき、とても強い獣があらわれます。何週もかけて追いつめて倒すと、特別な戦利品が手に入ります。挑んでいるあいだは、狩りの食料がとれません。' },
+];
+
+/** 遊び方。はじめて遊ぶときは自動で開く */
+export function HelpSheet() {
+  if (!helpSheetOpen.value) return null;
+  const close = () => {
+    helpSheetOpen.value = false;
+    updateSettings({ seenHelp: true });
+  };
+  return (
+    <BottomSheet title="遊び方" onClose={close} footer={<button type="button" class="btn btn-primary btn-wide" onClick={close}>わかった！</button>}>
+      <ul class="help-list">
+        {PAGES.map((p) => (
+          <li key={p.title}>
+            <Sprite id={p.icon} size={40} />
+            <span><b>{p.title}</b><small>{p.text}</small></span>
+          </li>
+        ))}
+      </ul>
+    </BottomSheet>
+  );
+}

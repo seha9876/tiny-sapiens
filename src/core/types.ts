@@ -28,6 +28,39 @@ export type InventionId =
 export type VictoryId = 'agriculture' | 'pastoralism' | 'village';
 /** 素材（SPEC §4.3）。毛皮・骨は狩り、薬草は採集で手に入る */
 export type MaterialId = 'hide' | 'bone' | 'herb';
+/** 野営地の設備（SPEC §14） */
+export type StructureId =
+  | 'storage_pit'
+  | 'drying_rack'
+  | 'windbreak'
+  | 'watchtower'
+  | 'herb_garden'
+  | 'workshop'
+  | 'plaza'
+  | 'fish_weir';
+/** 祖霊の加護（SPEC §15）。冬を越えるたびに 1 つ選ぶ */
+export type BlessingId =
+  | 'mammoth'
+  | 'bear'
+  | 'wolf'
+  | 'rabbit'
+  | 'owl'
+  | 'turtle'
+  | 'squirrel'
+  | 'tree'
+  | 'sun'
+  | 'river'
+  | 'flint'
+  | 'raven'
+  | 'sabre'
+  | 'deer'
+  | 'ant';
+/** 冬の種類（SPEC §16）。秋のはじめに決まる */
+export type WinterKind = 'mild' | 'normal' | 'snowy' | 'bitter' | 'beasts';
+/** 伝説の獣（SPEC §18） */
+export type LegendId = 'white_mammoth' | 'one_eye_tiger' | 'mountain_bear' | 'great_antler';
+/** 部族の起源（SPEC §19） */
+export type OriginId = 'wanderers' | 'hunters' | 'forest' | 'river' | 'sages' | 'wolf_friends' | 'last_two';
 /** 近くの部族（SPEC §4.4） */
 export type TribeId = 'river_folk' | 'stone_clan' | 'wolf_fang' | 'shell_traders';
 /** 部族の気質: 友好・用心深い・好戦的・商い好き */
@@ -138,7 +171,15 @@ export type AchievementId =
   | 'fast'
   | 'hard_win'
   | 'merge'
-  | 'defender';
+  | 'defender'
+  | 'legend'
+  | 'legend_all'
+  | 'builder'
+  | 'wishes'
+  | 'blessed'
+  | 'harsh_winter'
+  | 'lightning'
+  | 'last_two_win';
 
 export interface GameStats {
   births: number;
@@ -158,6 +199,40 @@ export interface GameStats {
   merges: number;
   /** 略奪を迎え撃って追い払った回数 */
   raidsRepelled: number;
+  /** 設備を築いた回数 */
+  structuresBuilt: number;
+  /** かなえた季節の願いの数 */
+  questsDone: number;
+  /** 大雪・厳寒・獣の冬を越えた回数 */
+  harshWinters: number;
+}
+
+/** 季節の願い（SPEC §17）の進み具合 */
+export interface QuestState {
+  id: string;
+  target: number;
+  progress: number;
+  /** 「誰も欠けない」を見るための、願いがはじまったときの死亡の数 */
+  baseline: number;
+  /** この週になったら期限切れ（次の季節の最初の週） */
+  deadline: number;
+  done: boolean;
+}
+
+/** 今あらわれている伝説の獣（SPEC §18） */
+export interface LegendState {
+  id: LegendId;
+  hp: number;
+  maxHp: number;
+  /** この週になったら去る */
+  leaveWeek: number;
+}
+
+/** 移り変わりの記録（結果画面のグラフ用） */
+export interface HistoryPoint {
+  week: number;
+  population: number;
+  food: number;
 }
 
 /** 割り振り。ネームド以外の人数だけを表す。rest は省略可（残りは自動で休養） */
@@ -165,11 +240,15 @@ export type Assignments = Record<WorkId, number> & { rest?: number };
 
 export interface GameState {
   /** セーブデータ互換用のスキーマ番号 */
-  schemaVersion: 9;
+  schemaVersion: 10;
   /** 難易度（SPEC §12.1） */
   difficulty: Difficulty;
   /** 新しいゲームを作ったときのシード（表示・共有用。乱数の進みは rngState） */
   seed: number;
+  /** 部族の起源（SPEC §19） */
+  origin: OriginId;
+  /** 「今日の部族」で遊んでいるなら、その日付（YYYY-MM-DD） */
+  daily: string | null;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
   rngState: number;
   /** 0 始まりの通算週 */
@@ -206,6 +285,23 @@ export interface GameState {
   flags: string[];
   /** 部族の歴史（SPEC §8.2）。古いものから並ぶ */
   chronicle: ChronicleEntry[];
+  /** 今の土地に築いた設備。移住すると失う（SPEC §14）。builtWeek は最後に築いた週（なければ -1） */
+  camp: { structures: StructureId[]; builtWeek: number };
+  /** 授かった加護と、選べる加護の候補（空なら選ぶものはない）（SPEC §15） */
+  blessings: BlessingId[];
+  blessingOffer: BlessingId[];
+  /** 次の（いまの）冬の種類。秋になるまでは null（SPEC §16） */
+  winterKind: WinterKind | null;
+  /** 今の季節の願い（SPEC §17） */
+  quest: QuestState | null;
+  /** あらわれている伝説の獣・倒したもの・次にあらわれうる週（SPEC §18） */
+  legend: LegendState | null;
+  legendsSlain: LegendId[];
+  nextLegendWeek: number;
+  /** 狩りの相手。伝説の獣がいないあいだは常に 'prey' として扱う */
+  huntTarget: 'prey' | 'legend';
+  /** 人口・食料の移り変わり */
+  history: HistoryPoint[];
 }
 
 /** 出会った部族ひとつぶんの状態 */
@@ -221,7 +317,7 @@ export interface Neighbor {
   lastTradePeriod: number;
 }
 
-export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter' | 'tribe';
+export type ChronicleKind = 'founding' | 'named' | 'death' | 'birth' | 'invention' | 'migration' | 'hunt' | 'event' | 'winter' | 'tribe' | 'camp' | 'blessing' | 'quest' | 'legend';
 
 export interface ChronicleEntry {
   /** 記録した通算週 */
@@ -234,7 +330,7 @@ export interface ChronicleEntry {
 
 export type LogTone = 'info' | 'good' | 'bad' | 'event';
 
-export type SceneKind = 'gather' | 'hunt' | 'craft' | 'scout' | 'hunger' | 'weather' | 'event' | 'death' | 'birth' | 'season';
+export type SceneKind = 'gather' | 'hunt' | 'craft' | 'scout' | 'hunger' | 'weather' | 'event' | 'death' | 'birth' | 'season' | 'quest';
 
 export interface LogEntry {
   tone: LogTone;
@@ -245,8 +341,12 @@ export interface LogEntry {
   prelude?: string;
   /** 狩りの場面で描く獲物 */
   animal?: AnimalId;
+  /** 伝説の獣との戦いなら、その獣（animal より優先して描く） */
+  legend?: LegendId;
   /** 場面に描く人数（狩人・採集者など） */
   crew?: number;
+  /** 一覧で見出しとして出す（まとめて進めたときの「春 3週」） */
+  heading?: boolean;
 }
 
 export interface TurnResult {
@@ -310,10 +410,13 @@ export type ModifierTarget =
   | 'spoilage'
   | 'waterGather'
   | 'herbGather'
-  | 'scout';
+  | 'scout'
+  | 'birth'
+  | 'raid'
+  | 'researchCost';
 
 /** 発明のボーナス（倍率ではなく足し込む効果）。getBonus で合計する */
-export type BonusType = 'trapFood' | 'wisdomPerWeek' | 'burialWisdom' | 'herbCure';
+export type BonusType = 'trapFood' | 'wisdomPerWeek' | 'burialWisdom' | 'herbCure' | 'herbPerWeek' | 'healthPerWeek';
 
 export interface Bonus {
   type: BonusType;
@@ -411,6 +514,10 @@ export interface EventCondition {
   hasElder?: boolean;
   assigned?: { command: CommandId; min: number };
   minTools?: number;
+  /** 今の土地にこの設備があるときだけ */
+  hasStructure?: StructureId;
+  /** 子どもがいる（true）・いない（false）ときだけ */
+  hasChild?: boolean;
   hasFlag?: string;
   lacksFlag?: string;
 }
@@ -427,6 +534,10 @@ export type EventEffect =
   | { type: 'abundance'; amount: number }
   | { type: 'scout'; amount: number }
   | { type: 'flag'; flag: string }
+  /** フラグを消す（連続するイベントの終わりに使う） */
+  | { type: 'unflag'; flag: string }
+  /** ケガ人を count 人まで治す */
+  | { type: 'cure'; count: number }
   | { type: 'material'; id: MaterialId; amount: number }
   /** 相手の部族との仲を ± する */
   | { type: 'relation'; amount: number }
@@ -487,4 +598,126 @@ export interface TribeDef {
   baseline: number;
   /** 旗の色（#rrggbb） */
   color: string;
+}
+
+/** 補正（倍率）とボーナス（足し込み）を持つもの。発明・設備・加護・戦利品・起源に共通 */
+export interface EffectSource {
+  modifiers?: Modifier[];
+  bonuses?: Bonus[];
+}
+
+/** 野営地の設備のマスタ（SPEC §14） */
+export interface StructureDef extends EffectSource {
+  id: StructureId;
+  name: string;
+  description: string;
+  /** 効果の短い説明 */
+  effect: string;
+  cost: { food?: number; tools?: number; materials?: Partial<Record<MaterialId, number>> };
+  requires?: InventionId;
+  /** true なら水辺の土地にだけ築ける */
+  water?: boolean;
+}
+
+/** 加護のマスタ（SPEC §15） */
+export interface BlessingDef extends EffectSource {
+  id: BlessingId;
+  name: string;
+  description: string;
+  effect: string;
+}
+
+/** 冬の種類のマスタ（SPEC §16） */
+export interface WinterKindDef {
+  id: WinterKind;
+  name: string;
+  /** 秋のはじめに出る前ぶれの文 */
+  omen: string;
+  effect: string;
+  gather: number;
+  hunt: number;
+  consumption: number;
+  weatherDamage: number;
+  huntInjury: number;
+  /** 出現の重み（1 年目 / 2 年目以降） */
+  firstWeight: number;
+  weight: number;
+  harsh: boolean;
+}
+
+/** 願いの数えかた。counter 系はその季節に増えた量、population / stock はいまの値、survive は期限まで誰も亡くさない */
+export type QuestMetric =
+  | 'food'
+  | 'huntSuccess'
+  | 'tools'
+  | 'wisdom'
+  | 'herb'
+  | 'build'
+  | 'research'
+  | 'trade'
+  | 'scout'
+  | 'population'
+  | 'stock'
+  | 'survive';
+
+export interface QuestReward {
+  food?: number;
+  wisdom?: number;
+  tools?: number;
+  health?: number;
+  materials?: Partial<Record<MaterialId, number>>;
+}
+
+export interface QuestDef {
+  id: string;
+  title: string;
+  /** {n} は目標の数に置きかわる */
+  text: string;
+  metric: QuestMetric;
+  /** 目標 = base + perMember × 人口（切り上げ） */
+  base: number;
+  perMember?: number;
+  weight: number;
+  condition?: EventCondition;
+  reward: QuestReward;
+}
+
+/** 伝説の獣のマスタ（SPEC §18） */
+export interface LegendDef extends EffectSource {
+  id: LegendId;
+  name: string;
+  description: string;
+  /** 演出に使う、元になる獲物 */
+  animal: AnimalId;
+  hp: number;
+  injury: number;
+  fatal: number;
+  food: number;
+  drops: Partial<Record<MaterialId, number>>;
+  /** 倒したときの戦利品の名前と効果の説明 */
+  trophy: string;
+  effect: string;
+}
+
+/** 部族の起源のマスタ（SPEC §19） */
+export interface OriginDef extends EffectSource {
+  id: OriginId;
+  name: string;
+  description: string;
+  effect: string;
+  /** この実績を解除すると選べる。なければ最初から選べる */
+  unlock?: AchievementId;
+  adults?: number;
+  elders?: number;
+  children?: number;
+  /** 最初の値への足し込み */
+  food?: number;
+  tools?: number;
+  wisdom?: number;
+  materials?: Partial<Record<MaterialId, number>>;
+  flags?: string[];
+  /** true なら水辺の土地からはじまる */
+  water?: boolean;
+  /** スコアの倍率（なければ 1） */
+  score?: number;
 }

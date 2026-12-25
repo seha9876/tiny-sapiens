@@ -43,12 +43,12 @@ export const BALANCE = {
   /** 絆と悲しみ（SPEC §3.2）。相棒は同じ仕事で働いた連続の週が weeksToPartner になるとできる */
   bond: { weeksToPartner: 8, workMult: 1.1 },
   grief: { weeks: 4, efficiencyMult: 0.7 },
-  gather: { yieldPerPerson: 1.7, abundanceCostPerPerson: 0.01 },
+  gather: { yieldPerPerson: 1.55, abundanceCostPerPerson: 0.013 },
   /** 素材。薬草は 実効人数 × herbPerPerson × 季節の採集係数（移動中は ×migration.yieldMult） */
   materials: { herbPerPerson: 0.15, herbCureChance: 0.7, herbPerInjured: 1, herbLogMin: 0.1 },
   hunt: {
     /** 成功したときの、実効人数 1 人あたりの食料（獲物の yield を掛ける） */
-    yieldPerPerson: 2.5,
+    yieldPerPerson: 2.2,
     abundanceBase: 0.5,
     abundanceWeight: 0.5,
     /** 成功したときの収穫の揺れ（期待値 1.0） */
@@ -67,6 +67,8 @@ export const BALANCE = {
   health: {
     max: 100,
     workLoss: 3,
+    /** この健康より低い者は「疲れている」。割り振りでは最後に選ばれ、おまかせでは休ませる */
+    tired: 45,
     restGain: 15,
     injuredNoRestLoss: 5,
     restCureChance: 0.4,
@@ -123,6 +125,24 @@ export const BALANCE = {
   /** 土地の危険度の目安。獲物の (ケガ率 + 死亡率 × fatalWeight) の加重平均がこの値以上なら「注意」「危険」 */
   danger: { fatalWeight: 4, caution: 0.07, danger: 0.16 },
   event: { chance: 0.37 },
+  /** 野営地の設備（SPEC §14）。住居を発明すると 1 つ増える */
+  camp: { slots: 3, shelterExtra: 1, migrateRefund: 0.5 },
+  /** 祖霊の加護（SPEC §15）。誰も欠けずに冬を越えると候補が 1 つ増える */
+  blessing: { options: 3, perfectExtra: 1 },
+  /** 年を追うごとに冬がきびしくなる（SPEC §16）。2 年目から、冬の消費に 1 年ごとに add、最大 max */
+  iceAge: { add: 0.08, max: 0.4 },
+  /** 伝説の獣（SPEC §18） */
+  legend: {
+    firstWeek: 30, minPopulation: 7, chance: 0.1, stayWeeks: 10, cooldownWeeks: 24,
+    /** 1 週に与える傷 = 実効人数 × 狩猟の補正（道具をふくむ） × perPower × 揺れ */
+    perPower: 1, rollMin: 0.7, rollMax: 1.3,
+    /** 年が進むほどタフになる（1 年ごとの割合） */
+    hpPerYear: 0.12,
+  },
+  /** 移り変わりの記録の間隔（週） */
+  history: { every: 4 },
+  /** まとめて進めるときの最大の週 */
+  fastForward: { weeks: 4 },
   /** 迷い人などで加わる大人 */
   joiner: { ageMin: 60, ageMax: 200, health: 80 },
   initial: {

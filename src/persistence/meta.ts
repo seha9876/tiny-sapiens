@@ -12,12 +12,14 @@ export interface Meta {
   achievements: Partial<Record<AchievementId, number>>;
   /** 難易度ごとの最高点 */
   best: Partial<Record<Difficulty, number>>;
+  /** 「今日の部族」の日付（YYYY-MM-DD）→ その日の最高点 */
+  daily: Record<string, number>;
 }
 
 const DIFFICULTY_IDS: Difficulty[] = ['easy', 'normal', 'hard'];
 
 export function emptyMeta(): Meta {
-  return { version: META_VERSION, achievements: {}, best: {} };
+  return { version: META_VERSION, achievements: {}, best: {}, daily: {} };
 }
 
 function getStorage(): Storage | null {
@@ -46,6 +48,11 @@ function sanitize(raw: unknown): Meta {
     for (const d of DIFFICULTY_IDS) {
       const v = raw.best[d];
       if (typeof v === 'number' && Number.isFinite(v)) meta.best[d] = v;
+    }
+  }
+  if (isRecord(raw.daily)) {
+    for (const [date, v] of Object.entries(raw.daily)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && typeof v === 'number' && Number.isFinite(v)) meta.daily[date] = v;
     }
   }
   return meta;
@@ -91,4 +98,14 @@ export function recordBest(meta: Meta, difficulty: Difficulty, score: number): {
   const next: Meta = { ...meta, best: { ...meta.best, [difficulty]: score } };
   saveMeta(next);
   return { meta: next, isNewBest: true };
+}
+
+/** 「今日の部族」の、その日の最高点を更新する。残すのは新しい 60 日ぶん */
+export function recordDaily(meta: Meta, date: string, score: number): Meta {
+  const prev = meta.daily[date];
+  if (prev !== undefined && prev >= score) return meta;
+  const daily = Object.fromEntries(Object.entries({ ...meta.daily, [date]: score }).sort(([a], [b]) => b.localeCompare(a)).slice(0, 60));
+  const next: Meta = { ...meta, daily };
+  saveMeta(next);
+  return next;
 }

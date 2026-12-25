@@ -34,7 +34,7 @@ export function clampAssignments(state: Pick<GameState, 'members'>, assignments:
 
 /**
  * 実メンバーへ割り振る。ネームドは自分の仕事（ケガ・子どもは休養）に就く。
- * ネームド以外は、大人 → 老人の順、同じ段階では健康が高い順（同じなら id 順）に
+ * ネームド以外は、疲れていない者（健康 45 以上）→ 疲れた者、その中で 大人 → 老人の順、同じ段階では健康が高い順（同じなら id 順）に
  * gather, hunt, craft, scout を埋め、残りと子ども・ケガ人は rest。
  * 健康が低い者から自動的に休むので、プレイヤーは「何人休ませるか」だけを決めればよい。収穫量は平均効率で出すので、これは健康・ケガの対象を決めるためだけに使う。
  */
@@ -42,7 +42,7 @@ export function assignMembers(
   state: Pick<GameState, 'members'>,
   a: ClampedAssignments,
 ): Record<CommandId, Member[]> {
-  const rank = (m: Member) => (getAgeStage(m) === 'adult' ? 0 : 1);
+  const rank = (m: Member) => (m.health < BALANCE.health.tired ? 2 : 0) + (getAgeStage(m) === 'adult' ? 0 : 1);
   const workers = getUnnamedAssignable(state).sort((x, y) => rank(x) - rank(y) || y.health - x.health || x.id - y.id);
   let i = 0;
   const take = (n: number) => {
@@ -89,10 +89,10 @@ export function crewPower(state: Pick<GameState, 'members'>, a: Partial<Record<W
 
 /** 道具づくりの結果（予想値） */
 export function computeCraft(state: GameState, a: ClampedAssignments): { tools: number; wisdom: number } {
-  const eff = crewPower(state, a, 'craft') * getModifier(state.inventions, 'craft');
+  const eff = crewPower(state, a, 'craft') * getModifier(state, 'craft');
   return { tools: BALANCE.craft.toolsPerPerson * eff, wisdom: BALANCE.craft.wisdomPerPerson * eff };
 }
 
 export function computeScout(state: GameState, a: ClampedAssignments): number {
-  return BALANCE.scout.pointsPerPerson * crewPower(state, a, 'scout') * getModifier(state.inventions, 'scout');
+  return BALANCE.scout.pointsPerPerson * crewPower(state, a, 'scout') * getModifier(state, 'scout');
 }

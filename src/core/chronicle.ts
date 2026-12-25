@@ -50,7 +50,7 @@ export function recordDeath(state: GameState, m: Member, cause: DeathCause, grie
   if (grievers.length > 0) text += `${grievers.join('・')}が深く悲しんだ。`;
   record(state, 'death', text);
   // 埋葬: 亡くなった者 1 人ごとに知恵（原因を問わない）
-  state.wisdom += getBonus(state.inventions, 'burialWisdom');
+  state.wisdom += getBonus(state, 'burialWisdom');
 }
 
 /**

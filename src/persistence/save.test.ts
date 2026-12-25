@@ -17,7 +17,7 @@ function makeStorage() {
   };
 }
 
-const fakeState = { schemaVersion: 9, week: 7, food: 12 } as unknown as GameState;
+const fakeState = { schemaVersion: 10, week: 7, food: 12 } as unknown as GameState;
 
 describe('save', () => {
   let storage: ReturnType<typeof makeStorage>;
@@ -37,7 +37,7 @@ describe('save', () => {
     expect(hasSave()).toBe(true);
     expect(loadGame()).toEqual(fakeState);
     const raw = JSON.parse(storage.map.get(SAVE_KEY)!);
-    expect(raw.version).toBe(9);
+    expect(raw.version).toBe(10);
     expect(typeof raw.savedAt).toBe('number');
   });
 
@@ -60,7 +60,7 @@ describe('save', () => {
   it('壊れたデータは null', () => {
     storage.map.set(SAVE_KEY, '{not json');
     expect(loadGame()).toBeNull();
-    storage.map.set(SAVE_KEY, JSON.stringify({ version: 9, savedAt: 0, state: { schemaVersion: 1 } }));
+    storage.map.set(SAVE_KEY, JSON.stringify({ version: 10, savedAt: 0, state: { schemaVersion: 1 } }));
     expect(loadGame()).toBeNull();
     storage.map.set(SAVE_KEY, JSON.stringify('hello'));
     expect(loadGame()).toBeNull();
@@ -69,7 +69,7 @@ describe('save', () => {
   });
 
   it('古い version は migrations で変換する', () => {
-    migrations[0] = (d) => ({ ...d, version: 9 });
+    migrations[0] = (d) => ({ ...d, version: 10 });
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 0, savedAt: 0, state: fakeState }));
     expect(loadGame()).toEqual(fakeState);
   });
@@ -82,7 +82,7 @@ describe('save', () => {
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 1, savedAt: 0, state: v1 }));
     const s = loadGame()!;
     // v1 → v2 → v3 → v4 → v5 と順に変換される
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     expect(s.region.id).toBe('lakeside');
     expect(typeof s.prey).toBe('string');
     expect(s.migrationOptions).toEqual([]);
@@ -96,7 +96,7 @@ describe('save', () => {
     old.members.push(...old.members.slice(0, 3).map((m, i) => ({ ...m, id: 100 + i, name: `たし${i}` })));
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 2, savedAt: 0, state: { ...old, schemaVersion: 2 } }));
     const s = loadGame()!;
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     // 人口 9 → 目標 3 人
     expect(s.members.length).toBe(9);
     expect(s.members.filter((m) => m.named).length).toBe(3);
@@ -112,7 +112,7 @@ describe('save', () => {
     const v3 = { ...rest, schemaVersion: 3, week: 20 };
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 3, savedAt: 0, state: v3 }));
     const s = loadGame()!;
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     expect(s.pendingEvent).toBeNull();
     expect(s.flags).toEqual([]);
     expect(s.chronicle).toEqual([{ week: 20, kind: 'founding', text: 'ここから記録がはじまる。' }]);
@@ -125,7 +125,7 @@ describe('save', () => {
     const v4 = { ...rest, schemaVersion: 4, week: 30, food: 21 };
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 4, savedAt: 0, state: v4 }));
     const s = loadGame()!;
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     expect(s.materials).toEqual({ hide: 0, bone: 0, herb: 0 });
     expect(s.week).toBe(30);
     expect(s.food).toBe(21);
@@ -138,7 +138,7 @@ describe('save', () => {
     const v5 = { ...rest, schemaVersion: 5, week: 40 };
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 5, savedAt: 0, state: v5 }));
     const playing = loadGame()!;
-    expect(playing.schemaVersion).toBe(9);
+    expect(playing.schemaVersion).toBe(10);
     expect(playing.victory).toBeNull();
     expect(playing.week).toBe(40);
     expect(playing.members.map((m) => [m.id, m.name])).toEqual(v5.members.map((m) => [m.id, m.name]));
@@ -159,7 +159,7 @@ describe('save', () => {
     expect(v6.members.filter((m) => m.named).length).toBe(2);
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 6, savedAt: 0, state: v6 }));
     const s = loadGame()!;
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     expect(s.week).toBe(33);
     const named = s.members.filter((m) => m.named);
     expect(named.length).toBe(2);
@@ -187,7 +187,7 @@ describe('save', () => {
     const v7 = { ...rest, schemaVersion: 7, week: 50, food: 44 };
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 7, savedAt: 0, state: v7 }));
     const s = loadGame()!;
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     expect(s.neighbors).toEqual([]);
     expect(s.week).toBe(50);
     expect(s.food).toBe(44);
@@ -207,7 +207,7 @@ describe('save', () => {
     const v8 = { ...rest, schemaVersion: 8, week: 60, stats: { births: 2, deaths: 1, peakPopulation: 9 } };
     storage.map.set(SAVE_KEY, JSON.stringify({ version: 8, savedAt: 0, state: v8 }));
     const s = loadGame()!;
-    expect(s.schemaVersion).toBe(9);
+    expect(s.schemaVersion).toBe(10);
     expect(s.difficulty).toBe('normal');
     expect(s.seed).toBe(0);
     expect(s.week).toBe(60);
@@ -215,12 +215,28 @@ describe('save', () => {
       births: 2, deaths: 1, peakPopulation: 9,
       kills: { rabbit: 3, mammoth: 1 },
       maxSkillLevel: 0, partnerships: 0, inheritances: 0, perfectWinters: 0, merges: 0, raidsRepelled: 0,
+      structuresBuilt: 0, questsDone: 0, harshWinters: 0,
     });
     expect(s.members).toEqual(v8.members);
     // 直接変換しても同じ（元の状態は変えない）
     expect(upgradeStateV8(v8).stats.kills).toEqual({ rabbit: 3, mammoth: 1 });
     expect(v8.schemaVersion).toBe(8);
     expect(advanceTurn(s, { gather: 2, hunt: 0, craft: 0, scout: 0 }).state.week).toBe(61);
+  });
+
+  it('v9 のセーブは、旅の民・設備も加護もなし・いつもの冬で読み込める', () => {
+    const { origin: _o, daily: _d, camp: _c, blessings: _b, blessingOffer: _bo, winterKind: _w, quest: _q, legend: _l, legendsSlain: _ls, nextLegendWeek: _n, huntTarget: _h, history: _hi, ...rest } = newGame(7);
+    const { structuresBuilt: _sb, questsDone: _qd, harshWinters: _hw, ...stats } = rest.stats;
+    const v9 = { ...rest, schemaVersion: 9, week: 40, stats };
+    storage.map.set(SAVE_KEY, JSON.stringify({ version: 9, savedAt: 0, state: v9 }));
+    const s = loadGame()!;
+    expect(s).toMatchObject({
+      schemaVersion: 10, origin: 'wanderers', daily: null, camp: { structures: [], builtWeek: -1 }, blessings: [], blessingOffer: [],
+      winterKind: 'normal', quest: null, legend: null, legendsSlain: [], huntTarget: 'prey',
+    });
+    expect(s.stats.questsDone).toBe(0);
+    expect(s.members).toEqual(v9.members);
+    expect(advanceTurn(s, { gather: 2, hunt: 0, craft: 0, scout: 0 }).state.week).toBe(41);
   });
 
   it('localStorage が使えなくても落ちない', () => {

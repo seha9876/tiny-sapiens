@@ -1,6 +1,16 @@
 import { signal } from '@preact/signals';
 import {
   advanceTurn,
+  advanceWeeks,
+  build,
+  chooseBlessing,
+  setHuntTarget as setHuntTargetCore,
+  suggestAssignments,
+  summarizeTurn,
+  type BlessingId,
+  type OriginId,
+  type StructureId,
+  type TurnDelta,
   checkAchievements,
   clampAssignments,
   computeScore,
@@ -25,7 +35,9 @@ import {
   type Scene,
   type TurnResult,
 } from '../core';
-import { loadMeta, recordBest, unlockAchievements, type Meta } from '../persistence/meta';
+import { loadSettings, saveSettings, type Settings } from '../persistence/settings';
+import { playSound, setSoundOptions, type SoundId } from './audio/sound';
+import { loadMeta, recordBest, recordDaily, unlockAchievements, type Meta } from '../persistence/meta';
 import { clearAllData, clearSave, loadGame, saveGame } from '../persistence/save';
 
 export type Screen = 'title' | 'game' | 'end';
@@ -49,6 +61,16 @@ export const memberSheet = signal<number | null>(null);
 export const namedSheetOpen = signal(false);
 /** 'here' = 今いる土地の情報、'choose' = 移住先を選ぶ */
 export const regionSheet = signal<'here' | 'choose' | null>(null);
+/** 野営地シートを開いているか */
+export const campSheetOpen = signal(false);
+/** 設定・遊び方のシートを開いているか */
+export const settingsSheetOpen = signal(false);
+export const helpSheetOpen = signal(false);
+/** 結果シートに出す、ターンの前後の増減。null なら出さない */
+export const turnDelta = signal<TurnDelta[] | null>(null);
+/** 効果音・演出の速さなど */
+export const settings = signal<Settings>(loadSettings());
+setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
 /** タイトル画面が「つづきから」を出すかどうか */
 export const saveExists = signal(loadGame() !== null);
 /** セーブとは別に残す記録（解除した実績・難易度ごとの最高点） */
@@ -59,6 +81,26 @@ export const achievementToasts = signal<AchievementId[]>([]);
 export const achievementsSheetOpen = signal(false);
 /** 今回のゲームの終了で、その難易度の最高点を更新したか */
 export const newBest = signal(false);
+
+/** 設定を変えて保存する */
+export function updateSettings(patch: Partial<Settings>) {
+  settings.value = { ...settings.value, ...patch };
+  saveSettings(settings.value);
+  setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
+}
+
+/** 開いているシートをすべて閉じる */
+function closeSheets() {
+  inventionSheetOpen.value = false;
+  regionSheet.value = null;
+  memberSheet.value = null;
+  namedSheetOpen.value = false;
+  chronicleSheetOpen.value = false;
+  tribesSheetOpen.value = false;
+  campSheetOpen.value = false;
+  settingsSheetOpen.value = false;
+  helpSheetOpen.value = false;
+}
 
 function resetDraft(state: GameState) {
   draft.value = clampAssignments(state, state.lastAssignments);
@@ -86,6 +128,7 @@ function trackProgress(prev: GameState | null, state: GameState) {
     const best = recordBest(meta.value, state.difficulty, computeScore(state).total);
     meta.value = best.meta;
     newBest.value = best.isNewBest;
+    if (state.daily) meta.value = recordDaily(meta.value, state.daily, computeScore(state).total);
   }
 }
 
@@ -104,33 +147,50 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-function apply(result: TurnResult) {
+/** 結果を反映する。sound は、演出を出さないとき（または演出のない操作）に鳴らす音 */
+function apply(result: TurnResult, options: { sound?: SoundId; delta?: boolean } = {}) {
   const prev = game.value;
+  turnDelta.value = options.delta && prev ? summarizeTurn(prev, result.state) : null;
   commit(result.state);
   trackProgress(prev, result.state);
   resetDraft(result.state);
   const scenes = toScenes(result.log);
-  playback.value = scenes.length > 0 ? scenes : null;
+  playback.value = scenes.length > 0 && settings.value.speed !== 'off' ? scenes : null;
+  if (options.sound) playSound(options.sound);
+  else if (scenes.length > 0 && playback.value === null) playSound(result.log.some((e) => e.scene === 'death') ? 'death' : result.log.some((e) => e.tone === 'bad') ? 'bad' : 'turn');
   showOrFinish(result.log);
 }
 
 /** はじめから。seedText が空ならランダムなシード、あればその文字からシードを作る */
-export function newGame(difficulty: Difficulty = 'normal', seedText = '') {
+export function newGame(difficulty: Difficulty = 'normal', seedText = '', origin: OriginId = 'wanderers') {
   const seed = seedText.trim() === '' ? Date.now() % 2147483647 : seedFromText(seedText);
-  const state = createGame(seed, difficulty);
+  start(createGame(seed, difficulty, { origin }));
+}
+
+/** 今日の日付（端末の時刻で YYYY-MM-DD） */
+export function todayKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** 今日の部族: 日付から決まるシードで、誰でも同じ始まり方になる（ふつう・旅の民） */
+export function newDailyGame() {
+  const date = todayKey();
+  start(createGame(seedFromText(`daily-${date}`), 'normal', { daily: date }));
+}
+
+function start(state: GameState) {
   newBest.value = false;
   clearSave();
   pendingLog.value = [];
   playback.value = null;
-  inventionSheetOpen.value = false;
-  regionSheet.value = null;
-  memberSheet.value = null;
-  namedSheetOpen.value = false;
-  chronicleSheetOpen.value = false;
-  tribesSheetOpen.value = false;
+  closeSheets();
   commit(state);
-  resetDraft(state);
+  // 最初の週は、おまかせの割り振りをお手本として入れておく
+  draft.value = suggestAssignments(state);
   screen.value = 'game';
+  if (!settings.value.seenHelp) helpSheetOpen.value = true;
+  else playSound('season');
 }
 
 export function continueGame() {
@@ -143,12 +203,7 @@ export function continueGame() {
   resetDraft(state);
   pendingLog.value = [];
   playback.value = null;
-  inventionSheetOpen.value = false;
-  regionSheet.value = null;
-  memberSheet.value = null;
-  namedSheetOpen.value = false;
-  chronicleSheetOpen.value = false;
-  tribesSheetOpen.value = false;
+  closeSheets();
   screen.value = state.status === 'playing' ? 'game' : 'end';
 }
 
@@ -156,6 +211,7 @@ export function setAssignment(cmd: CommandKey, n: number) {
   const s = game.value;
   if (!s) return;
   draft.value = clampAssignments(s, { ...draft.value, [cmd]: Math.max(0, n) });
+  playSound('tap');
 }
 
 /** ネームドの仕事を変える（ターンをまたいで残る。自動セーブする） */
@@ -169,7 +225,51 @@ export function setNamedJob(id: number, job: CommandId) {
 export function endTurn() {
   const s = game.value;
   if (!s || s.status !== 'playing' || isAwaitingChoice(s)) return;
-  apply(advanceTurn(s, draft.value));
+  apply(advanceTurn(s, draft.value), { delta: true });
+}
+
+/** 同じ割り振りで、何か起きるまで最大 4 週進める。演出は出さず、結果シートにまとめて出す */
+export function fastForward() {
+  const s = game.value;
+  if (!s || s.status !== 'playing' || isAwaitingChoice(s)) return;
+  const r = advanceWeeks(s, draft.value);
+  const important = r.log.filter((e) => e.scene === 'event' || e.scene === 'death' || e.scene === 'season' || e.scene === 'quest' || e.scene === 'birth' || e.legend);
+  apply(r, { delta: true });
+  // 途中の週の採集などは飛ばし、大事な場面だけを見せる
+  const scenes = toScenes(important);
+  playback.value = scenes.length > 0 && settings.value.speed !== 'off' ? scenes : null;
+}
+
+/** おまかせで人数を割り振る（ネームドの仕事は変えない） */
+export function autoAssign() {
+  const s = game.value;
+  if (!s) return;
+  draft.value = suggestAssignments(s);
+  playSound('select');
+}
+
+export function doBuild(id: StructureId) {
+  const s = game.value;
+  if (!s) return;
+  campSheetOpen.value = false;
+  apply(build(s, id), { sound: 'build' });
+}
+
+export function doChooseBlessing(id: BlessingId) {
+  const s = game.value;
+  if (!s) return;
+  apply(chooseBlessing(s, id), { sound: 'blessing' });
+}
+
+/** 狩りの相手（今週の獲物・伝説の獣）を切り替える。自動セーブする */
+export function doSetHuntTarget(target: 'prey' | 'legend') {
+  const s = game.value;
+  if (!s) return;
+  const next = setHuntTargetCore(s, target);
+  if (next !== s) {
+    commit(next);
+    playSound('select');
+  }
 }
 
 /** 選択待ちのイベントで index 番目の選択肢を選ぶ。結果は演出 → ResultSheet で見せる */
@@ -184,21 +284,21 @@ export function doResearch(id: InventionId) {
   if (!s) return;
   inventionSheetOpen.value = false;
   regionSheet.value = null;
-  apply(research(s, id));
+  apply(research(s, id), { sound: 'research' });
 }
 
 /** 部族と index 番目の申し出で交易する（ログが短いので演出は出さず、結果シートだけ） */
 export function doTrade(tribeId: TribeId, index: number) {
   const s = game.value;
   if (!s) return;
-  apply(trade(s, tribeId, index));
+  apply(trade(s, tribeId, index), { sound: 'good' });
 }
 
 export function doMigrate(index: number) {
   const s = game.value;
   if (!s) return;
   regionSheet.value = null;
-  apply(migrate(s, index));
+  apply(migrate(s, index), { sound: 'season' });
 }
 
 export function doDiscardMigrationOptions() {
@@ -217,8 +317,12 @@ export function finishPlayback() {
 export function closeResult() {
   pendingLog.value = [];
   playback.value = null;
+  turnDelta.value = null;
   const s = game.value;
-  if (s && s.status !== 'playing') screen.value = 'end';
+  if (s && s.status !== 'playing') {
+    screen.value = 'end';
+    playSound(s.status === 'won' ? 'win' : 'lose');
+  }
 }
 
 /** タイトル画面から: このゲームの保存データをすべて消す */
@@ -226,6 +330,8 @@ export function deleteAllData() {
   clearAllData();
   // 実績・最高点も一緒に消える（キーが同じ接頭辞のため）
   meta.value = loadMeta();
+  settings.value = loadSettings();
+  setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
   achievementToasts.value = [];
   saveExists.value = false;
   game.value = null;

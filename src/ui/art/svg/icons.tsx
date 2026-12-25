@@ -244,3 +244,147 @@ export function IconTrophy(props: SvgProps) {
     </Svg>
   );
 }
+
+/** 野営地: テントとたき火 */
+export function IconCamp(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <ellipse cx="16" cy="28.5" rx="15" ry="2" fill="#000" opacity="0.12" />
+      <path d="M9 9 L13 3 M13 9 L9 3" stroke={p.wood} stroke-width="1.8" stroke-linecap="round" />
+      <path d="M11 6 L21 28 H1 Z" fill={p.furLight} stroke={p.furDark} stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M11 16 L15 28 H7 Z" fill={p.ink} />
+      <path d="M25 14 Q31 21 29 25 Q25 28 21 25 Q20 21 23 19 Q23 21 25 21 Q23 18 25 14 Z" fill="#f08a3c" />
+      <path d="M25 20 Q28 24 25 26 Q22 24 25 20 Z" fill="#ffd95a" />
+      <path d="M20 26 L30 29 M30 26 L20 29" stroke="#6b4a2a" stroke-width="2" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** 祖霊の加護: 光る精霊の石 */
+export function IconBlessing(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <circle cx="16" cy="16" r="15" fill="#8fd8d0" opacity="0.3" />
+      <path d="M16 3 Q25 6 26 17 Q26 28 16 29 Q6 28 6 17 Q7 6 16 3 Z" fill="#4fb3ab" stroke="#2f857f" stroke-width="1.4" />
+      <path d="M16 9 q6 3 3 9 q-3 5 -7 1 q-2 -4 2 -5 q3 0 2 3" stroke="#eafffb" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <circle cx="16" cy="24" r="1.6" fill="#eafffb" />
+      <path d="M27 2 L28 5 L31 6 L28 7 L27 10 L26 7 L23 6 L26 5 Z" fill="#fff6c4" stroke="#e0a526" stroke-width="0.8" />
+    </Svg>
+  );
+}
+
+/** 願い: ひもで下げた木札に星 */
+export function IconQuest(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path d="M10 9 L16 2 L22 9" stroke="#d6405a" stroke-width="1.8" fill="none" stroke-linecap="round" />
+      <path d="M8 8 H24 Q25 8 25 10 V28 Q25 30 23 30 H9 Q7 30 7 28 V10 Q7 8 8 8 Z" fill="#c9945a" stroke={p.wood} stroke-width="1.6" />
+      <circle cx="16" cy="11.5" r="1.4" fill={p.ink} />
+      <path d="M16 13.5 L18.2 18 L23 18.6 L19.5 22 L20.4 27 L16 24.6 L11.6 27 L12.5 22 L9 18.6 L13.8 18 Z" fill="#ffd95a" stroke="#e0a526" stroke-width="1" stroke-linejoin="round" />
+    </Svg>
+  );
+}
+
+/** 設定: 石の歯車 */
+export function IconSettings(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <g fill={p.stoneDark}>
+        {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+          <rect x="13" y="2" width="6" height="8" rx="2" transform={`rotate(${a} 16 16)`} />
+        ))}
+        <circle cx="16" cy="16" r="10.5" />
+      </g>
+      <circle cx="16" cy="16" r="8.5" fill={p.stone} />
+      <circle cx="16" cy="16" r="4" fill="#4a3426" />
+      <path d="M10.5 13 Q12 10 15 9.5" stroke="#d4d0c6" stroke-width="1.6" fill="none" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** ヘルプ: ？を刻んだ石板 */
+export function IconHelp(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path d="M5 29 V11 Q6 2 16 2 Q27 3 27 12 V29 Q27 30 25 30 H7 Q5 30 5 29 Z" fill={p.stone} stroke={p.stoneDark} stroke-width="1.6" />
+      <path d="M11.5 11.5 Q12 7 16.5 7 Q21 7.5 21 11.5 Q21 14 18 15.5 Q16 17 16 19.5" stroke="#fffaf0" stroke-width="3.4" fill="none" stroke-linecap="round" />
+      <circle cx="16" cy="25" r="2.2" fill="#fffaf0" />
+    </Svg>
+  );
+}
+
+/** おまかせ: くるくる回る矢印 */
+export function IconAuto(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <g stroke="#5c8f4b" stroke-width="3.6" fill="none" stroke-linecap="round">
+        <path d="M6 14 Q9 5 17 5 Q22 5.5 25 9" />
+        <path d="M26 18 Q23 27 15 27 Q10 26.5 7 23" />
+      </g>
+      <g fill="#5c8f4b" stroke="#5c8f4b" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M28 5 L28 13 L20 12 Z" />
+        <path d="M4 27 L4 19 L12 20 Z" />
+      </g>
+      <path d="M16 10 L17.8 14.2 L22 16 L17.8 17.8 L16 22 L14.2 17.8 L10 16 L14.2 14.2 Z" fill="#ffd95a" stroke="#e0a526" stroke-width="1" stroke-linejoin="round" />
+    </Svg>
+  );
+}
+
+/** 早送り: 石の上の ▶▶ */
+export function IconFast(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <path d="M2 16 Q2 4 14 4 L20 4 Q30 5 30 16 Q30 28 17 28 Q2 28 2 16 Z" fill={p.stone} stroke={p.stoneDark} stroke-width="1.6" />
+      <g fill="#fffaf0" stroke="#fffaf0" stroke-width="2" stroke-linejoin="round">
+        <path d="M8 10 L16 16 L8 22 Z" />
+        <path d="M18 10 L26 16 L18 22 Z" />
+      </g>
+    </Svg>
+  );
+}
+
+/** 伝説の獣: 闇に光る赤い目と爪あと */
+export function IconLegend(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <circle cx="16" cy="16" r="14" fill="#3b2730" />
+      <g fill="#ff5a3c">
+        <path d="M5 10 Q11 9 14 15 Q8 17 5 10 Z" />
+        <path d="M27 10 Q21 9 18 15 Q24 17 27 10 Z" />
+      </g>
+      <circle cx="10.5" cy="13" r="1.1" fill="#ffd95a" />
+      <circle cx="21.5" cy="13" r="1.1" fill="#ffd95a" />
+      <path d="M9 19 L14 28 M15 18 L19 28 M21 19 L24 26" stroke="#f4ead2" stroke-width="2.2" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** こよみ: 太陽を刻んだ日めくりの石板 */
+export function IconCalendar(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <rect x="3" y="5" width="26" height="25" rx="5" fill="#e6d3a8" stroke={p.wood} stroke-width="1.6" />
+      <path d="M3 12 V10 Q3 5 8 5 H24 Q29 5 29 10 V12 Z" fill="#a8543a" />
+      <path d="M10 2.5 V8 M22 2.5 V8" stroke={p.ink} stroke-width="2.6" stroke-linecap="round" />
+      <circle cx="16" cy="21" r="4" fill="#f5b83a" />
+      <path d="M16 13.5 v1.5 M16 27 v1.5 M8.5 21 h1.5 M22 21 h1.5 M11 16 l1 1 M20 25 l1 1 M21 16 l-1 1 M12 25 l-1 1" stroke="#d9774a" stroke-width="1.8" stroke-linecap="round" />
+    </Svg>
+  );
+}
+
+/** 共有: のろし */
+export function IconShare(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <g fill="#b9c3cc">
+        <circle cx="15" cy="17" r="3.6" />
+        <circle cx="19" cy="11.5" r="4.6" />
+        <circle cx="17" cy="6" r="3.6" />
+        <circle cx="23" cy="6.5" r="4" />
+      </g>
+      <path d="M15 19 Q21 24 19 27 Q15 30 11 27 Q10 24 13 22 Q13 24 15 24 Q13 22 15 19 Z" fill="#f08a3c" />
+      <path d="M15 23 Q18 26 15 28 Q12 26 15 23 Z" fill="#ffd95a" />
+      <path d="M7 27 L23 30 M23 27 L7 30" stroke={p.wood} stroke-width="2.6" stroke-linecap="round" />
+    </Svg>
+  );
+}

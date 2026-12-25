@@ -6,6 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { INVENTIONS } from '../data/inventions';
 import { getCalendar } from './calendar';
 import { computeConsumption, forecastFood } from './food';
+import { suggestAssignments } from './advisor';
+import { chooseBlessing } from './blessings';
+import { build, canBuild } from './camp';
+import { setHuntTarget } from './legends';
 import { getRegionInfo, previewHunt } from './hunting';
 import { clampAssignments, headcounts } from './commands';
 import { getPendingEvent, resolveEvent } from './events';
@@ -17,7 +21,7 @@ import { computeScore } from './score';
 import { newGame } from './setup';
 import { raidWinChance } from './tribes';
 import { advanceTurn } from './turn';
-import type { Assignments, Difficulty, GameState, InventionId } from './types';
+import type { Assignments, Difficulty, GameState, BlessingId, InventionId, StructureId } from './types';
 
 type Strategy = (s: GameState) => Assignments;
 
@@ -101,6 +105,21 @@ const cheapest: Researcher = (s) => {
 const PRIORITY: InventionId[] = ['stone_tools', 'fire', 'spear', 'trap', 'herbalism', 'bone_needle', 'pottery', 'fur_clothes', 'agriculture'];
 const priorityList: Researcher = (s) => PRIORITY.find((id) => !s.inventions.includes(id)) ?? null;
 
+/** 設備の優先順。発明に使う素材を残せるときだけ築く */
+const CAMP: StructureId[] = ['drying_rack', 'plaza', 'windbreak', 'storage_pit', 'workshop', 'herb_garden'];
+function buildCamp(state: GameState): GameState {
+  if (state.week < 16 || state.tools < 5 || (!state.inventions.includes('bone_needle') && state.materials.bone < 5)) return state;
+  const id = CAMP.find((x) => canBuild(state, x).ok && (x !== 'plaza' || state.food > 60));
+  return id ? build(state, id).state : state;
+}
+
+/** 加護: 好みの順で選ぶ */
+const BLESSING_ORDER: BlessingId[] = ['ant', 'tree', 'mammoth', 'raven', 'flint', 'owl', 'bear', 'wolf', 'sun', 'river', 'squirrel', 'rabbit', 'turtle', 'sabre', 'deer'];
+function takeBlessing(state: GameState): GameState {
+  const id = BLESSING_ORDER.find((b) => state.blessingOffer.includes(b));
+  return id ? chooseBlessing(state, id).state : state;
+}
+
 /** 移住先は「豊かで危なくない」土地を選ぶ */
 function pickRegion(s: GameState): number {
   const score = (i: number) => {
@@ -123,7 +142,7 @@ function assignNamed(state: GameState): GameState {
   return s;
 }
 
-function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480, choose = pickRegion, want: Researcher = cheapest) {
+function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480, choose = pickRegion, want: Researcher = cheapest, features = true) {
   let s = newGame(seed, difficulty);
   for (let i = 0; i < turns && s.status === 'playing'; i++) {
     for (let id = want(s); id && canResearch(s, id).ok && s.status === 'playing'; id = want(s)) s = research(s, id).state;
@@ -132,25 +151,35 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
     s = resolvePending(s);
     if (s.status !== 'playing') break;
     s = assignNamed(s);
+    if (features) {
+      s = buildCamp(takeBlessing(s));
+      // 食料に余裕があれば伝説の獣に挑む
+      if (s.legend) s = setHuntTarget(s, strat === thoughtful && s.food > computeConsumption(s) * 4 && s.members.length >= 9 ? 'legend' : 'prey');
+    }
     s = advanceTurn(s, strat(s)).state;
   }
   return s;
 }
 
-const SEED_COUNT = 40;
+/** 環境変数 SIM_SEEDS で数を、SIM_ONLY で行（名前の一部）を変えられる。行ごとに別プロセスで並べて走らせると速い */
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+const SEED_COUNT = Number(env.SIM_SEEDS) || 40;
 
 describe('balance simulation', () => {
   it('prints outcomes per difficulty and strategy', () => {
     const seeds = Array.from({ length: SEED_COUNT }, (_, i) => i + 1);
     const lines: string[] = [];
-    for (const [name, difficulty, strat, choose, want] of [
-      ['normal allGather', 'normal', allGather, pickRegion, cheapest],
-      ['normal thoughtful', 'normal', thoughtful, pickRegion, priorityList],
-      ['normal preyBlind', 'normal', preyBlind, () => 0, cheapest],
-      ['hard thoughtful', 'hard', thoughtful, pickRegion, priorityList],
-      ['easy thoughtful', 'easy', thoughtful, pickRegion, priorityList],
+    for (const [name, difficulty, strat, choose, want, features] of [
+      ['normal allGather', 'normal', allGather, pickRegion, cheapest, false],
+      ['normal thoughtful', 'normal', thoughtful, pickRegion, priorityList, true],
+      ['normal auto', 'normal', suggestAssignments, pickRegion, cheapest, true],
+      ['normal no camp', 'normal', thoughtful, pickRegion, priorityList, false],
+      ['normal preyBlind', 'normal', preyBlind, () => 0, cheapest, true],
+      ['hard thoughtful', 'hard', thoughtful, pickRegion, priorityList, true],
+      ['easy thoughtful', 'easy', thoughtful, pickRegion, priorityList, true],
     ] as const) {
-      const results = seeds.map((seed) => play(seed, difficulty, strat, 480, choose, want));
+      if (env.SIM_ONLY && !name.includes(env.SIM_ONLY)) continue;
+      const results = seeds.map((seed) => play(seed, difficulty, strat, 480, choose, want, features));
       const won = results.filter((r) => r.status === 'won');
       const lost = results.filter((r) => r.status === 'lost');
       const avg = (xs: number[]) => (xs.length ? (xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(0) : '-');
@@ -159,10 +188,11 @@ describe('balance simulation', () => {
           ` [${(['agriculture', 'pastoralism', 'village'] as const).map((v) => `${v} ${won.filter((r) => r.victory === v).length}`).join(' / ')}]` +
           ` lost ${lost.length} (avg ${avg(lost.map((r) => r.week))}w)` +
           ` peakPop avg ${avg(results.map((r) => r.stats.peakPopulation))}` +
+          ` legends ${results.reduce((n, r) => n + r.legendsSlain.length, 0)} quests avg ${avg(results.map((r) => r.stats.questsDone * 10))}/10` +
           ` score avg ${avg(results.map((r) => computeScore(r).total))}`,
       );
     }
     console.log(lines.join('\n'));
-    expect(lines.length).toBe(5);
+    expect(lines.length).toBeGreaterThan(0);
   }, 120_000);
 });

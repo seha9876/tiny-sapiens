@@ -4,7 +4,9 @@ import { TEMPERAMENT_LABELS, TRIBES } from '../data/tribes';
 import { record } from './chronicle';
 import type { ClampedAssignments } from './commands';
 import { getMaterialDef, getTribeDef } from './defs';
+import { getModifier } from './modifiers';
 import { isAssignable } from './population';
+import { addQuestProgress } from './quests';
 import { chance, pick, type Rng } from './rng';
 import type {
   GameState,
@@ -130,7 +132,7 @@ export function raidPower(state: GameState, a: Pick<ClampedAssignments, 'hunt' |
   const others = Math.max(0, state.members.filter(isAssignable).length - a.hunt - a.scout);
   let power = a.hunt * R.hunt + a.scout * R.scout + others * R.other;
   for (const w of R.weapons) if (state.inventions.includes(w)) power *= R.weaponMult;
-  return power;
+  return power * getModifier(state, 'raid');
 }
 
 /** 迎え撃ちに勝つ確率 = clamp(守りの力 ÷ (守りの力 + 相手の強さ × 0.6), 0.1, 0.9) */
@@ -229,10 +231,9 @@ export function trade(state: GameState, tribeId: TribeId, index: number): TurnRe
   }
   n.relation = clampRelation(n.relation + T.trade.relationGain);
   n.lastTradePeriod = tradePeriod(s);
-  return {
-    state: s,
-    log: [{ tone: 'good', text: `${getTribeDef(tribeId).name}と交換した（${offer.label}）。仲が少しよくなった。` }],
-  };
+  const log: LogEntry[] = [{ tone: 'good', text: `${getTribeDef(tribeId).name}と交換した（${offer.label}）。仲が少しよくなった。` }];
+  addQuestProgress(s, 'trade', 1, log);
+  return { state: s, log };
 }
 
 // ---------- UI 用 ----------

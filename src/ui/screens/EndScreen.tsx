@@ -1,7 +1,20 @@
 import { useState } from 'preact/hooks';
-import { checkAchievements, computeScore, getAchievementDef, getDifficultyDef, getVictoryInfo, type VictoryId } from '../../core';
+import {
+  checkAchievements,
+  computeScore,
+  getAchievementDef,
+  getBlessingDef,
+  getDifficultyDef,
+  getLegendDef,
+  getOriginDef,
+  getVictoryInfo,
+  type VictoryId,
+} from '../../core';
+import { historyWithNow } from '../../core/report';
 import { Sprite } from '../art/Sprite';
 import { ChronicleList } from '../components/ChronicleList';
+import { HistoryChart } from '../components/HistoryChart';
+import { ShareBox } from '../components/ShareBox';
 import { backToTitle, copyText, game, meta, newBest } from '../store';
 
 /** 勝ち方ごとの絵。既存の Sprite を並べるだけ */
@@ -50,6 +63,10 @@ export function EndScreen() {
   const score = computeScore(s);
   const difficulty = getDifficultyDef(s.difficulty);
   const bestScore = meta.value.best[s.difficulty];
+  const origin = getOriginDef(s.origin);
+  const dailyBest = s.daily ? meta.value.daily[s.daily] : undefined;
+  const blessings = s.blessings.map(getBlessingDef);
+  const legends = s.legendsSlain.map(getLegendDef);
   // このゲームの状態で満たしている実績（名前順ではなく、実績の定義の並び）
   const earned = checkAchievements(s).flatMap((id) => getAchievementDef(id) ?? []);
   const copySeed = async () => {
@@ -72,6 +89,14 @@ export function EndScreen() {
       <p class="end-sub">
         {info ? info.text : '最後の一人が、静かに眠りについた。'}
       </p>
+      <p class="end-tags">
+        {s.daily ? (
+          <span class="end-tag">
+            <Sprite id="icon.calendar" size={18} /> 今日の部族 {s.daily}
+          </span>
+        ) : null}
+        <span class="end-tag">起源「{origin.name}」</span>
+      </p>
       <section class="end-score" aria-label="スコア">
         <h2 class="end-section-title">スコア</h2>
         <dl class="end-score-items">
@@ -82,7 +107,7 @@ export function EndScreen() {
             </div>
           ))}
           <div class="end-score-mult">
-            <dt>難易度「{difficulty.name}」の倍率</dt>
+            <dt>難易度と起源の倍率</dt>
             <dd>×{score.multiplier}</dd>
           </div>
           <div class="end-score-total">
@@ -94,6 +119,7 @@ export function EndScreen() {
           {newBest.value ? '最高点を更新！ ' : ''}
           {bestScore !== undefined ? `${difficulty.name}の最高点 ${bestScore}` : ''}
         </p>
+        {dailyBest !== undefined ? <p class="end-daily-best">この日の今日の部族の最高点 {dailyBest}</p> : null}
         <div class="end-seed">
           <span>
             難易度 <b>{difficulty.name}</b> ／ シード <b class="end-seed-value">{s.seed}</b>
@@ -103,6 +129,49 @@ export function EndScreen() {
           </button>
         </div>
       </section>
+      <ShareBox state={s} />
+      <section class="end-history" aria-label="部族のあゆみ">
+        <h2 class="end-section-title">部族のあゆみ</h2>
+        <HistoryChart history={historyWithNow(s)} />
+      </section>
+      {blessings.length > 0 ? (
+        <section class="end-rewards" aria-label="授かった加護">
+          <h2 class="end-section-title">
+            <Sprite id="icon.blessing" size={22} /> 授かった加護
+          </h2>
+          <ul class="end-reward-list">
+            {blessings.map((b, i) => (
+              <li key={`${b.id}-${i}`}>
+                <Sprite id={`blessing.${b.id}`} size={40} />
+                <span>
+                  <b>{b.name}</b>
+                  <small>{b.effect}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {legends.length > 0 ? (
+        <section class="end-rewards" aria-label="伝説の戦利品">
+          <h2 class="end-section-title">
+            <Sprite id="icon.legend" size={22} /> 伝説の戦利品
+          </h2>
+          <ul class="end-reward-list">
+            {legends.map((l) => (
+              <li key={l.id}>
+                <Sprite id={`legend.${l.id}`} size={48} />
+                <span>
+                  <b>{l.trophy}</b>
+                  <small>
+                    「{l.name}」をたおした／{l.effect}
+                  </small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {earned.length > 0 ? (
         <section class="end-achievements" aria-label="このゲームで解除した実績">
           <h2 class="end-section-title">
@@ -138,6 +207,12 @@ export function EndScreen() {
         <div>
           <dt>最大人口</dt>
           <dd>{s.stats.peakPopulation}</dd>
+        </div>
+        <div>
+          <dt>
+            <Sprite id="icon.quest" size={18} /> かなえた願い
+          </dt>
+          <dd>{s.stats.questsDone}</dd>
         </div>
       </dl>
       <section class="end-chronicle">

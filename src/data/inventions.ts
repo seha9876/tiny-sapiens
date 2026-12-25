@@ -100,18 +100,18 @@ export const INVENTIONS: InventionDef[] = [
   // ---------- 段 5: 新しい時代（勝利） ----------
   {
     id: 'agriculture', name: '農耕', description: '種をまいて育てる。部族は新石器時代へ踏み出す。',
-    tier: 5, cost: 150, requires: ['pottery', 'herbalism'],
+    tier: 5, cost: 195, requires: ['pottery', 'herbalism'],
     modifiers: [], victory: 'agriculture',
   },
   {
     id: 'pastoralism', name: '牧畜', description: '獣を飼いならし、群れとともに暮らす。部族は牧畜の民になる。',
-    tier: 5, cost: 125, requires: ['dog', 'shelter'], materials: { hide: 4 },
+    tier: 5, cost: 150, requires: ['dog', 'shelter'], materials: { hide: 4 },
     modifiers: [], victory: 'pastoralism',
   },
   {
     id: 'village', name: '村づくり', description: '大勢で力を合わせて住まいを並べる。部族は、はじまりの村をつくる。',
-    tier: 5, cost: 110, requires: ['shelter', 'cave_painting'], materials: { hide: 10, bone: 10 },
-    minPopulation: 15,
+    tier: 5, cost: 130, requires: ['shelter', 'cave_painting'], materials: { hide: 10, bone: 10 },
+    minPopulation: 18,
     modifiers: [], victory: 'village',
   },
 ];

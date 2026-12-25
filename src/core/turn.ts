@@ -1,4 +1,8 @@
 import { BALANCE } from '../data/balance';
+import { offerBlessings } from './blessings';
+import { activeWinter, currentSeason, getWinterKindDef, rollWinterKind } from './climate';
+import { fightLegend, getLegendDef, isHuntingLegend, updateLegend } from './legends';
+import { addQuestProgress, checkQuest, isSeasonStart, startQuest } from './quests';
 import { getCalendar } from './calendar';
 import { assignMembers, clampAssignments, computeCraft, computeScout, crewPower, headcounts } from './commands';
 import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
@@ -49,23 +53,28 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const prey = getAnimalDef(s.prey);
   // 割り振りの人数はネームド以外の分。ネームドもふくめた人数と実効人数はここで出す
   const heads = headcounts(s, a);
-  const huntOk = heads.hunt > 0 && chance(rng, huntSuccessChance(s, a));
+  const vsLegend = isHuntingLegend(s) && heads.hunt > 0;
+  const huntOk = !vsLegend && heads.hunt > 0 && chance(rng, huntSuccessChance(s, a));
   const prod = computeProduction(s, a, huntOk ? rollHuntYield(rng) : 0);
   const craft = computeCraft(s, a);
   const scoutGain = computeScout(s, a);
   const huntPower = crewPower(s, a, 'hunt');
   // 薬草は 実効人数 × 係数 × 季節の採集係数（移動中は ×0.3）
   const herbGain = heads.gather > 0
-    ? crewPower(s, a, 'gather') * BALANCE.materials.herbPerPerson * getSeasonDef(getCalendar(s.week).season).gather *
-      getModifier(s.inventions, 'herbGather') * (s.migrating ? BALANCE.migration.yieldMult : 1)
+    ? crewPower(s, a, 'gather') * BALANCE.materials.herbPerPerson * currentSeason(s).gather *
+      getModifier(s, 'herbGather') * (s.migrating ? BALANCE.migration.yieldMult : 1)
     : 0;
-  s.materials.herb += herbGain;
+  s.materials.herb += herbGain + getBonus(s, 'herbPerWeek');
   const herbText = herbGain >= BALANCE.materials.herbLogMin ? `・薬草 +${fmt(herbGain)}` : '';
   if (heads.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}${herbText}`, scene: 'gather', crew: heads.gather, prelude: `${heads.gather}人で木の実や草をさがしている…` });
   if (prod.trap > 0) {
     log.push({ tone: 'good', text: `罠に獲物がかかっていた（食料 +${fmt(prod.trap)}）`, scene: 'gather' });
   }
-  if (heads.hunt > 0) {
+  const legendDef = vsLegend && s.legend ? getLegendDef(s.legend.id) : null;
+  let slain = false;
+  if (vsLegend) {
+    slain = fightLegend(s, rng, a, heads.hunt, groups.hunt.filter((m) => m.named).map((m) => m.name), log);
+  } else if (heads.hunt > 0) {
     const huntPrelude = `${heads.hunt}人で${prey.name}を追っている…`;
     if (huntOk) {
       for (const [id, n] of Object.entries(prey.drops) as [keyof typeof s.materials, number][]) s.materials[id] += n;
@@ -85,20 +94,22 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     log.push({ tone: 'info', text: '移動のあとで、採集と狩猟は少ししか進まなかった。' });
   }
   s.food += prod.gather + prod.hunt + prod.trap;
-  // 採集は実効人数 1 人につき豊かさ -0.01
+  // 採集すると、実効人数に応じて土地がやせる（SPEC §4.1）
   const gatherCrew = crewPower(s, a, 'gather');
   s.region.abundance = Math.max(BALANCE.abundance.min, s.region.abundance - BALANCE.gather.abundanceCostPerPerson * gatherCrew);
 
   // 狩猟のケガと死亡（獲物ごとに危険度が違う）
   const hunters = groups.hunt;
-  const risk = huntRisk(s, prey, hunters.length);
+  // 伝説の獣と戦った週は、その獣の危険で判定する
+  const foe = legendDef ? { name: `「${legendDef.name}」`, injury: legendDef.injury, fatal: legendDef.fatal } : prey;
+  const risk = huntRisk(s, foe, hunters.length);
   const newlyInjured = new Set<number>();
   for (const h of hunters) {
     // 狩人 1 人ごとに、その人の性格の倍率を掛ける
     const mult = riskMult(h);
     if (risk.fatal > 0 && chance(rng, risk.fatal * mult)) {
-      log.push({ tone: 'bad', text: `${h.name}が${prey.name}にやられて亡くなった…。`, scene: 'hunt' });
-      onDeath(s, rng, h, { type: 'hunt', animal: prey.name }, log);
+      log.push({ tone: 'bad', text: `${h.name}が${foe.name}にやられて亡くなった…。`, scene: 'hunt' });
+      onDeath(s, rng, h, { type: 'hunt', animal: foe.name }, log);
       continue;
     }
     if (chance(rng, risk.injury * mult)) {
@@ -117,6 +128,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
       if (!m.named || !s.members.includes(m)) continue;
       m.named.record.weeksWorked += 1;
       gainExp(s, m, work, 1, log);
+      if (work === 'hunt' && slain) gainExp(s, m, 'hunt', BALANCE.named.huntSuccessExp * 3, log);
       if (work === 'hunt' && huntOk) {
         m.named.record.kills[prey.id] = (m.named.record.kills[prey.id] ?? 0) + 1;
         gainExp(s, m, 'hunt', BALANCE.named.huntSuccessExp, log);
@@ -150,7 +162,16 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   // 3. 老人の知恵
   const elderTotal = s.members.filter((m) => getAgeStage(m) === 'elder').reduce((t, m) => t + elderWisdom(m), 0);
   // 壁画の知恵（毎週）も一緒に入る
-  s.wisdom += elderTotal + getBonus(s.inventions, 'wisdomPerWeek');
+  const wisdomGain = elderTotal + getBonus(s, 'wisdomPerWeek');
+  s.wisdom += wisdomGain;
+
+  // 季節の願い（SPEC §17）: この週に増えた分を数える
+  addQuestProgress(s, 'food', prod.gather + prod.hunt + prod.trap, log);
+  addQuestProgress(s, 'huntSuccess', huntOk || slain ? 1 : 0, log);
+  addQuestProgress(s, 'tools', heads.craft > 0 ? craft.tools : 0, log);
+  addQuestProgress(s, 'wisdom', wisdomGain + (heads.craft > 0 ? craft.wisdom : 0), log);
+  addQuestProgress(s, 'herb', herbGain + getBonus(s, 'herbPerWeek'), log);
+  addQuestProgress(s, 'scout', heads.scout > 0 ? scoutGain : 0, log);
 
   // 4. 道具の摩耗
   s.tools = Math.max(0, s.tools - BALANCE.tools.wearPerWorker * (heads.gather + heads.hunt));
@@ -173,11 +194,12 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
 
   // 6. 健康
   const work = new Set([...groups.gather, ...groups.hunt, ...groups.craft, ...groups.scout].map((m) => m.id));
-  const weatherDamage = weather.healthDamage * getModifier(s.inventions, 'weatherDamage');
+  const weatherDamage = weather.healthDamage * getModifier(s, 'weatherDamage') * (activeWinter(s)?.weatherDamage ?? 1);
+  const healthBonus = getBonus(s, 'healthPerWeek');
   for (const m of s.members) {
     let d = work.has(m.id) ? -H.workLoss * fatigueMult(m) : H.restGain;
     if (newlyInjured.has(m.id)) d -= H.injuredNoRestLoss;
-    d -= weatherDamage;
+    d += healthBonus - weatherDamage;
     m.health = Math.min(H.max, m.health + d);
   }
   // ケガ人 1 人につき薬草 1 つを使い、治る確率を上げる
@@ -191,7 +213,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     if (s.materials.herb >= M.herbPerInjured) {
       s.materials.herb -= M.herbPerInjured;
       herbUsed += 1;
-      p = Math.min(1, M.herbCureChance + getBonus(s.inventions, 'herbCure'));
+      p = Math.min(1, M.herbCureChance + getBonus(s, 'herbCure'));
     }
     if (chance(rng, p)) {
       m.injured = false;
@@ -233,7 +255,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const birthSeasonOk = !(B.noBirthSeasons as readonly string[]).includes(getCalendar(s.week).season);
   if (birthSeasonOk && adults >= B.minAdults && s.food >= pop * B.foodPerPerson) {
     const avg = s.members.reduce((t, m) => t + m.health, 0) / pop;
-    if (avg >= B.minAvgHealth && chance(rng, Math.min(B.maxChance, B.chancePerAdultPair * Math.floor(adults / B.minAdults)))) {
+    if (avg >= B.minAvgHealth && chance(rng, Math.min(B.maxChance, B.chancePerAdultPair * Math.floor(adults / B.minAdults) * getModifier(s, 'birth')))) {
       const baby = addMember(s, rng, 0, B.newbornHealth);
       assignParents(s, rng, baby);
       s.stats.births += 1;
@@ -250,7 +272,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   s.stats.peakPopulation = Math.max(s.stats.peakPopulation, s.members.length);
 
   // 11. 腐敗
-  const rot = s.food * BALANCE.spoilage * getModifier(s.inventions, 'spoilage');
+  const rot = s.food * BALANCE.spoilage * getModifier(s, 'spoilage');
   s.food -= rot;
   if (rot >= 3) log.push({ tone: 'info', text: `備蓄が ${fmt(rot)} ほど傷んでしまった。` });
 
@@ -280,6 +302,27 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     log.push({ tone: 'good', text, scene: 'season', crew: s.members.length, prelude: '長い冬が、終わろうとしている…' });
     // 冬の最後の週の出来事として残す
     record(s, 'winter', text, s.week - 1);
+    if (getWinterKindDef(s.winterKind).harsh) s.stats.harshWinters += 1;
+    s.winterKind = null;
+    // 祖霊の加護（SPEC §15）
+    offerBlessings(s, rng, lost === 0);
+    if (s.blessingOffer.length > 0) {
+      log.push({ tone: 'event', text: `祖霊たちが、冬を越えた部族を見ている。加護を 1 つ授かろう。${lost === 0 ? '（誰も欠けなかったので、候補が 1 つ多い）' : ''}` });
+    }
+  }
+  // 秋のはじめに、冬の種類が決まって前ぶれが出る（SPEC §16）
+  if (getCalendar(s.week).season === 'autumn' && prevSeason !== 'autumn') {
+    s.winterKind = rollWinterKind(s, rng);
+    const kind = getWinterKindDef(s.winterKind);
+    log.push({ tone: kind.harsh ? 'bad' : 'info', text: `${kind.omen}（${kind.name}: ${kind.effect}）`, scene: 'season', prelude: '長老が、空のにおいをかいでいる…' });
+  }
+  if (s.members.length > 0) {
+    checkQuest(s, log);
+    if (isSeasonStart(s.week)) startQuest(s, rng, log);
+    updateLegend(s, rng, log);
+  }
+  if (s.week % BALANCE.history.every === 0 || s.members.length === 0) {
+    s.history.push({ week: s.week, population: s.members.length, food: Math.round(s.food) });
   }
 
   // 14. 全滅

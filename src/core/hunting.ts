@@ -3,7 +3,8 @@ import { REGIONS } from '../data/regions';
 import { getCalendar } from './calendar';
 import { crewPower, headcount, type ClampedAssignments } from './commands';
 import { getAnimalDef, getRegionDef } from './defs';
-import { getModifier } from './modifiers';
+import { activeWinter, type ClimateState } from './climate';
+import { getModifier, type ModSource } from './modifiers';
 import { averageEfficiency } from './population';
 import { float, weightedPick, type Rng } from './rng';
 import type { AnimalDef, AnimalId, GameState, RegionDef, RegionId, RegionOption, SeasonId } from './types';
@@ -27,8 +28,9 @@ export function rollPrey(rng: Rng, regionId: RegionId, week: number): AnimalId {
 }
 
 /** 狩人 1 人あたりのケガ・死亡の確率 */
-export function huntRisk(state: Pick<GameState, 'inventions'>, animal: AnimalDef, hunters: number): { injury: number; fatal: number } {
-  let m = getModifier(state.inventions, 'huntInjury');
+export function huntRisk(state: ModSource & Partial<ClimateState>, animal: Pick<AnimalDef, 'injury' | 'fatal'>, hunters: number): { injury: number; fatal: number } {
+  // 獣の冬は、狩りの危険が増す
+  let m = getModifier(state, 'huntInjury') * (activeWinter(state)?.huntInjury ?? 1);
   if (hunters >= BALANCE.hunt.groupSize) m *= BALANCE.hunt.groupInjuryMult;
   return { injury: animal.injury * m, fatal: animal.fatal * m };
 }
@@ -38,7 +40,7 @@ export function huntSuccessChance(state: GameState, a: Pick<ClampedAssignments, 
   const crew = crewPower(state, a, 'hunt');
   if (crew <= 0) return 0;
   const animal = getAnimalDef(state.prey);
-  const p = animal.success * Math.min(1, crew / animal.minHunters) * getModifier(state.inventions, 'huntSuccess');
+  const p = animal.success * Math.min(1, crew / animal.minHunters) * getModifier(state, 'huntSuccess');
   return Math.min(BALANCE.hunt.maxSuccess, p);
 }
 

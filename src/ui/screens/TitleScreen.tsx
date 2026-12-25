@@ -1,12 +1,26 @@
 import { useState } from 'preact/hooks';
-import { getDifficultyDef, listAchievements, listDifficulties, type Difficulty } from '../../core';
+import { getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { achievementsSheetOpen, continueGame, deleteAllData, meta, newGame, saveExists } from '../store';
+import { OriginPicker } from '../components/OriginPicker';
+import {
+  achievementsSheetOpen,
+  continueGame,
+  deleteAllData,
+  helpSheetOpen,
+  meta,
+  newDailyGame,
+  newGame,
+  saveExists,
+  settingsSheetOpen,
+  todayKey,
+} from '../store';
 
 export function TitleScreen() {
-  const [confirming, setConfirming] = useState(false);
+  /** セーブがあるときに確認中の始め方 */
+  const [confirming, setConfirming] = useState<'new' | 'daily' | null>(null);
+  const [originId, setOriginId] = useState<OriginId>('wanderers');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [seedText, setSeedText] = useState('');
@@ -14,10 +28,24 @@ export function TitleScreen() {
   const difficulties = listDifficulties();
   const { achievements, best } = meta.value;
   const unlockedCount = listAchievements().filter((a) => achievements[a.id] !== undefined).length;
-  const start = () => newGame(difficulty, seedText);
+  const origins = listOrigins(achievements);
+  // データを消したあとなど、選んでいた起源が未解放に戻っていたら旅の民にする
+  const origin = origins.find((o) => o.id === originId)?.unlocked ? originId : 'wanderers';
+  const today = todayKey();
+  const todayBest = meta.value.daily[today];
+  const start = (mode: 'new' | 'daily') => (mode === 'daily' ? newDailyGame() : newGame(difficulty, seedText, origin));
+  const request = (mode: 'new' | 'daily') => (has ? setConfirming(mode) : start(mode));
 
   return (
     <div class="title-screen">
+      <div class="title-tools">
+        <button type="button" class="title-round" aria-label="設定" onClick={() => (settingsSheetOpen.value = true)}>
+          <Sprite id="icon.settings" size={24} />
+        </button>
+        <button type="button" class="title-round" aria-label="遊び方" onClick={() => (helpSheetOpen.value = true)}>
+          <Sprite id="icon.help" size={24} />
+        </button>
+      </div>
       <div class="title-art">
         <Sprite id="bg.spring" width="100%" height="100%" class="tribe-bg" />
         <div class="title-cast">
@@ -29,6 +57,11 @@ export function TitleScreen() {
       </div>
       <h1 class="title-logo">tiny sapiens</h1>
       <p class="title-sub">ちいさな部族を、新石器時代へ。</p>
+      {has ? (
+        <button type="button" class="btn btn-primary btn-big title-continue" onClick={continueGame}>
+          つづきから
+        </button>
+      ) : null}
       <section class="title-setup" aria-label="あたらしいゲームの設定">
         <div class="difficulty-chips" role="radiogroup" aria-label="難易度">
           {difficulties.map((d) => (
@@ -46,6 +79,7 @@ export function TitleScreen() {
           ))}
         </div>
         <p class="difficulty-desc">{getDifficultyDef(difficulty).description}</p>
+        <OriginPicker origins={origins} value={origin} onChange={setOriginId} />
         <details class="seed-box">
           <summary>シードを指定</summary>
           <input
@@ -61,17 +95,21 @@ export function TitleScreen() {
         </details>
       </section>
       <div class="title-actions">
-        {has ? (
-          <button type="button" class="btn btn-primary btn-big" onClick={continueGame}>
-            つづきから
-          </button>
-        ) : null}
-        <button
-          type="button"
-          class={`btn btn-big ${has ? '' : 'btn-primary'}`}
-          onClick={() => (has ? setConfirming(true) : start())}
-        >
+        <button type="button" class={`btn btn-big ${has ? '' : 'btn-primary'}`} onClick={() => request('new')}>
           はじめから
+        </button>
+        <button type="button" class="btn btn-daily" onClick={() => request('daily')}>
+          <Sprite id="icon.calendar" size={32} />
+          <span class="daily-text">
+            <span class="daily-head">
+              <b>今日の部族</b>
+              <span>
+                {today}
+                {todayBest !== undefined ? ` ／ 最高点 ${todayBest}` : ''}
+              </span>
+            </span>
+            <small>日付で決まる、みんな同じはじまり。ふつう・旅の民</small>
+          </span>
         </button>
       </div>
       <button type="button" class="btn btn-achievements" onClick={() => (achievementsSheetOpen.value = true)}>
@@ -88,10 +126,10 @@ export function TitleScreen() {
         <ConfirmDialog
           message="いまのセーブデータは消えます。はじめからにしますか？"
           confirmLabel="はじめから"
-          onCancel={() => setConfirming(false)}
+          onCancel={() => setConfirming(null)}
           onConfirm={() => {
-            setConfirming(false);
-            start();
+            setConfirming(null);
+            start(confirming);
           }}
         />
       ) : null}

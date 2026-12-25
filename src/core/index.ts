@@ -4,7 +4,7 @@
 export * from './types';
 
 /** 新しいゲームを作る。seed から初期メンバーと乱数状態を決める */
-export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7, upgradeStateV8 } from './setup';
+export { newGame, upgradeStateV1, upgradeStateV2, upgradeStateV3, upgradeStateV4, upgradeStateV5, upgradeStateV6, upgradeStateV7, upgradeStateV8, upgradeStateV9, type NewGameOptions } from './setup';
 
 /** 1 ターン（1 週）進める。docs/SPEC.md §9 の順序で処理する */
 export { advanceTurn } from './turn';
@@ -84,3 +84,26 @@ export { computeScore, type ScoreItem, type ScoreResult } from './score';
 /** 実績（SPEC §12.3）。checkAchievements は今の state で満たしているものすべて */
 export { checkAchievements, listAchievements, getAchievementDef, wintersSurvived } from './achievements';
 export type { AchievementDef } from '../data/achievements';
+
+/** 野営地の設備（SPEC §14） */
+export { build, getCampView, getStructureDef, type CampView, type StructureView } from './camp';
+
+/** 祖霊の加護（SPEC §15） */
+export { chooseBlessing, getBlessingDef, getBlessingOffer } from './blessings';
+
+/** 冬の種類（SPEC §16） */
+export { getWinterKindDef } from './climate';
+
+/** 季節の願い（SPEC §17） */
+export { getQuestView, type QuestView } from './quests';
+
+/** 伝説の獣（SPEC §18） */
+export { getLegendDef, getLegendView, setHuntTarget, type LegendView } from './legends';
+
+/** 部族の起源（SPEC §19） */
+export { getOriginDef, listOrigins, type OriginView } from './origins';
+
+/** おまかせ・まとめて進める・つぶやき（SPEC §20） */
+export { advanceWeeks, previewWork, suggestAssignments, type FastForwardResult, type WorkPreview } from './advisor';
+export { getMurmurs, type Murmur } from './murmurs';
+export { summarizeTurn, type TurnDelta } from './summary';

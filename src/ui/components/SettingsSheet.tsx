@@ -1,0 +1,56 @@
+import type { PlaybackSpeed } from '../../persistence/settings';
+import { playSound } from '../audio/sound';
+import { settings, settingsSheetOpen, updateSettings } from '../store';
+import { BottomSheet } from './BottomSheet';
+
+const SPEEDS: { id: PlaybackSpeed; name: string }[] = [
+  { id: 'normal', name: 'ふつう' },
+  { id: 'fast', name: 'はやい' },
+  { id: 'off', name: 'なし' },
+];
+
+export function SettingsSheet() {
+  if (!settingsSheetOpen.value) return null;
+  const close = () => (settingsSheetOpen.value = false);
+  const v = settings.value;
+  return (
+    <BottomSheet title="設定" onClose={close} footer={<button type="button" class="btn btn-wide" onClick={close}>とじる</button>}>
+      <div class="setting-row">
+        <span id="set-sound">効果音</span>
+        <button
+          type="button"
+          class={`toggle${v.sound ? ' toggle-on' : ''}`}
+          role="switch"
+          aria-checked={v.sound}
+          aria-labelledby="set-sound"
+          onClick={() => {
+            updateSettings({ sound: !v.sound });
+            playSound('select');
+          }}
+        >
+          <i />
+        </button>
+      </div>
+      <label class="setting-row">
+        <span>音の大きさ</span>
+        <input
+          type="range" min="0" max="1" step="0.1" value={v.volume} disabled={!v.sound}
+          onChange={(e) => {
+            updateSettings({ volume: Number(e.currentTarget.value) });
+            playSound('good');
+          }}
+        />
+      </label>
+      <div class="setting-row">
+        <span>結果の演出</span>
+        <div class="seg" role="radiogroup" aria-label="結果の演出">
+          {SPEEDS.map((x) => (
+            <button type="button" role="radio" key={x.id} aria-checked={v.speed === x.id} class={v.speed === x.id ? 'on' : ''} onClick={() => updateSettings({ speed: x.id })}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </BottomSheet>
+  );
+}
