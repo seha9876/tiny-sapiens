@@ -1,6 +1,9 @@
 import { BALANCE } from '../data/balance';
 import { EVENTS } from '../data/events';
 import { RAID_APPROACHES } from '../data/raids';
+import { getKeepsakeDef } from './keepsakes';
+import { getLegendDef } from './legends';
+import { getMeal } from './meals';
 import { getCalendar } from './calendar';
 import { onDeath, record } from './chronicle';
 import { wintersSinceVictory } from './modifiers';
@@ -74,6 +77,13 @@ export function meetsCondition(s: GameState, c: EventCondition | undefined, a: C
   if (c.hasFlag !== undefined && !s.flags.includes(c.hasFlag)) return false;
   if (c.hasFlag !== undefined && c.minFlagAge !== undefined && s.week - (s.flagWeeks?.[c.hasFlag] ?? -Infinity) < c.minFlagAge) return false;
   if (c.lacksFlag !== undefined && s.flags.includes(c.lacksFlag)) return false;
+  if (c.deed) {
+    const { cave, legends, keepsake, meal } = c.deed;
+    if (cave !== undefined && (s.stats.deepestCave ?? 0) < cave) return false;
+    if (legends !== undefined && s.legendsSlain.length < legends) return false;
+    if (keepsake !== undefined && (getKeepsakeDef(s.keepsake) !== undefined) !== keepsake) return false;
+    if (meal !== undefined && getMeal(s).id !== meal) return false;
+  }
   return true;
 }
 
@@ -113,10 +123,13 @@ function heroOf(s: Pick<GameState, 'members'>, cast: Cast): Member | undefined {
 }
 
 /** {tribe} を相手の部族、{hero} を主役、{partner} をその相棒の名前に置き換える */
-function fillNames(s: Pick<GameState, 'members'>, text: string, cast: Cast): string {
+function fillNames(s: Pick<GameState, 'members' | 'keepsake' | 'legendsSlain'>, text: string, cast: Cast): string {
   const hero = heroOf(s, cast);
   const partner = hero?.named?.partnerId === undefined ? undefined : s.members.find((m) => m.id === hero.named!.partnerId);
+  const legend = s.legendsSlain[s.legendsSlain.length - 1];
   return text
+    .split('{keepsake}').join(getKeepsakeDef(s.keepsake)?.name ?? '形見')
+    .split('{legend}').join(legend ? getLegendDef(legend).name : '伝説の獣')
     .split('{tribe}').join(cast.tribeId ? getTribeDef(cast.tribeId).name : 'よその部族')
     .split('{sign}').join(cast.raid ? RAID_APPROACHES.find((x) => x.id === cast.raid!.approach)?.signs[cast.raid.sign] ?? '' : '')
     .split('{hero}').join(hero?.name ?? '仲間')

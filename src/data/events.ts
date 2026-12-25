@@ -1,4 +1,5 @@
 import type { EventDef } from '../core/types';
+import { DEED_EVENTS } from './deedEvents';
 import { PLACE_EVENTS } from './placeEvents';
 import { TRIBE_STORIES } from './tribeStories';
 
@@ -1233,5 +1234,6 @@ export const EVENTS: EventDef[] = [
     ],
   },
   ...PLACE_EVENTS,
+  ...DEED_EVENTS,
   ...TRIBE_STORIES,
 ];

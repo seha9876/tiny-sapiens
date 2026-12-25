@@ -476,7 +476,7 @@ TribesSheet から行う。数値は `BALANCE.tribe` の `gift` / `pact` / `alli
 ## 8. ランダムイベント
 
 - 毎ターン 37% の確率で 1 件発生する。条件を満たすものから重みで抽選する。
-- 条件 `EventCondition`: `region`（今の土地）、`epilogue`（勝ったあとの物語のあいだだけ。§25）、`minFlagAge`（`hasFlag` のフラグが立ってからの週数。`state.flagWeeks`）、`minYearsSinceWin`（勝ってから越えた冬の数）、`hero`（主役になれるネームドがいる。下の「主役のいるイベント」）、`hasStructure`（今の土地にその設備がある。§14）、`hasChild`（子どもがいる）、`tribe`（相手の部族。§4.4）、`unmetTribe`（まだ出会っていない部族がいる）、`water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
+- 条件 `EventCondition`: `region`（今の土地）、`epilogue`（勝ったあとの物語のあいだだけ。§25）、`minFlagAge`（`hasFlag` のフラグが立ってからの週数。`state.flagWeeks`）、`minYearsSinceWin`（勝ってから越えた冬の数）、`hero`（主役になれるネームドがいる。下の「主役のいるイベント」）、`hasStructure`（今の土地にその設備がある。§14）、`hasChild`（子どもがいる）、`tribe`（相手の部族。§4.4）、`unmetTribe`（まだ出会っていない部族がいる）、`water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`、`deed`（部族のしてきたこと。洞窟の深さ・たおした伝説の獣の数・形見があるか・今の食事の量。`src/data/deedEvents.ts` の 11 件で使い、文の `{keepsake}` と `{legend}` が名前になる）
 - 効果の数字は、結果の文の最後に「（食料 +18・知恵 +3）」のように添える（`effectSummary`。年代記には入れない）。
 - `outcomes` は上から順に見て、`when` を満たし、かつ `chance`（あれば。その確率で成立）に当たった最初の 1 つを適用する。`when` も `chance` もなければ常に成立。最後の 1 つは必ず成立するように書く。
 - 効果 `EventEffect`: `food` `foodPercent` `tools` `wisdom` `injure` `kill` `healthAll` `join` `abundance` `scout`（偵察ポイント。候補が出ているあいだは増えない。100 で頭打ちし、100 に達したら §4.2 と同じく候補を作る） `unflag`（フラグを消す） `cure`（ケガ人を count 人まで治す） `flag`（`state.flags` に文字列を足す。同じものは重複させない） `material`（素材 `{ id, amount }`。0 未満にしない）
@@ -502,7 +502,7 @@ interface EventChoice {
   5. 乱数は `state.rngState` から続けて使う。週は進めない。
 - `isAwaitingChoice(state)` は答え待ちかどうか。保存データに残った `pendingEvent` の id が今のイベントにないときは false で、次の `advanceTurn` で捨てる。
 - `getPendingEvent(state)` は UI 用に `{ title, text, choices: { label, hint?, ok, reason? }[] } | null` を返す。`reason` は「食料が 10 必要」「道具が 1 必要」。
-- 今のイベント（94 件、うち選択式 87 件。部族の 7 件は §4.4、素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
+- 今のイベント（105 件、うち選択式 98 件。部族の 7 件は §4.4、素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
 
 | id | 題名 | 条件 | 選択肢 → 結果 |
 | --- | --- | --- | --- |

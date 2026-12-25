@@ -599,6 +599,8 @@ export interface EventCondition {
   minFlagAge?: number;
   hasFlag?: string;
   lacksFlag?: string;
+  /** 部族のしてきたこと。cave = たどりついた深さ、legends = たおした数、keepsake = 形見がある、meal = 今の食事の量 */
+  deed?: { cave?: number; legends?: number; keepsake?: boolean; meal?: MealId };
 }
 
 export type EventEffect =
