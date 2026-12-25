@@ -20,9 +20,9 @@ function neighbor(id: TribeId, patch: Partial<Neighbor> = {}): Neighbor {
 }
 
 describe('実績の定義', () => {
-  it('29 個あり、id は重複しない', () => {
-    expect(ACHIEVEMENTS.length).toBe(29);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(29);
+  it('33 個あり、id は重複しない', () => {
+    expect(ACHIEVEMENTS.length).toBe(33);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(33);
     expect(listAchievements()).toBe(ACHIEVEMENTS);
     expect(getAchievementDef('mammoth')?.name).toBe('マンモスの狩人');
   });
@@ -33,6 +33,17 @@ describe('実績の定義', () => {
 });
 
 describe('checkAchievements', () => {
+  it('行事 8 回・寒さへの工夫 5 段・図鑑の埋まり具合', () => {
+    const s = newGame(1);
+    const rite = (count: number) => ({ id: 'budding', heldWeek: 0, until: 6, count });
+    expect(has({ ...s, rite: rite(7) }, 'festival')).toBe(false);
+    expect(has({ ...s, rite: rite(8) }, 'festival')).toBe(true);
+    expect(has({ ...s, warmth: 5 }, 'warmth_five')).toBe(true);
+    expect(checkAchievements(s, 49)).toEqual([]);
+    expect(checkAchievements(s, 50)).toEqual(['codex_half']);
+    expect(checkAchievements(s, 100)).toEqual(['codex_half', 'codex_all']);
+  });
+
   it('冬を越えた数（48 週で 1 回、144 週で 3 回）', () => {
     const s = newGame(1);
     expect(has({ ...s, week: 47 }, 'first_winter')).toBe(false);

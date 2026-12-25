@@ -278,7 +278,9 @@ export function giveGift(state: GameState, id: TribeId): TurnResult {
   s.materials[def.likes] -= T.gift.materials;
   n.relation = clampRelation(n.relation + T.gift.relationGain);
   n.lastGiftWeek = s.week;
-  return { state: s, log: [{ tone: 'good', text: `${def.name}に${getMaterialDef(def.likes).name}を贈った。とても喜んでくれた！（仲 +${T.gift.relationGain}）` }] };
+  const log: LogEntry[] = [{ tone: 'good', text: `${def.name}に${getMaterialDef(def.likes).name}を贈った。とても喜んでくれた！（仲 +${T.gift.relationGain}）` }];
+  addQuestProgress(s, 'gift', 1, log);
+  return { state: s, log };
 }
 
 export function getPactAction(state: GameState, n: Neighbor): TribeAction {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collectCodex, getCodexView, getRunsView, mergeCodex, toRunRecord } from './codex';
+import { collectCodex, getCodexView, newCodexNames, getRunsView, mergeCodex, toRunRecord } from './codex';
 import { newGame } from './index';
 
 describe('図鑑', () => {
@@ -19,6 +19,13 @@ describe('図鑑', () => {
     const a = mergeCodex({}, { animal: ['deer', 'deer', 'nope'] });
     expect(a).toEqual({ animal: ['deer'] });
     expect(mergeCodex(a, { animal: ['deer'] })).toBe(a);
+  });
+
+  it('新しく載ったものの名前を出す（できごとは除く）', () => {
+    const before = { animal: ['deer'] };
+    const after = mergeCodex(before, { animal: ['rabbit'], story: ['honey'] });
+    expect(newCodexNames(before, after)).toEqual(['ウサギ']);
+    expect(newCodexNames(after, after)).toEqual([]);
   });
 
   it('全部そろうまで 100% にならない', () => {

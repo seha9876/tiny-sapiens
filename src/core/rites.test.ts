@@ -33,4 +33,13 @@ describe('季節の行事', () => {
     const rich = { ...s, food: 100 };
     expect(holdRite(rich, 'harvest').state).toBe(rich);
   });
+
+  it('「行事を開く」願いがかなう', () => {
+    const s = { ...newGame(1), food: 100 };
+    s.quest = { id: 'hold_rite', target: 1, progress: 0, deadline: 12, baseline: 0, done: false };
+    const r = holdRite(s, 'budding');
+    expect(r.state.quest!.done).toBe(true);
+    expect(r.state.rite!.count).toBe(1);
+    expect(r.log.length).toBeGreaterThan(1);
+  });
 });

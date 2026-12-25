@@ -111,7 +111,7 @@ export { getQuestView, type QuestView } from './quests';
 export { getLegendDef, getLegendView, setHuntTarget, type LegendView } from './legends';
 
 /** 部族の起源（SPEC §19） */
-export { collectCodex, mergeCodex, getCodexView, toRunRecord, getRunsView, CODEX_CATEGORIES, type Codex, type CodexCategory, type CodexView, type RunRecord } from './codex';
+export { collectCodex, mergeCodex, getCodexView, newCodexNames, toRunRecord, getRunsView, CODEX_CATEGORIES, type Codex, type CodexCategory, type CodexView, type RunRecord } from './codex';
 export { getOriginDef, listOrigins, type OriginView } from './origins';
 export { getTrialDefs, listTrials, trialScore, trialsUnlocked } from './trials';
 

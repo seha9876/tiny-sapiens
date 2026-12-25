@@ -157,6 +157,10 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
+  | 'festival'
+  | 'warmth_five'
+  | 'codex_half'
+  | 'codex_all'
   | 'win_alliance'
   | 'epilogue_ten'
   | 'trial_one'
@@ -287,7 +291,7 @@ export interface GameState {
   /** 寒さへの工夫の段数（SPEC §25） */
   warmth?: number;
   /** 最後に開いた行事（SPEC §26）。until の週より前なら効いている */
-  rite?: { id: string; heldWeek: number; until: number };
+  rite?: { id: string; heldWeek: number; until: number; count: number };
   stats: GameStats;
   /** 前ターンの割り振り（UI の初期値に使う） */
   lastAssignments: Assignments;
@@ -705,7 +709,10 @@ export type QuestMetric =
   | 'scout'
   | 'population'
   | 'stock'
-  | 'survive';
+  | 'survive'
+  | 'rite'
+  | 'gift'
+  | 'hide';
 
 export interface QuestReward {
   food?: number;

@@ -66,6 +66,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     ? crewPower(s, a, 'gather') * BALANCE.materials.herbPerPerson * currentSeason(s).gather *
       getModifier(s, 'herbGather') * (s.migrating ? BALANCE.migration.yieldMult : 1)
     : 0;
+  const hideBefore = s.materials.hide;
   s.materials.herb += herbGain + getBonus(s, 'herbPerWeek');
   const herbText = herbGain >= BALANCE.materials.herbLogMin ? `・薬草 +${fmt(herbGain)}` : '';
   if (heads.gather > 0) log.push({ tone: 'good', text: `採集で食料 +${fmt(prod.gather)}${herbText}`, scene: 'gather', crew: heads.gather, prelude: `${heads.gather}人で木の実や草をさがしている…` });
@@ -175,6 +176,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   addQuestProgress(s, 'tools', heads.craft > 0 ? craft.tools : 0, log);
   addQuestProgress(s, 'wisdom', wisdomGain + (heads.craft > 0 ? craft.wisdom : 0), log);
   addQuestProgress(s, 'herb', herbGain + getBonus(s, 'herbPerWeek'), log);
+  addQuestProgress(s, 'hide', s.materials.hide - hideBefore, log);
   addQuestProgress(s, 'scout', heads.scout > 0 ? scoutGain : 0, log);
 
   // 4. 道具の摩耗

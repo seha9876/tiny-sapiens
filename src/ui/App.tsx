@@ -1,7 +1,7 @@
 import { useEffect } from 'preact/hooks';
 import { getCalendar } from '../core';
 import { pickAmbience, setAmbience } from './audio/ambience';
-import { AchievementToast } from './components/AchievementToast';
+import { ToastHost } from './components/ToastHost';
 import { HelpSheet } from './components/HelpSheet';
 import { SettingsSheet } from './components/SettingsSheet';
 import { EndScreen } from './screens/EndScreen';
@@ -26,7 +26,7 @@ export function App() {
       {current === 'title' ? <TitleScreen /> : current === 'game' ? <GameScreen /> : <EndScreen />}
       <SettingsSheet />
       <HelpSheet />
-      <AchievementToast />
+      <ToastHost />
     </div>
   );
 }

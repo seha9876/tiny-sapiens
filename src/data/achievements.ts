@@ -35,6 +35,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'lightning', name: 'ひらめきの民', description: '90 週より前に勝った。' },
   { id: 'last_two_win', name: 'ふたりからはじまる', description: '「さいごのふたり」で勝った。' },
   { id: 'epilogue_ten', name: '十年の火', description: '勝ったあとも見守りつづけ、10 年目を越えた。' },
+  { id: 'festival', name: '祭りの民', description: '1 つの部族で、季節の行事を 8 回開いた。' },
+  { id: 'warmth_five', name: '氷とくらす', description: '寒さへの工夫を 5 段重ねた。' },
+  { id: 'codex_half', name: '見聞きの半ば', description: '図鑑の半分を見つけた。' },
+  { id: 'codex_all', name: 'すべてを見た部族', description: '図鑑をすべて見つけた。' },
   { id: 'trial_one', name: '試練をこえて', description: '試練を 1 つ以上重ねて勝った。' },
   { id: 'trial_all', name: '氷河の伝説', description: '試練をすべて重ねて勝った。' },
 ];

@@ -70,6 +70,13 @@ export function mergeCodex(codex: Codex, found: Codex): Codex {
   return next;
 }
 
+/** before から after までに増えたものの名前。できごとは数が多いので含めない */
+export function newCodexNames(before: Codex, after: Codex): string[] {
+  return CODEX_CATEGORIES.filter((c) => c !== 'story').flatMap((c) =>
+    TABLE[c].entries.filter((e) => after[c]?.includes(e.id) && !before[c]?.includes(e.id)).map((e) => e.name),
+  );
+}
+
 export interface CodexView {
   found: number;
   total: number;

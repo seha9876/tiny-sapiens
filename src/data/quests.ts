@@ -12,6 +12,9 @@ export const QUESTS: QuestDef[] = [
   { id: 'trade_once', title: 'よそとのつきあい', text: '近くの部族と {n} 回交易する', metric: 'trade', base: 1, weight: 10, condition: { tribe: { minRelation: 0 } }, reward: { wisdom: 5 } },
   { id: 'look_far', title: '山のむこう', text: '偵察を {n} 進める', metric: 'scout', base: 60, weight: 5, condition: { minWeek: 12 }, reward: { wisdom: 5, food: 6 } },
   { id: 'grow', title: 'にぎやかな野営地', text: '人口を {n} 人にする', metric: 'population', base: 2, perMember: 1, weight: 8, condition: { seasons: ['spring', 'summer', 'autumn'] }, reward: { food: 15, health: 5 } },
+  { id: 'hold_rite', title: 'にぎやかな夜', text: '季節の行事を {n} 回開く', metric: 'rite', base: 1, weight: 7, condition: { minWeek: 12 }, reward: { wisdom: 4, health: 5 } },
+  { id: 'give_gift', title: '心をこめて', text: '近くの部族に {n} 回贈り物をする', metric: 'gift', base: 1, weight: 8, condition: { minWeek: 12, tribe: { minRelation: 0 } }, reward: { wisdom: 4, food: 10 } },
+  { id: 'warm_hides', title: 'あたたかい毛皮', text: '狩りで、毛皮を {n} 手に入れる', metric: 'hide', base: 6, weight: 7, condition: { seasons: ['summer', 'autumn'] }, reward: { wisdom: 4, tools: 2 } },
   { id: 'winter_store', title: '冬じたく', text: '食料を {n} たくわえる', metric: 'stock', base: 30, perMember: 6, weight: 24, condition: { seasons: ['autumn'] }, reward: { materials: { hide: 3 }, wisdom: 3 } },
   { id: 'all_alive', title: 'みんなで春へ', text: '春まで、誰も欠けない', metric: 'survive', base: 1, weight: 30, condition: { seasons: ['winter'] }, reward: { wisdom: 8, health: 10 } },
 ];

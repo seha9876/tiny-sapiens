@@ -221,3 +221,7 @@ body, .app { overflow-x: clip; }
 .rite-list .choice { padding: 8px 10px; }
 .rite-active { margin: 0 0 8px; padding: 6px 12px; border-radius: 12px; background: #fff0c2; font-size: 0.88rem; font-weight: 700; }
 .rite-cost { display: block; margin-top: 6px; color: var(--ink-soft); font-weight: 700; text-align: center; }
+
+/* 図鑑の知らせ */
+.toast-codex { background: #eef6ff; border-color: #7fa8d0; }
+.toast-codex .toast-text small { color: #33597f; }

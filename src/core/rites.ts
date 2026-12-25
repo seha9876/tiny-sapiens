@@ -3,7 +3,8 @@ import { BALANCE } from '../data/balance';
 import { RITES } from '../data/rites';
 import { getCalendar } from './calendar';
 import { record } from './chronicle';
-import type { GameState, RiteDef, TurnResult } from './types';
+import { addQuestProgress } from './quests';
+import type { GameState, LogEntry, RiteDef, TurnResult } from './types';
 
 /** 季節の通し番号 */
 const period = (week: number) => Math.floor(week / BALANCE.calendar.weeksPerSeason);
@@ -54,10 +55,9 @@ export function holdRite(state: GameState, id: string): TurnResult {
   if (!def || !view.ok) return { state, log: [] };
   const s = structuredClone(state);
   s.food -= view.cost;
-  s.rite = { id, heldWeek: s.week, until: s.week + BALANCE.rite.weeks };
+  s.rite = { id, heldWeek: s.week, until: s.week + BALANCE.rite.weeks, count: (state.rite?.count ?? 0) + 1 };
+  const log: LogEntry[] = [{ tone: 'good', text: `「${def.name}」を開いた！（食料 -${view.cost}）${def.description}（${BALANCE.rite.weeks} 週のあいだ、${def.effect}）` }];
   record(s, 'event', `「${def.name}」を開いた。`);
-  return {
-    state: s,
-    log: [{ tone: 'good', text: `「${def.name}」を開いた！（食料 -${view.cost}）${def.description}（${BALANCE.rite.weeks} 週のあいだ、${def.effect}）` }],
-  };
+  addQuestProgress(s, 'rite', 1, log);
+  return { state: s, log };
 }

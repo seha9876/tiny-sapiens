@@ -16,11 +16,13 @@ import {
   type TurnDelta,
   checkAchievements,
   collectCodex,
+  getAchievementDef,
+  getCodexView,
+  newCodexNames,
   toRunRecord,
   clampAssignments,
   computeScore,
   seedFromText,
-  type AchievementId,
   type Difficulty,
   isAwaitingChoice,
   migrate,
@@ -87,8 +89,13 @@ setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume }
 export const saveExists = signal(loadGame() !== null);
 /** セーブとは別に残す記録（解除した実績・難易度ごとの最高点） */
 export const meta = signal<Meta>(loadMeta());
-/** 解除したばかりで、まだトーストに出していない実績（先頭から順に出す） */
-export const achievementToasts = signal<AchievementId[]>([]);
+export interface Toast {
+  key: string;
+  kind: 'achievement' | 'codex';
+  text: string;
+}
+/** 解除した実績と、図鑑に載ったものの知らせ（先頭から順に出す） */
+export const toasts = signal<Toast[]>([]);
 /** 実績シート（タイトル画面）を開いているか */
 export const achievementsSheetOpen = signal(false);
 /** 図鑑・歴代の部族のシート（タイトル画面）を開いているか */
@@ -136,10 +143,15 @@ function showOrFinish(log: LogEntry[]) {
 
 /** 状態が変わったあと: 実績を判定して meta に足し、ゲームが終わったら最高点を更新する */
 function trackProgress(prev: GameState | null, state: GameState) {
-  const unlocked = unlockAchievements(meta.value, checkAchievements(state), Date.now());
-  meta.value = unlocked.meta;
-  if (unlocked.added.length > 0) achievementToasts.value = [...achievementToasts.value, ...unlocked.added];
+  const before = meta.value.codex;
   meta.value = recordCodex(meta.value, collectCodex(state));
+  const unlocked = unlockAchievements(meta.value, checkAchievements(state, getCodexView(meta.value.codex).percent), Date.now());
+  meta.value = unlocked.meta;
+  const added: Toast[] = unlocked.added.map((id) => ({ key: id, kind: 'achievement', text: getAchievementDef(id)?.name ?? id }));
+  // 始めたばかりの土地などは知らせない
+  const names = prev ? newCodexNames(before, meta.value.codex) : [];
+  if (names.length > 0) added.push({ key: `codex-${names.join()}`, kind: 'codex', text: names.length > 1 ? `${names[0]} ほか ${names.length - 1} 件` : names[0]! });
+  if (added.length > 0) toasts.value = [...toasts.value, ...added];
   // 勝ったあとの物語では、得点や歴代の記録を残さない（勝ったときに残してある）
   if (state.status !== 'playing' && prev?.status === 'playing' && !inEpilogue(state)) {
     meta.value = recordRun(meta.value, toRunRecord(state, Date.now()));
@@ -151,8 +163,8 @@ function trackProgress(prev: GameState | null, state: GameState) {
 }
 
 /** 先頭のトーストを消す */
-export function dismissAchievementToast() {
-  achievementToasts.value = achievementToasts.value.slice(1);
+export function dismissToast() {
+  toasts.value = toasts.value.slice(1);
 }
 
 /** 文字をクリップボードへ写す。できなかったら false（何も起こさない） */
@@ -395,7 +407,7 @@ export function reloadAll() {
   meta.value = loadMeta();
   settings.value = loadSettings();
   setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
-  achievementToasts.value = [];
+  toasts.value = [];
   saveExists.value = loadGame() !== null;
   game.value = null;
   pendingLog.value = [];
@@ -410,7 +422,7 @@ export function deleteAllData() {
   meta.value = loadMeta();
   settings.value = loadSettings();
   setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
-  achievementToasts.value = [];
+  toasts.value = [];
   saveExists.value = false;
   game.value = null;
   pendingLog.value = [];

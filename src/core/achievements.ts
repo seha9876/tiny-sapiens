@@ -20,8 +20,8 @@ export function wintersSurvived(state: Pick<GameState, 'week' | 'status' | 'memb
   return state.status === 'lost' && state.members.length === 0 && state.week % year === 0 ? Math.max(0, n - 1) : n;
 }
 
-/** いまの state で満たしている実績すべて（解除済みかどうかは見ない） */
-export function checkAchievements(state: GameState): AchievementId[] {
+/** いまの state で満たしている実績すべて（解除済みかどうかは見ない）。codexPercent は遊びをまたいだ図鑑の埋まり具合 */
+export function checkAchievements(state: GameState, codexPercent = 0): AchievementId[] {
   const k = state.stats.kills;
   const st = state.stats;
   const won = state.status === 'won';
@@ -54,6 +54,10 @@ export function checkAchievements(state: GameState): AchievementId[] {
     lightning: won && state.week < 90,
     last_two_win: won && state.origin === 'last_two',
     epilogue_ten: state.epilogueFrom !== undefined && winters >= 10,
+    festival: (state.rite?.count ?? 0) >= 8,
+    warmth_five: (state.warmth ?? 0) >= 5,
+    codex_half: codexPercent >= 50,
+    codex_all: codexPercent >= 100,
     trial_one: won && state.trials.length >= 1,
     trial_all: won && state.trials.length >= TRIALS.length,
   };
