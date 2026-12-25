@@ -10,19 +10,13 @@ export function QuestStrip() {
   if (!q) return null;
   return (
     <div class={`quest-strip${q.done ? ' quest-done' : q.failed ? ' quest-failed' : ''}`} aria-label="季節の願い">
-      <Sprite id="icon.quest" size={26} />
+      <Sprite id="icon.quest" size={22} />
       <div class="quest-body">
         <div class="quest-line">
-          <b>{q.text}</b>
-          <span>{q.done ? 'かなった！' : q.failed ? 'かなわず…' : q.countable ? `${q.progress}/${q.target}` : `あと${q.weeksLeft}週`}</span>
+          <b>{q.text}{q.done || q.failed ? null : <small>{q.reward}</small>}</b>
+          <span>{q.done ? 'かなった！' : q.failed ? 'かなわず…' : q.countable ? `${q.progress}/${q.target}・残${q.weeksLeft}週` : `あと${q.weeksLeft}週`}</span>
         </div>
         {q.countable ? <div class="quest-bar"><i style={{ width: `${q.percent}%` }} /></div> : null}
-        {q.done || q.failed ? null : (
-          <small>
-            ほうび {q.reward}
-            {q.countable ? `・あと${q.weeksLeft}週` : ''}
-          </small>
-        )}
       </div>
     </div>
   );

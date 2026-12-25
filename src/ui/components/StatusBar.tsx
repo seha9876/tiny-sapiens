@@ -34,13 +34,6 @@ export function StatusBar() {
           </button>
         </div>
       </div>
-      <button type="button" class="status-region" onClick={() => (regionSheet.value = 'here')}>
-        <Sprite id="icon.migrate" size={18} />
-        <span class="region-name">{region.name}</span>
-        <span class={`danger-badge danger-${region.danger}`}>{region.dangerLabel}</span>
-        <span class="region-rich-short">実り {region.richnessLabel}</span>
-        <span class="region-more">くわしく ›</span>
-      </button>
       <div class="status-stats">
         <div class="stat">
           <Sprite id="icon.population" size={20} />
@@ -64,20 +57,24 @@ export function StatusBar() {
           </span>
         </div>
       </div>
-      <div class="status-materials" aria-label="素材">
+      <div class="status-materials">
+        <button type="button" class="status-region" onClick={() => (regionSheet.value = 'here')} aria-label={`${region.name}（${region.dangerLabel}・実り ${region.richnessLabel}）くわしく見る`}>
+          <span class="region-name">{region.name}</span>
+          <span class={`danger-badge danger-${region.danger}`}>{region.dangerLabel}</span>
+        </button>
         {MATERIAL_IDS.map((id) => (
-          <span class="material" key={id} title={getMaterialDef(id).description}>
+          <span class="material" key={id} role="img" aria-label={`${getMaterialDef(id).name} ${Math.floor(s.materials[id])}`} title={`${getMaterialDef(id).name}: ${getMaterialDef(id).description}`}>
             <Sprite id={`icon.material.${id}`} size={18} />
-            <span class={s.neighbors.length > 0 ? 'material-name' : ''}>{getMaterialDef(id).name}</span> {Math.floor(s.materials[id])}
+{Math.floor(s.materials[id])}
           </span>
         ))}
         <span class="status-links">
           <button type="button" class="chronicle-btn" onClick={() => (chronicleSheetOpen.value = true)} aria-label="年代記を開く">
-            <Sprite id="icon.chronicle" size={18} /> 年代記
+            <Sprite id="icon.chronicle" size={20} />
           </button>
           {s.neighbors.length > 0 ? (
             <button type="button" class="chronicle-btn" onClick={() => (tribesSheetOpen.value = true)} aria-label="近くの部族を開く">
-              <Sprite id="icon.tribe" size={18} /> 部族
+              <Sprite id="icon.tribe" size={20} /> 部族
             </button>
           ) : null}
         </span>

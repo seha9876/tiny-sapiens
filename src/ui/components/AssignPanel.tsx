@@ -93,7 +93,7 @@ function SpearButton({ v, disabled }: { v: SpearView; disabled: boolean }) {
 
 function scoutNote(s: GameState): string {
   if (s.migrationOptions.length > 0) return '移住先の候補が見つかった！';
-  return `偵察 ${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}`;
+  return `${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}`;
 }
 
 /** ネームドの今の仕事をまとめた 1 行。押すと NamedSheet で仕事を変える */
@@ -139,9 +139,10 @@ export function AssignPanel() {
   const legend = getLegendView(s, clamped);
   const spear = getSpearView(s, clamped);
   const opportunity = getOpportunityView(s, clamped);
+  const waiting = isAwaitingChoice(s);
+  const canThrow = !waiting && spear !== null && spear.weeksLeft === 0;
   const canInvent = getInventionTree(s).some((t) => t.inventions.some((i) => i.status === 'ready'));
   const canBuild = getCampView(s).canBuildAny;
-  const waiting = isAwaitingChoice(s);
   const advice = waiting ? null : getAdvice(s, d);
 
   return (
@@ -169,28 +170,36 @@ export function AssignPanel() {
           const n = d[id] ?? 0;
           return (
             <li class="assign-row" key={c.id}>
-              <Sprite id={`icon.cmd.${c.id}`} size={36} />
+              {c.id === 'hunt' && canThrow ? (
+                <button type="button" class="spear-quick" onClick={() => (spearOpen.value = true)} aria-label="槍を投げる">
+                  <Sprite id="icon.cmd.hunt" size={26} />
+                  <small>投げる</small>
+                </button>
+              ) : <Sprite id={`icon.cmd.${c.id}`} size={36} />}
               <div class="assign-name">
                 <span>
                   {c.name}
                   {namedCounts[id] > 0 ? <em class="named-plus">＋ネームド {namedCounts[id]}人</em> : null}
                   {c.id === 'scout' ? <em class="scout-note">{scoutNote(s)}</em> : null}
                 </span>
-                {preview[id] ? <small class="work-preview">{preview[id]}</small> : c.id === 'hunt' && !legend?.targeted ? null : <small>{c.description}</small>}
-                {c.id === 'hunt' && !legend?.targeted ? <HuntInfo h={hunt} /> : null}
+                {preview[id] ? <small class="work-preview">{preview[id]}</small> : c.id === 'hunt' ? null : <small>{c.description}</small>}
+                {c.id === 'hunt' ? <small>{legend?.targeted ? `「${legend.name}」に挑む` : `${hunt.animal.name}${hunt.hunters > 0 ? ` 成功率 ${hunt.successPercent}%` : `（${hunt.needed}人以上で）`}`}</small> : null}
               </div>
               <div class="stepper">
                 <StepButton label={`${c.name}を減らす`} text="−" disabled={n <= 0} onStep={() => setAssignment(id, n - 1)} />
                 <span class="step-count">{n}</span>
                 <StepButton label={`${c.name}を増やす`} text="＋" disabled={remaining <= 0} onStep={() => setAssignment(id, n + 1)} />
               </div>
-              {c.id === 'hunt' && hunt.hunters > 0 ? <StancePicker s={s} /> : null}
-              {c.id === 'hunt' && spear ? <SpearButton v={spear} disabled={waiting} /> : null}
-              {c.id === 'hunt' && legend ? <LegendInfo g={legend} /> : null}
             </li>
           );
         })}
       </ul>
+      <section class="hunt-card" aria-label="今週の狩り">
+        {legend?.targeted ? null : <HuntInfo h={hunt} />}
+        {hunt.hunters > 0 ? <StancePicker s={s} /> : null}
+        {spear ? <SpearButton v={spear} disabled={waiting} /> : null}
+        {legend ? <LegendInfo g={legend} /> : null}
+      </section>
       <div class="assign-footer">
         <div class="sub-actions">
           <button type="button" class="btn btn-tool" onClick={() => (inventionSheetOpen.value = true)}>
