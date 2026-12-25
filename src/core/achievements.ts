@@ -3,6 +3,7 @@ import { ACHIEVEMENTS, type AchievementDef } from '../data/achievements';
 import { BALANCE } from '../data/balance';
 import { TRIALS } from '../data/trials';
 import { getActiveBonds } from './blessings';
+import { getScenarioView } from './scenarios';
 import type { AchievementId, GameState } from './types';
 
 export function listAchievements(): AchievementDef[] {
@@ -24,8 +25,10 @@ export function wintersSurvived(state: Pick<GameState, 'week' | 'status' | 'memb
 export function checkAchievements(state: GameState, codexPercent = 0): AchievementId[] {
   const k = state.stats.kills;
   const st = state.stats;
-  const won = state.status === 'won';
-  const winters = wintersSurvived(state);
+  // シナリオは、はじまりが違うので、勝ち方と越えた冬の数の実績には数えない
+  const scenario = getScenarioView(state);
+  const won = state.status === 'won' && !scenario;
+  const winters = scenario ? 0 : wintersSurvived(state);
   const rules: Record<AchievementId, boolean> = {
     first_winter: winters >= 1,
     three_winters: winters >= 3,
@@ -33,7 +36,7 @@ export function checkAchievements(state: GameState, codexPercent = 0): Achieveme
     mammoth: (k.mammoth ?? 0) >= 1,
     mammoth10: (k.mammoth ?? 0) >= 10,
     tiger: (k.tiger ?? 0) >= 1,
-    big_family: st.peakPopulation >= 20,
+    big_family: !scenario && st.peakPopulation >= 20,
     master: st.maxSkillLevel >= BALANCE.named.levelExp.length,
     partners: st.partnerships >= 1,
     heir: st.inheritances >= 1,
@@ -58,6 +61,8 @@ export function checkAchievements(state: GameState, codexPercent = 0): Achieveme
     warmth_five: (state.warmth ?? 0) >= 5,
     codex_half: codexPercent >= 50,
     codex_all: codexPercent >= 100,
+    scenario_one: !!scenario && state.status === 'won',
+    scenario_star: !!scenario && state.status === 'won' && scenario.stars === 3,
     cave_deep: (st.deepestCave ?? 0) >= BALANCE.cave.maxDepth,
     bonded: getActiveBonds(state).length >= 2,
     opportunist: (st.opportunities ?? 0) >= 12,

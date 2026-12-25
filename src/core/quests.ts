@@ -26,6 +26,8 @@ export function rewardText(r: QuestReward): string {
 
 /** 新しい季節の願いを選ぶ。前の季節と同じものは続けて選ばない（state は呼び出し側が所有するコピー） */
 export function startQuest(state: GameState, rng: Rng, log: LogEntry[]): void {
+  // シナリオの目標だけに集中できるよう、願いは出さない
+  if (state.scenario) return;
   const prev = state.quest?.id;
   const heads = headcounts(state, clampAssignments(state, state.lastAssignments));
   const pool = QUESTS.filter((q) => q.id !== prev && meetsCondition(state, q.condition, heads));

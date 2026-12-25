@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { META_KEY, emptyMeta, loadMeta, recordBest, recordCodex, recordDaily, recordRun, saveMeta, MAX_RUNS, unlockAchievements } from './meta';
+import { META_KEY, emptyMeta, loadMeta, recordBest, recordCodex, recordDaily, recordRun, recordScenario, saveMeta, MAX_RUNS, unlockAchievements } from './meta';
 import { clearAllData, saveGame } from './save';
 import { newGame, toRunRecord } from '../core';
 
@@ -26,7 +26,7 @@ describe('meta', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('何もなければ空の meta', () => {
-    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {}, daily: {}, codex: {}, runs: [] });
+    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {}, daily: {}, codex: {}, runs: [], scenarios: {} });
   });
 
   it('書いて読み込める（キーは tiny-sapiens/meta）', () => {
@@ -53,7 +53,7 @@ describe('meta', () => {
       META_KEY,
       JSON.stringify({ version: 1, achievements: { mammoth: 5, nope: 1, tiger: 'x' }, best: { easy: 10, normal: 'a', extra: 3 } }),
     );
-    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 }, daily: {}, codex: {}, runs: [] });
+    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 }, daily: {}, codex: {}, runs: [], scenarios: {} });
   });
 
   it('localStorage が使えなくても落ちない', () => {
@@ -155,5 +155,13 @@ describe('meta', () => {
     expect(storage.map.has(META_KEY)).toBe(false);
     expect(loadMeta()).toEqual(emptyMeta());
     expect(storage.map.get('other/x')).toBe('1');
+  });
+});
+
+describe('シナリオの ★', () => {
+  it('良くなったときだけ残し、知らない id やおかしな値は捨てる', () => {
+    const a = recordScenario(emptyMeta(), 'horn_king', 2);
+    expect(recordScenario(a, 'horn_king', 1)).toBe(a);
+    expect(recordScenario(a, 'horn_king', 3).scenarios).toEqual({ horn_king: 3 });
   });
 });

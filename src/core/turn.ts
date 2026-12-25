@@ -18,6 +18,7 @@ import { getBonus, getModifier } from './modifiers';
 import { assignParents, elderWisdom, fatigueMult, gainExp, promoteNamed, riskMult, updatePartners } from './named';
 import { addMember, getAgeStage, isGrieving, lifespanDeathChance } from './population';
 import { chance, createRng, float, weightedPick } from './rng';
+import { checkScenario } from './scenarios';
 import { closeCave } from './caves';
 import { rollOpportunity, settleOpportunity } from './opportunities';
 import { maybeMeetTribe, settleRelations } from './tribes';
@@ -348,6 +349,8 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     s.pendingEvent = null;
     log.push({ tone: 'bad', text: '部族の最後のひとりがいなくなった…。', scene: 'death' });
   }
+
+  checkScenario(s, log);
 
   s.rngState = rng.state;
   return { state: s, log };

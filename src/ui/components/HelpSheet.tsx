@@ -32,6 +32,7 @@ const GROUPS: { title: string; pages: Page[] }[] = [
   ] },
   { title: '外の世界と、次の物語', pages: [
     { icon: 'icon.population', title: '近くの部族', text: '偵察や移住で出会います。好きな素材を贈ると仲が深まり、親友になると盟約を結べます。盟約の力はずっと続き、移住しても離れません。' },
+    { icon: 'icon.quest', title: 'シナリオ', text: 'タイトル画面から、短い物語に挑めます。いつも同じはじまりで、早さや犠牲の少なさで ★ がつきます。' },
     { icon: 'icon.chronicle', title: '形見', text: '物語が終わると、くらしぶりに合った形見を 1 つ残せます。勝っても負けても、次の部族の助けになります。' },
   ] },
 ];

@@ -1,8 +1,9 @@
 import { useState } from 'preact/hooks';
-import { getDailySetup, trialsUnlocked, type TrialId, getCodexView, getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
+import { getDailySetup, trialsUnlocked, type TrialId, getCodexView, getDifficultyDef, listAchievements, listDifficulties, listOrigins, listScenarios, type Difficulty, type OriginId } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { CodexSheet } from '../components/CodexSheet';
+import { ScenarioSheet } from '../components/ScenarioSheet';
 import { RunsSheet } from '../components/RunsSheet';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { KeepsakeToggle } from '../components/KeepsakeView';
@@ -20,6 +21,7 @@ import {
   newGame,
   saveExists,
   settingsSheetOpen,
+  scenarioSheetOpen,
   todayKey,
 } from '../store';
 
@@ -40,6 +42,7 @@ export function TitleScreen() {
   const origin = origins.find((o) => o.id === originId)?.unlocked ? originId : 'wanderers';
   const canTrial = trialsUnlocked(achievements);
   const trials = canTrial ? trialIds : [];
+  const scenarios = listScenarios(meta.value.scenarios);
   const today = todayKey();
   const todayBest = meta.value.daily[today];
   const start = (mode: 'new' | 'daily') => (mode === 'daily' ? newDailyGame() : newGame(difficulty, seedText, origin, trials));
@@ -123,6 +126,16 @@ export function TitleScreen() {
           </span>
         </button>
       </div>
+      <button type="button" class="btn btn-daily btn-scenario" onClick={() => (scenarioSheetOpen.value = true)}>
+        <Sprite id="icon.quest" size={32} />
+        <span class="daily-text">
+          <span class="daily-head">
+            <b>シナリオ</b>
+            <span>★ {scenarios.reduce((t, x) => t + x.best, 0)} / {scenarios.length * 3}</span>
+          </span>
+          <small>10〜30 分で終わる、短い物語。★3 をめざそう</small>
+        </span>
+      </button>
       <button type="button" class="btn btn-achievements" onClick={() => (achievementsSheetOpen.value = true)}>
         <Sprite id="icon.trophy" size={22} /> 実績 {unlockedCount} / {listAchievements().length}
       </button>
@@ -143,6 +156,7 @@ export function TitleScreen() {
       <AchievementsSheet />
       <CodexSheet />
       <RunsSheet />
+      <ScenarioSheet />
       {confirming ? (
         <ConfirmDialog
           message="いまのセーブデータは消えます。はじめからにしますか？"

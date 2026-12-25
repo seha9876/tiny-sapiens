@@ -438,3 +438,19 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
 @media (prefers-reduced-motion: reduce) { .tale p { animation: none; } }
 .tale p { text-wrap: balance; }
 .rite-warning { color: var(--bad); }
+
+/* シナリオ */
+.btn-scenario { margin-top: 8px; }
+.scenario-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.scenario-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.scenario-item > svg { flex: none; }
+.scenario-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: 1.4; }
+.scenario-text small { color: var(--ink-soft); font-size: 0.76rem; }
+.scenario-text em { font-style: normal; font-weight: 800; font-size: 0.86rem; color: var(--good); }
+.scenario-head { display: flex; justify-content: space-between; }
+.stars i { font-style: normal; color: #d8cbb0; }
+.stars i.on { color: #d98e16; }
+.scenario-stars { font-size: 3rem; line-height: 1.2; }
+.scenario-rules { list-style: none; margin: 0 0 14px; padding: 0; font-weight: 700; color: var(--ink-soft); }
+.scenario-rules li.on { color: var(--good); }
+.scenario-now { font-style: normal; color: #a86a08; }

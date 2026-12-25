@@ -20,6 +20,7 @@ import { historyWithNow } from '../../core/report';
 import { Sprite } from '../art/Sprite';
 import { ChronicleList } from '../components/ChronicleList';
 import { KeepsakePicker } from '../components/KeepsakeView';
+import { ScenarioEnd } from './ScenarioEnd';
 import { HistoryChart } from '../components/HistoryChart';
 import { Mural } from '../components/Mural';
 import { ShareBox } from '../components/ShareBox';
@@ -75,6 +76,7 @@ export function EndScreen() {
   const [copied, setCopied] = useState(false);
   const s = game.value;
   if (!s) return null;
+  if (s.scenario) return <ScenarioEnd s={s} />;
   const won = s.status === 'won';
   const info = won ? getVictoryInfo(s.victory ?? 'agriculture') : null;
   const epilogue = getEpilogueView(s);

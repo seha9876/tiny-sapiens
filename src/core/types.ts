@@ -160,6 +160,8 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
   | 'cave_deep'
+  | 'scenario_one'
+  | 'scenario_star'
   | 'bonded'
   | 'opportunist'
   | 'spear_perfect'
@@ -309,6 +311,8 @@ export interface GameState {
   /** 今週の好機（SPEC §29）。week が今週のときだけ有効 */
   opportunity?: { id: string; week: number };
   /** 最後の槍投げ（SPEC §28）。hits はその週の狩りにだけ効く。perfects は全部当てた回数 */
+  /** 遊んでいるシナリオ（SPEC §34）。from から until の週まで */
+  scenario?: { id: string; from: number; until: number };
   /** 食事の量（SPEC §33）。なければ「ふつう」 */
   meal?: MealId;
   /** 木の実つみ（SPEC §32）。week につんだときの出来 */
@@ -778,6 +782,27 @@ export interface QuestReward {
 /** 略奪のとき、相手の近づき方と、こちらの迎え撃ち方（SPEC §4.4） */
 export type RaidApproach = 'charge' | 'sneak' | 'siege';
 export type RaidTactic = 'surround' | 'fire' | 'strike';
+
+/** シナリオのマスタ（SPEC §34） */
+export interface ScenarioDef {
+  id: string;
+  name: string;
+  story: string;
+  goalText: string;
+  goal: { metric: 'survive' | 'population' | 'inventions' | 'legend' | 'pacts'; target: number };
+  weeks: number;
+  /** ★3・★2 の上限（survive は亡くなった人数、ほかはかかった週） */
+  stars: [number, number];
+  seed: number;
+  difficulty: Difficulty;
+  startWeek: number;
+  setup: {
+    origin?: OriginId; food?: number; tools?: number; hide?: number; bone?: number; herb?: number;
+    /** 起源の人数に足す大人 */
+    adults?: number;
+    inventions?: InventionId[]; winterKind?: WinterKind; legend?: LegendId; legendHp?: number; neighbors?: TribeId[];
+  };
+}
 
 export type MealId = 'less' | 'normal' | 'plenty';
 

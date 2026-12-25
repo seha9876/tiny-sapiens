@@ -39,6 +39,8 @@ import {
   isAwaitingChoice,
   migrate,
   newGame as createGame,
+  newScenario as createScenario,
+  getScenarioView,
   research,
   resolveEvent,
   setNamedJob as setNamedJobCore,
@@ -63,7 +65,7 @@ import {
 } from '../core';
 import { loadSettings, saveSettings, type Settings } from '../persistence/settings';
 import { playSound, setSoundOptions, type SoundId } from './audio/sound';
-import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, setKeepsake, unlockAchievements, type Meta } from '../persistence/meta';
+import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, recordScenario, setKeepsake, unlockAchievements, type Meta } from '../persistence/meta';
 import { clearAllData, clearSave, loadGame, saveGame } from '../persistence/save';
 
 export type Screen = 'title' | 'game' | 'end';
@@ -167,6 +169,11 @@ function trackProgress(prev: GameState | null, state: GameState) {
   const names = prev ? newCodexNames(before, meta.value.codex) : [];
   if (names.length > 0) added.push({ key: `codex-${names.join()}`, kind: 'codex', text: names.length > 1 ? `${names[0]} ほか ${names.length - 1} 件` : names[0]! });
   if (added.length > 0) toasts.value = [...toasts.value, ...added];
+  const scenario = getScenarioView(state);
+  if (scenario) {
+    if (state.status === 'won') meta.value = recordScenario(meta.value, scenario.id, scenario.stars);
+    return;
+  }
   // 勝ったあとの物語では、得点や歴代の記録を残さない（勝ったときに残してある）
   if (state.status !== 'playing' && prev?.status === 'playing' && !inEpilogue(state)) {
     meta.value = recordRun(meta.value, toRunRecord(state, Date.now()));
@@ -222,6 +229,14 @@ export function doChooseKeepsake(id: string) {
 export function newGame(difficulty: Difficulty = 'normal', seedText = '', origin: OriginId = 'wanderers', trials: TrialId[] = []) {
   const seed = seedText.trim() === '' ? Date.now() % 2147483647 : seedFromText(seedText);
   start(createGame(seed, difficulty, { origin, trials, keepsake: useKeepsake.value ? meta.value.keepsake?.id : undefined }));
+}
+
+/** シナリオえらびを開いているか */
+export const scenarioSheetOpen = signal(false);
+
+export function newScenarioGame(id: string) {
+  scenarioSheetOpen.value = false;
+  start(createScenario(id));
 }
 
 /** 今日の日付（端末の時刻で YYYY-MM-DD） */

@@ -12,7 +12,7 @@ export function inEpilogue(state: Pick<GameState, 'epilogueFrom'>): boolean {
 }
 
 export function canContinue(state: GameState): boolean {
-  return state.status === 'won' && !inEpilogue(state);
+  return state.status === 'won' && !state.scenario && !inEpilogue(state);
 }
 
 /** 勝った部族で、つづきを始める。得点や歴代の記録は、勝ったときのまま変わらない */

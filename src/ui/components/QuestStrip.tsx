@@ -1,4 +1,4 @@
-import { getQuestView } from '../../core';
+import { getQuestView, getScenarioView } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { game } from '../store';
 
@@ -6,6 +6,20 @@ import { game } from '../store';
 export function QuestStrip() {
   const s = game.value;
   if (!s) return null;
+  const sc = getScenarioView(s);
+  if (sc) {
+    return (
+      <div class="quest-strip scenario-strip" aria-label="シナリオの目標">
+        <Sprite id="icon.quest" size={22} />
+        <div class="quest-body">
+          <div class="quest-line">
+            <b>{sc.goalText}</b>
+            <span>{sc.progress ? `${sc.progress}・` : ''}残{sc.weeksLeft}週 <i class="scenario-now">{'★'.repeat(sc.stars)}</i></span>
+          </div>
+        </div>
+      </div>
+    );
+  }
   const q = getQuestView(s);
   if (!q) return null;
   return (
