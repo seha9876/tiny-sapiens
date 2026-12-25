@@ -45,7 +45,7 @@ export const BALANCE = {
   /** 絆と悲しみ（SPEC §3.2）。相棒は同じ仕事で働いた連続の週が weeksToPartner になるとできる */
   bond: { weeksToPartner: 8, workMult: 1.1 },
   grief: { weeks: 4, efficiencyMult: 0.7 },
-  gather: { yieldPerPerson: 1.55, abundanceCostPerPerson: 0.013 },
+  gather: { yieldPerPerson: 1.45, abundanceCostPerPerson: 0.013 },
   /** 素材。薬草は 実効人数 × herbPerPerson × 季節の採集係数（移動中は ×migration.yieldMult） */
   materials: { herbPerPerson: 0.15, herbCureChance: 0.7, herbPerInjured: 1, herbLogMin: 0.1 },
   hunt: {
@@ -136,6 +136,14 @@ export const BALANCE = {
     chance: 0.37,
     /** 選択式のできごとは、前に起きてから weeks 週たつまで重みを mult 倍にする（上から順に、はじめに当てはまるもの） */
     repeat: [{ weeks: 24, mult: 0.04 }, { weeks: 72, mult: 0.3 }],
+  },
+  /** 今週の好機（SPEC §29）。fromWeek 週から、週ごとに chance であらわれる */
+  opportunity: { chance: 0.3, fromWeek: 3, minMembers: 3 },
+  /** 槍投げ（SPEC §28）。rewards は当てた数ごとの [成功率, とれる量] の倍率 */
+  spear: {
+    throws: 3, cooldownWeeks: 4, minDifficulty: 2,
+    rewards: [[1, 1], [1.08, 1.05], [1.18, 1.15], [1.3, 1.3]],
+    swing: 0.42, speedBase: 1.5, speedPerDifficulty: 0.3, flightSeconds: 0.35, hitWidth: 0.09, hitWidthPerDifficulty: 0.012,
   },
   /** 名前の長さの上限（SPEC §27） */
   names: { memberMax: 6, tribeMax: 10 },

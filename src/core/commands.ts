@@ -61,6 +61,14 @@ export function assignMembers(
   return { gather, hunt, craft, scout, rest };
 }
 
+/** 今の割り振りで、だれがどの仕事をするか（表示用。仲間の id → 仕事） */
+export function getMemberJobs(state: Pick<GameState, 'members'>, assignments: Assignments): Map<number, CommandId> {
+  const groups = assignMembers(state, clampAssignments(state, assignments));
+  const jobs = new Map<number, CommandId>();
+  for (const id of Object.keys(groups) as CommandId[]) for (const m of groups[id]) jobs.set(m.id, id);
+  return jobs;
+}
+
 /** その仕事に就く人数（ネームドをふくむ。道具のすり減り・狩りのケガの人数・イベントの条件に使う） */
 export function headcount(state: Pick<GameState, 'members'>, a: Partial<Record<WorkId, number>>, work: WorkId): number {
   return (a[work] ?? 0) + namedWorkers(state, work).length;

@@ -1,6 +1,6 @@
-import { ageYears, getAgeStage, getAnimalDef, getCalendar, getLegendDef, getMurmurs, getStructureDef } from '../../core';
+import { ageYears, getAgeStage, getAnimalDef, getCalendar, getLegendDef, getMemberJobs, getMurmurs, getStructureDef } from '../../core';
 import { Sprite } from '../art/Sprite';
-import { campSheetOpen, game, memberSheet } from '../store';
+import { campSheetOpen, draft, game, memberSheet } from '../store';
 
 /** 絵を並べる人数の上限。こえた分は「ほか n 人」と出す（ネームドは必ず並べる） */
 const MAX_SHOWN = 32;
@@ -27,6 +27,7 @@ export function TribeView() {
   let room = MAX_SHOWN - named;
   const shown = n <= MAX_SHOWN ? s.members : s.members.filter((m) => m.named || room-- > 0);
   const size = n <= 8 ? 60 : n <= 14 ? 50 : n <= 22 ? 42 : 36;
+  const jobs = getMemberJobs(s, draft.value);
   const murmurs = new Map(getMurmurs(s).map((m, i) => [m.memberId, { text: m.text, turn: i }]));
 
   return (
@@ -49,6 +50,7 @@ export function TribeView() {
         {shown.map((m, i) => {
           const label = `${m.name}（${ageYears(m)}歳${m.injured ? '・ケガ' : ''}）`;
           const murmur = murmurs.get(m.id);
+          const job = jobs.get(m.id) ?? 'rest';
           return (
             <button
               type="button"
@@ -61,6 +63,11 @@ export function TribeView() {
               <span class={`member-body${m.injured || m.health < LOW_HEALTH ? ' member-slow' : ''}`} style={{ animationDelay: `${-(i * 0.37) % 2.4}s` }}>
                 <Sprite id={`member.${getAgeStage(m)}`} size={size} variant={m.injured ? 'injured' : undefined} title={label} />
               </span>
+              {job === 'rest' && getAgeStage(m) === 'child' ? null : (
+                <span class={`member-job member-job-${job}`} key={job}>
+                  <Sprite id={`icon.cmd.${job}`} size={Math.round(size * 0.42)} />
+                </span>
+              )}
               {m.named ? (
                 <span class="named-badge">
                   <Sprite id="icon.named" size={Math.round(size * 0.36)} />

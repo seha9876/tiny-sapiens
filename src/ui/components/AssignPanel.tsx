@@ -1,10 +1,11 @@
-import { getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
+import { OpportunityStrip } from './OpportunityStrip';
 import { StepButton } from './StepButton';
 import { canMigrateNow, stars } from './helpers';
-import { autoAssign, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
+import { autoAssign, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, spearOpen, type CommandKey } from '../store';
 
 function HuntInfo({ h }: { h: HuntPreview }) {
   return (
@@ -72,6 +73,18 @@ function StancePicker({ s }: { s: GameState }) {
   );
 }
 
+/** 槍投げのボタン（SPEC §28）。投げたあとは、当てた数を出す */
+function SpearButton({ v, disabled }: { v: SpearView; disabled: boolean }) {
+  if (v.hitsThisWeek !== null) return <p class="spear-note">槍投げ {v.hitsThisWeek} 本命中 ・ {v.rewards[v.hitsThisWeek]}</p>;
+  if (v.weeksLeft > 0) return null;
+  return (
+    <button type="button" class="btn spear-open" disabled={disabled} onClick={() => (spearOpen.value = true)}>
+      <Sprite id="icon.cmd.hunt" size={24} />
+      <span>槍を投げる<small>当てるほど、今週の狩りが有利に</small></span>
+    </button>
+  );
+}
+
 function scoutNote(s: GameState): string {
   if (s.migrationOptions.length > 0) return '移住先の候補が見つかった！';
   return `偵察 ${Math.floor(s.scoutProgress)}/${BALANCE.scout.threshold}`;
@@ -118,6 +131,8 @@ export function AssignPanel() {
   const namedCounts = getNamedAssignedCounts(s);
   const preview = previewWork(s, clamped);
   const legend = getLegendView(s, clamped);
+  const spear = getSpearView(s, clamped);
+  const opportunity = getOpportunityView(s, clamped);
   const canInvent = getInventionTree(s).some((t) => t.inventions.some((i) => i.status === 'ready'));
   const canBuild = getCampView(s).canBuildAny;
   const waiting = isAwaitingChoice(s);
@@ -140,6 +155,7 @@ export function AssignPanel() {
           <span>{advice.text}</span>
         </p>
       ) : null}
+      {opportunity ? <OpportunityStrip v={opportunity} /> : null}
       <NamedSummary s={s} />
       <ul class="assign-list">
         {rows.map((c) => {
@@ -163,6 +179,7 @@ export function AssignPanel() {
                 <StepButton label={`${c.name}を増やす`} text="＋" disabled={remaining <= 0} onStep={() => setAssignment(id, n + 1)} />
               </div>
               {c.id === 'hunt' && hunt.hunters > 0 ? <StancePicker s={s} /> : null}
+              {c.id === 'hunt' && spear ? <SpearButton v={spear} disabled={waiting} /> : null}
               {c.id === 'hunt' && legend ? <LegendInfo g={legend} /> : null}
             </li>
           );

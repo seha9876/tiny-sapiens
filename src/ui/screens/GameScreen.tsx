@@ -9,6 +9,7 @@ import { NamedSheet } from '../components/NamedSheet';
 import { QuestStrip } from '../components/QuestStrip';
 import { RegionSheet } from '../components/RegionSheet';
 import { ResultSheet } from '../components/ResultSheet';
+import { SpearGame } from '../components/SpearGame';
 import { StatusBar } from '../components/StatusBar';
 import { TribesSheet } from '../components/TribesSheet';
 import { TurnPlayback } from '../components/TurnPlayback';
@@ -33,6 +34,7 @@ export function GameScreen() {
       <BlessingSheet />
       <EventChoiceSheet />
       <ResultSheet />
+      <SpearGame />
       <TurnPlayback />
     </div>
   );

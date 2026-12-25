@@ -13,7 +13,7 @@ import { TRIALS } from '../data/trials';
 import type { BonusType, EffectSource, GameState, InventionId, ModifierTarget } from './types';
 
 /** 補正のもとになる状態。発明の id の配列だけを渡してもよい */
-export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite' | 'warmth'>>;
+export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite' | 'spear' | 'warmth'>>;
 
 /** 勝ってから越えた冬の数。勝ったあとの物語でなければ 0 */
 export function wintersSinceVictory(s: Partial<Pick<GameState, 'epilogueFrom' | 'week'>>): number {
@@ -36,7 +36,13 @@ function coldEarth(s: ModSource): EffectSource[] {
   return [{ modifiers: [{ target: 'gather', mult: crop }, { target: 'hunt', mult: crop }, { target: 'spoilage', mult: BALANCE.epilogue.rotPerWinter ** n }] }];
 }
 
-/** いま効いている補正のもとを、発明 → 土地 → 設備 → 加護 → 戦利品 → 起源 → 盟約 → 行事 → 狩りの構え → 試練の順に集める */
+/** 今週の槍投げで当てた数（SPEC §28） */
+function spearSource(s: ModSource): EffectSource[] {
+  const reward = s.spear && s.spear.week === s.week ? BALANCE.spear.rewards[s.spear.hits] : undefined;
+  return reward ? [{ modifiers: [{ target: 'huntSuccess', mult: reward[0]! }, { target: 'hunt', mult: reward[1]! }] }] : [];
+}
+
+/** いま効いている補正のもとを、発明 → 土地 → 設備 → 加護 → 戦利品 → 起源 → 盟約 → 行事 → 槍投げ → 狩りの構え → 試練の順に集める */
 function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] {
   if (Array.isArray(src)) return INVENTIONS.filter((i) => src.includes(i.id));
   const s = src as ModSource;
@@ -49,6 +55,7 @@ function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] 
     ...ORIGINS.filter((d) => d.id === s.origin),
     ...TRIBES.filter((d) => s.neighbors?.some((n) => n.pact && n.id === d.id)).map((d) => d.pact),
     ...RITES.filter((d) => s.rite && s.week !== undefined && s.week < s.rite.until && d.id === s.rite.id),
+    ...spearSource(s),
     ...HUNT_STANCES.filter((d) => d.id === s.huntStance),
     ...TRIALS.filter((d) => s.trials?.includes(d.id)),
     ...coldEarth(s),

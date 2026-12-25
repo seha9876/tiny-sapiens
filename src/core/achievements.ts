@@ -58,6 +58,8 @@ export function checkAchievements(state: GameState, codexPercent = 0): Achieveme
     warmth_five: (state.warmth ?? 0) >= 5,
     codex_half: codexPercent >= 50,
     codex_all: codexPercent >= 100,
+    opportunist: (st.opportunities ?? 0) >= 12,
+    spear_perfect: (state.spear?.perfects ?? 0) >= 1,
     trial_one: won && state.trials.length >= 1,
     trial_all: won && state.trials.length >= TRIALS.length,
   };

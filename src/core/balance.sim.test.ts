@@ -18,6 +18,8 @@ import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { setNamedJob } from './named';
 import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
+import { getOpportunityView } from './opportunities';
+import { finishSpear } from './spear';
 import { newGame } from './setup';
 import { getRiteView, holdRite } from './rites';
 import { giveGift, holdAlliance, makePact, raidWinChance, unmetTribes } from './tribes';
@@ -189,7 +191,24 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
       // 食料に余裕があれば伝説の獣に挑む
       if (s.legend) s = setHuntTarget(s, strat === thoughtful && s.food > computeConsumption(s) * 4 && s.members.length >= 9 ? 'legend' : 'prey');
     }
-    s = advanceTurn(s, strat(s)).state;
+    let plan = strat(s);
+    // SIM_CHANCE を付けると、食料に余裕があるとき、足りない人数を採集・狩猟から回して好機をつかむ
+    const view = env.SIM_CHANCE ? getOpportunityView(s, plan) : null;
+    if (view && !view.met && s.food > computeConsumption(s) * 3) {
+      const p = { ...clampAssignments(s, plan) };
+      let lack = view.need - view.have;
+      for (const from of ['gather', 'hunt', 'craft', 'scout'] as const) {
+        if (from === view.work) continue;
+        const n = Math.min(p[from], lack);
+        p[from] -= n;
+        if (view.work !== 'rest') p[view.work] += n;
+        lack -= n;
+      }
+      if (lack <= 0) plan = p;
+    }
+    // SIM_SPEAR で、槍投げで毎回当てる数を決められる（省略すると投げない）
+    if (env.SIM_SPEAR) s = finishSpear(s, clampAssignments(s, plan), Number(env.SIM_SPEAR));
+    s = advanceTurn(s, plan).state;
   }
   return s;
 }

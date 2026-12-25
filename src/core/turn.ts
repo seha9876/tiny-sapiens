@@ -18,6 +18,7 @@ import { getBonus, getModifier } from './modifiers';
 import { assignParents, elderWisdom, fatigueMult, gainExp, promoteNamed, riskMult, updatePartners } from './named';
 import { addMember, getAgeStage, isGrieving, lifespanDeathChance } from './population';
 import { chance, createRng, float, weightedPick } from './rng';
+import { rollOpportunity, settleOpportunity } from './opportunities';
 import { maybeMeetTribe, settleRelations } from './tribes';
 import type { Assignments, GameState, LogEntry, TurnResult, WeatherId, WorkId } from './types';
 
@@ -50,6 +51,9 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const grievingAtStart = new Set(s.members.filter(isGrieving).map((m) => m.id));
   const weather = getWeatherDef(s.weather);
   const wasMigrating = s.migrating;
+
+  // 好機: 人が集まっていれば、ほうびが入る（SPEC §29）
+  settleOpportunity(s, a, log);
 
   // 2. 採集・狩猟・道具づくり・偵察
   const prey = getAnimalDef(s.prey);
@@ -328,6 +332,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     checkQuest(s, log);
     if (isSeasonStart(s.week)) startQuest(s, rng, log);
     updateLegend(s, rng, log);
+    rollOpportunity(s);
   }
   if (s.week % BALANCE.history.every === 0 || s.members.length === 0) {
     s.history.push({ week: s.week, population: s.members.length, food: Math.round(s.food) });

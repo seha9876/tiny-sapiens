@@ -16,6 +16,7 @@ import {
   type TurnDelta,
   checkAchievements,
   collectCodex,
+  finishSpear,
   getAchievementDef,
   renameMember,
   renameTribe,
@@ -125,6 +126,7 @@ function closeSheets() {
   campSheetOpen.value = false;
   settingsSheetOpen.value = false;
   helpSheetOpen.value = false;
+  spearOpen.value = false;
 }
 
 function resetDraft(state: GameState, from: Assignments = state.lastAssignments) {
@@ -283,6 +285,19 @@ export function autoAssign() {
   if (!s) return;
   draft.value = suggestAssignments(s);
   playSound('select');
+}
+
+/** 槍投げの画面を開いているか */
+export const spearOpen = signal(false);
+
+export function doFinishSpear(hits: number) {
+  const s = game.value;
+  spearOpen.value = false;
+  if (!s) return;
+  const next = finishSpear(s, clampAssignments(s, draft.value), hits);
+  if (next === s) return;
+  commit(next);
+  trackProgress(s, next);
 }
 
 export function doRenameMember(id: number, name: string) {

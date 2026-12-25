@@ -32,6 +32,15 @@ export { getAdvice, reviewDefeat, getNextGoals, type Advice, type Goal } from '.
 /** 勝ったあとの物語 */
 export { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, improveWarmth, inEpilogue, type WarmthView, type EpilogueView } from './epilogue';
 
+/** 野営地の絵に出す、仲間ごとの仕事 */
+export { getMemberJobs } from './commands';
+
+/** 今週の好機 */
+export { getOpportunityView, type OpportunityView } from './opportunities';
+
+/** 槍投げ */
+export { finishSpear, getSpearView, preyPosition, spearHits, type SpearView } from './spear';
+
 /** 名前づけ */
 export { renameMember, renameTribe } from './names';
 

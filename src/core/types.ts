@@ -157,6 +157,8 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
+  | 'opportunist'
+  | 'spear_perfect'
   | 'festival'
   | 'warmth_five'
   | 'codex_half'
@@ -215,6 +217,8 @@ export interface GameStats {
   questsDone: number;
   /** 大雪・厳寒・獣の冬を越えた回数 */
   harshWinters: number;
+  /** つかんだ好機の数（SPEC §29） */
+  opportunities?: number;
 }
 
 /** 季節の願い（SPEC §17）の進み具合 */
@@ -290,6 +294,10 @@ export interface GameState {
   epilogueFrom?: number;
   /** フラグを立てた週（SPEC §8.1）。ない古いセーブでは、十分に前とみなす */
   flagWeeks?: Record<string, number>;
+  /** 今週の好機（SPEC §29）。week が今週のときだけ有効 */
+  opportunity?: { id: string; week: number };
+  /** 最後の槍投げ（SPEC §28）。hits はその週の狩りにだけ効く。perfects は全部当てた回数 */
+  spear?: { week: number; hits: number; perfects: number };
   /** 選択式のできごとが最後に起きた週（SPEC §8.1） */
   eventWeeks?: Record<string, number>;
   /** プレイヤーがつけた部族の名前（SPEC §27） */
@@ -730,6 +738,22 @@ export interface QuestReward {
   tools?: number;
   health?: number;
   materials?: Partial<Record<MaterialId, number>>;
+}
+
+/** 今週の好機のマスタ（SPEC §29） */
+export interface OpportunityDef {
+  id: string;
+  title: string;
+  text: string;
+  work: CommandId;
+  /** 動ける人のうち、この割合以上（切り上げ）を集める */
+  share: number;
+  weight: number;
+  seasons?: SeasonId[];
+  /** 水辺の土地だけ */
+  water?: boolean;
+  /** food は人口 1 人あたり。scout は偵察の進み */
+  reward: QuestReward & { scout?: number };
 }
 
 export interface QuestDef {

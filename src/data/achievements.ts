@@ -39,6 +39,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'warmth_five', name: '氷とくらす', description: '寒さへの工夫を 5 段重ねた。' },
   { id: 'codex_half', name: '見聞きの半ば', description: '図鑑の半分を見つけた。' },
   { id: 'codex_all', name: 'すべてを見た部族', description: '図鑑をすべて見つけた。' },
+  { id: 'opportunist', name: '風をよむ者', description: '1 回の物語で、好機を 12 回つかんだ。' },
+  { id: 'spear_perfect', name: '百発百中', description: '槍投げで、3 本すべて当てた。' },
   { id: 'trial_one', name: '試練をこえて', description: '試練を 1 つ以上重ねて勝った。' },
   { id: 'trial_all', name: '氷河の伝説', description: '試練をすべて重ねて勝った。' },
 ];

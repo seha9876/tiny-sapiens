@@ -13,7 +13,7 @@ export function getQuestDef(id: string): QuestDef | undefined {
   return QUESTS.find((q) => q.id === id);
 }
 
-function rewardText(r: QuestReward): string {
+export function rewardText(r: QuestReward): string {
   const parts: string[] = [];
   if (r.food) parts.push(`食料 +${r.food}`);
   if (r.wisdom) parts.push(`知恵 +${r.wisdom}`);
@@ -51,17 +51,22 @@ function questText(state: Pick<GameState, 'quest'>): string {
   return def && state.quest ? def.text.split('{n}').join(String(state.quest.target)) : '';
 }
 
+/** ほうびを渡す（state は呼び出し側が所有するコピー） */
+export function grantReward(state: GameState, r: QuestReward): void {
+  state.food += r.food ?? 0;
+  state.wisdom += r.wisdom ?? 0;
+  state.tools += r.tools ?? 0;
+  for (const [id, n] of Object.entries(r.materials ?? {}) as [MaterialId, number][]) state.materials[id] += n;
+  if (r.health) for (const m of state.members) m.health = Math.min(BALANCE.health.max, m.health + r.health);
+}
+
 function complete(state: GameState, def: QuestDef, log: LogEntry[]): void {
   const q = state.quest!;
   q.done = true;
   q.progress = q.target;
   state.stats.questsDone += 1;
   const r = def.reward;
-  state.food += r.food ?? 0;
-  state.wisdom += r.wisdom ?? 0;
-  state.tools += r.tools ?? 0;
-  for (const [id, n] of Object.entries(r.materials ?? {}) as [MaterialId, number][]) state.materials[id] += n;
-  if (r.health) for (const m of state.members) m.health = Math.min(BALANCE.health.max, m.health + r.health);
+  grantReward(state, r);
   log.push({ tone: 'good', text: `季節の願い「${def.title}」がかなった！（${rewardText(r)}）`, scene: 'quest', prelude: 'みんなの願いが…' });
   record(state, 'quest', `季節の願い「${def.title}」をかなえた。`);
 }
