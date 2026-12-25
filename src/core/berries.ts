@@ -3,6 +3,7 @@
 import { BALANCE } from '../data/balance';
 import { currentSeason } from './climate';
 import { headcount, type ClampedAssignments } from './commands';
+import { weeksUntilSkill } from './crafts';
 import { createRng, chance, int } from './rng';
 import type { GameState } from './types';
 
@@ -61,7 +62,7 @@ export function getBerryView(state: GameState, a: ClampedAssignments): BerryView
     slots: B.slots,
     seconds: B.seconds,
     gradeThisWeek: last && last.week === state.week ? last.grade : null,
-    weeksLeft: last ? Math.max(0, last.week + B.cooldownWeeks - state.week) : Math.max(0, B.fromWeek - state.week),
+    weeksLeft: weeksUntilSkill(state, last, B),
     grades: B.rewards.map((mult, i) => ({ score: i === 0 ? 0 : Math.ceil(ripe * B.gradeShares[i - 1]!), effect: mult === 1 ? '変わらない' : `採集 ×${mult}` })),
   };
 }

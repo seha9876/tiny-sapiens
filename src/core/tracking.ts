@@ -2,6 +2,7 @@
 // 道すじと出来の数え方はここで決める。画面は、押したマスを渡すだけ。
 import { BALANCE } from '../data/balance';
 import { headcount, type ClampedAssignments } from './commands';
+import { weeksUntilSkill } from './crafts';
 import { createRng, int, pick, type Rng } from './rng';
 import type { GameState } from './types';
 
@@ -75,7 +76,7 @@ export function getTrackView(state: GameState, a: ClampedAssignments): TrackView
   const last = state.tracking;
   return {
     path: trackPath(state), cols: T.cols, rows: T.rows, stepSeconds: T.stepSeconds[state.difficulty],
-    weeksLeft: last ? Math.max(0, last.week + T.cooldownWeeks - state.week) : Math.max(0, T.fromWeek - state.week),
+    weeksLeft: weeksUntilSkill(state, last, T),
     effects: T.rewards.map((r) => (r.scout === 0 ? 'なにも見つからなかった' : `偵察 +${r.scout}${r.food > 0 ? `・食料 +${r.food}` : ''}`)),
   };
 }

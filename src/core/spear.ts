@@ -1,6 +1,7 @@
 // 槍投げ（SPEC §28）。狩りの前に、動く獲物へ槍を投げる。当てた数で、その週の狩りが有利になる。
 // 動きと当たり判定も純粋関数にして、画面は時刻を渡すだけにする。
 import { BALANCE } from '../data/balance';
+import { weeksUntilSkill } from './crafts';
 import { getAnimalDef } from './defs';
 import { getLegendDef, isHuntingLegend } from './legends';
 import { headcount, type ClampedAssignments } from './commands';
@@ -47,7 +48,7 @@ export function getSpearView(state: GameState, a: ClampedAssignments): SpearView
       ? { name: legend.name, animal: legend.animal, legend: legend.id, difficulty: 5, pace }
       : { name: prey.name, animal: prey.id, difficulty: prey.difficulty, pace },
     hitsThisWeek: last && last.week === state.week ? last.hits : null,
-    weeksLeft: last ? Math.max(0, last.week + S.cooldownWeeks - state.week) : 0,
+    weeksLeft: weeksUntilSkill(state, last, S),
     rewards: S.rewards.map((_, i) => effectText(i, !!legend)),
     throws: S.throws,
   };

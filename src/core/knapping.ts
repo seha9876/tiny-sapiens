@@ -2,6 +2,7 @@
 // 石のねばり（何回ぶんの負担にたえるか）はかくれていて、音で見当をつける。運の目もここで決め、画面は打ち方を渡すだけ。
 import { BALANCE } from '../data/balance';
 import { headcount, type ClampedAssignments } from './commands';
+import { weeksUntilSkill } from './crafts';
 import { createRng, int } from './rng';
 import type { GameState } from './types';
 
@@ -72,7 +73,7 @@ export function getKnapView(state: GameState, a: ClampedAssignments): KnapView |
   if (state.status !== 'playing' || headcount(state, a, 'craft') === 0) return null;
   const last = state.knapping;
   return {
-    weeksLeft: last ? Math.max(0, last.week + K.cooldownWeeks - state.week) : Math.max(0, K.fromWeek - state.week),
+    weeksLeft: weeksUntilSkill(state, last, K),
     blows: { soft: K.soft.sharp, hard: K.hard.sharp },
     grades: K.rewards.map((tools, i) => ({ sharp: i === 0 ? 0 : K.grades[i - 1]!, effect: tools === 0 ? '道具はふえない' : `道具 +${tools}` })),
   };
