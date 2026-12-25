@@ -2,12 +2,13 @@ import { BALANCE } from '../data/balance';
 import { EVENTS } from '../data/events';
 import { getCalendar } from './calendar';
 import { onDeath, record } from './chronicle';
+import { effectiveJob, gainExp, traitOf } from './named';
 import { clampAssignments, headcounts, type ClampedAssignments } from './commands';
 import { difficultyOf } from './difficulty';
 import { rollRegionOptions } from './hunting';
 import { findShortMaterial } from './materials';
-import { getRegionDef, getTribeDef } from './defs';
-import { addMember, getAgeStage } from './population';
+import { getMaterialDef, getRegionDef, getTribeDef } from './defs';
+import { addMember, getAgeStage, isAssignable } from './population';
 import { chance, createRng, int, pick, weightedPick, type Rng } from './rng';
 import {
   applyRaidWin,
@@ -20,20 +21,35 @@ import {
   unmetTribes,
 } from './tribes';
 import type {
+  AgeStage,
   EventChoice,
   EventCondition,
   EventDef,
   EventEffect,
   EventOutcome,
   GameState,
+  HeroCondition,
   LogEntry,
+  Member,
   Neighbor,
   TribeId,
   TurnResult,
 } from './types';
 
+/** 主役になれるネームド（ケガ人と子どもは除く） */
+export function eligibleHeroes(s: Pick<GameState, 'members'>, c: HeroCondition): Member[] {
+  return s.members.filter((m) => {
+    if (!m.named || !isAssignable(m)) return false;
+    if (c.trait && m.named.trait !== c.trait) return false;
+    if (c.work && effectiveJob(m) !== c.work) return false;
+    if (c.partner && !s.members.some((x) => x.id === m.named!.partnerId)) return false;
+    return true;
+  });
+}
+
 export function meetsCondition(s: GameState, c: EventCondition | undefined, a: ClampedAssignments): boolean {
   if (!c) return true;
+  if (c.hero && eligibleHeroes(s, c.hero).length === 0) return false;
   if (c.tribe && eligibleNeighbors(s, c.tribe).length === 0) return false;
   if (c.unmetTribe !== undefined && (unmetTribes(s).length > 0) !== c.unmetTribe) return false;
   if (c.water !== undefined && (getRegionDef(s.region.id).water === true) !== c.water) return false;
@@ -52,15 +68,48 @@ export function meetsCondition(s: GameState, c: EventCondition | undefined, a: C
   return true;
 }
 
-/** 効果を適用するときの文脈。部族のイベントでは tribeId が相手、a が前の週の人数（迎え撃ちの守りの力に使う） */
+/** 「食料 +18・知恵 -3」のように、数で表せる効果をまとめる。なければ空文字（人の増減やケガは別の行に出る） */
+export function effectSummary(effects: readonly EventEffect[]): string {
+  const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+  const parts = effects.flatMap((e) => {
+    switch (e.type) {
+      case 'food': return [`食料 ${signed(e.amount)}`];
+      case 'foodPercent': return [`食料 ${signed(e.percent)}%`];
+      case 'tools': return [`道具 ${signed(e.amount)}`];
+      case 'wisdom': return [`知恵 ${signed(e.amount)}`];
+      case 'healthAll': return [`みんなの健康 ${signed(e.amount)}`];
+      case 'heroHealth': return [`本人の健康 ${signed(e.amount)}`];
+      case 'scout': return [`偵察 ${signed(e.amount)}`];
+      case 'material': return [`${getMaterialDef(e.id).name} ${signed(e.amount)}`];
+      case 'abundance': return [e.amount > 0 ? '土地が豊かに' : '土地がやせた'];
+      case 'relation': return [`仲 ${signed(e.amount)}`];
+      default: return [];
+    }
+  });
+  return parts.length > 0 ? `（${parts.join('・')}）` : '';
+}
+
+/** 効果を適用するときの文脈。部族のイベントでは tribeId が相手、heroId が主役、a が前の週の人数（迎え撃ちの守りの力に使う） */
 interface EffectContext {
   a: ClampedAssignments;
   tribeId?: TribeId;
+  heroId?: number;
 }
 
-/** {tribe} を相手の名前に置き換える（相手がいなければそのまま） */
-function fillTribe(text: string, tribeId: TribeId | undefined): string {
-  return tribeId ? text.split('{tribe}').join(getTribeDef(tribeId).name) : text;
+type Cast = Pick<EffectContext, 'tribeId' | 'heroId'>;
+
+function heroOf(s: Pick<GameState, 'members'>, cast: Cast): Member | undefined {
+  return cast.heroId === undefined ? undefined : s.members.find((m) => m.id === cast.heroId);
+}
+
+/** {tribe} を相手の部族、{hero} を主役、{partner} をその相棒の名前に置き換える */
+function fillNames(s: Pick<GameState, 'members'>, text: string, cast: Cast): string {
+  const hero = heroOf(s, cast);
+  const partner = hero?.named?.partnerId === undefined ? undefined : s.members.find((m) => m.id === hero.named!.partnerId);
+  return text
+    .split('{tribe}').join(cast.tribeId ? getTribeDef(cast.tribeId).name : 'よその部族')
+    .split('{hero}').join(hero?.name ?? '仲間')
+    .split('{partner}').join(partner?.name ?? '相棒');
 }
 
 function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ctx: EffectContext): void {
@@ -142,6 +191,23 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ct
         log.push({ tone: 'good', text: `${m.name}のケガが治った。`, scene: 'event' });
       }
       break;
+    case 'heroExp': {
+      const hero = heroOf(s, ctx);
+      if (hero?.named) gainExp(s, hero, e.work ?? hero.named.specialty, e.amount, log);
+      break;
+    }
+    case 'heroHealth': {
+      const hero = heroOf(s, ctx);
+      if (hero) hero.health = Math.min(BALANCE.health.max, hero.health + e.amount);
+      break;
+    }
+    case 'heroInjure': {
+      const hero = heroOf(s, ctx);
+      if (!hero || hero.injured) break;
+      hero.injured = true;
+      log.push({ tone: 'bad', text: `${hero.name}がケガをした。`, scene: 'event' });
+      break;
+    }
     case 'relation':
       changeRelation(s, ctx.tribeId, e.amount);
       break;
@@ -200,7 +266,7 @@ function pickOutcome(s: GameState, rng: Rng, outcomes: EventOutcome[], a: Clampe
 export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssignments, log: LogEntry[], tribeId?: TribeId): void {
   const outcome = pickOutcome(s, rng, def.outcomes, a);
   if (!outcome) return;
-  log.push({ tone: outcome.tone, text: `【${def.title}】${fillTribe(outcome.text, tribeId)}`, scene: 'event', prelude: '……おや？' });
+  log.push({ tone: outcome.tone, text: `【${def.title}】${fillNames(s, outcome.text, { tribeId })}${effectSummary(outcome.effects)}`, scene: 'event', prelude: '……おや？' });
   for (const e of outcome.effects) applyEffect(s, rng, e, log, { a, tribeId });
 }
 
@@ -208,7 +274,7 @@ export function applyEvent(s: GameState, rng: Rng, def: EventDef, a: ClampedAssi
  * 確率でイベントを 1 件抽選する。選択式なら pendingEvent にするだけで、効果は resolveEvent で適用する。
  * 乱数の順番（部族のイベントがなければ従来どおり 2 回だけ）:
  *  1. 発生するか（37%）
- *  2. 条件を満たすイベントそれぞれについて、部族のイベントなら相手を 1 つ選ぶ（イベントの並び順に 1 回ずつ）。
+ *  2. 条件を満たすイベントそれぞれについて、部族のイベントなら相手を 1 つ、主役のいるイベントなら主役を 1 人選ぶ（イベントの並び順に 1 回ずつ）。
  *     相手の候補（出会っていて条件を満たす部族）がいなければ、そのイベントはここに残らない
  *  3. （イベント, 相手）の組を重みで 1 回抽選。略奪（warlikeBoost）は、相手が好戦的なら重みが 2 倍
  */
@@ -216,6 +282,7 @@ export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: Lo
   if (!chance(rng, BALANCE.event.chance)) return;
   const candidates = EVENTS.filter((e) => meetsCondition(s, e.condition, a)).map((def) => ({
     def,
+    hero: def.condition?.hero ? pick(rng, eligibleHeroes(s, def.condition.hero)) : undefined,
     tribe: def.condition?.tribe ? pick(rng, eligibleNeighbors(s, def.condition.tribe)) : undefined,
   }));
   const diff = difficultyOf(s);
@@ -223,10 +290,10 @@ export function rollEvent(s: GameState, rng: Rng, a: ClampedAssignments, log: Lo
     c.def.weight * (c.def.bad ? diff.badEvent : 1) * (c.def.id === 'tribe_raid' ? diff.raid : 1) * (c.def.warlikeBoost && c.tribe && getTribeDef(c.tribe.id).temperament === 'warlike' ? BALANCE.tribe.warlikeWeightMult : 1);
   const picked = weightedPick(rng, candidates, weightOf);
   if (!picked) return;
-  const { def, tribe } = picked;
+  const { def, tribe, hero } = picked;
   if (def.choices && def.choices.length > 0) {
-    s.pendingEvent = tribe ? { id: def.id, tribeId: tribe.id } : { id: def.id };
-    log.push({ tone: 'event', text: `【${def.title}】${fillTribe(def.text ?? '', tribe?.id)}`, scene: 'event', prelude: '……おや？' });
+    s.pendingEvent = { id: def.id, ...(tribe ? { tribeId: tribe.id } : {}), ...(hero ? { heroId: hero.id } : {}) };
+    log.push({ tone: 'event', text: `【${fillNames(s, def.title, { heroId: hero?.id })}】${fillNames(s, def.text ?? '', { tribeId: tribe?.id, heroId: hero?.id })}`, scene: 'event', prelude: '……おや？' });
     return;
   }
   applyEvent(s, rng, def, a, log, tribe?.id);
@@ -256,6 +323,8 @@ export function canChoose(state: GameState, choice: EventChoice): { ok: boolean;
 export interface PendingEventView {
   title: string;
   text: string;
+  /** 主役のネームド（主役のいるイベントだけ） */
+  hero?: { name: string; stage: AgeStage; traitName: string };
   choices: { label: string; hint?: string; ok: boolean; reason?: string }[];
 }
 
@@ -264,13 +333,16 @@ export function getPendingEvent(state: GameState): PendingEventView | null {
   if (!state.pendingEvent) return null;
   const def = findDef(state.pendingEvent.id);
   if (!def?.choices) return null;
-  const tribeId = state.pendingEvent.tribeId;
+  const cast = state.pendingEvent;
+  const fill = (text: string) => fillNames(state, text, cast);
+  const hero = heroOf(state, cast);
   return {
-    title: def.title,
-    text: fillTribe(def.text ?? '', tribeId),
+    title: fill(def.title),
+    text: fill(def.text ?? ''),
+    ...(hero ? { hero: { name: hero.name, stage: getAgeStage(hero), traitName: traitOf(hero)?.name ?? '' } } : {}),
     choices: def.choices.map((c) => {
       const check = canChoose(state, c);
-      return { label: fillTribe(c.label, tribeId), hint: c.hint && fillTribe(c.hint, tribeId), ok: check.ok, reason: check.reason };
+      return { label: fill(c.label), hint: c.hint && fill(c.hint), ok: check.ok, reason: check.reason };
     }),
   };
 }
@@ -288,13 +360,16 @@ export function resolveEvent(state: GameState, choiceIndex: number): TurnResult 
   const log: LogEntry[] = [];
   // 条件の assigned は、直前のターンの割り振りを数え直したものを使う
   const a = headcounts(s, clampAssignments(s, s.lastAssignments));
-  const tribeId = s.pendingEvent?.tribeId;
+  const cast: Cast = { tribeId: s.pendingEvent?.tribeId, heroId: s.pendingEvent?.heroId };
+  // 主役が効果で亡くなっても名前が残るよう、文は先に作る
+  const title = fillNames(s, def.title, cast);
+  const label = fillNames(s, choice.label, cast);
   const outcome = pickOutcome(s, rng, choice.outcomes, a);
   if (outcome) {
-    const text = fillTribe(outcome.text, tribeId);
-    log.push({ tone: outcome.tone, text: `【${def.title}】${text}`, scene: 'event' });
-    for (const e of outcome.effects) applyEffect(s, rng, e, log, { a, tribeId });
-    record(s, 'event', `【${def.title}】『${fillTribe(choice.label, tribeId)}』— ${text}`);
+    const text = fillNames(s, outcome.text, cast);
+    log.push({ tone: outcome.tone, text: `【${title}】${text}${effectSummary(outcome.effects)}`, scene: 'event' });
+    for (const e of outcome.effects) applyEffect(s, rng, e, log, { a, ...cast });
+    record(s, 'event', `【${title}】『${label}』— ${text}`);
   }
   s.pendingEvent = null;
 

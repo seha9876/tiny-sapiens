@@ -269,7 +269,7 @@
 - **発明のコスト**: `InventionDef.materials?: Partial<Record<MaterialId, number>>`。発明するときに知恵と一緒に消費する。毛皮の服は毛皮 6 が必要。足りなければ `canResearch` の理由は「毛皮が足りない」のようにする。
 - **イベント**:
   - `EventChoice.requires.materials` を足し、足りなければ「毛皮が 3 必要」とする。
-  - 効果 `{ type: 'material', id, amount }` を足す（0 未満にはしない）。
+- 効果 `{ type: 'material', id, amount }` を足す（0 未満にはしない）。
   - 足すイベントは 2 件。
 
 | id | 題名 | 条件 | 選択肢 → 結果 |
@@ -426,7 +426,8 @@
 ## 8. ランダムイベント
 
 - 毎ターン 37% の確率で 1 件発生する。条件を満たすものから重みで抽選する。
-- 条件 `EventCondition`: `hasStructure`（今の土地にその設備がある。§14）、`hasChild`（子どもがいる）、`tribe`（相手の部族。§4.4）、`unmetTribe`（まだ出会っていない部族がいる）、`water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
+- 条件 `EventCondition`: `hero`（主役になれるネームドがいる。下の「主役のいるイベント」）、`hasStructure`（今の土地にその設備がある。§14）、`hasChild`（子どもがいる）、`tribe`（相手の部族。§4.4）、`unmetTribe`（まだ出会っていない部族がいる）、`water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
+- 効果の数字は、結果の文の最後に「（食料 +18・知恵 +3）」のように添える（`effectSummary`。年代記には入れない）。
 - `outcomes` は上から順に見て、`when` を満たし、かつ `chance`（あれば。その確率で成立）に当たった最初の 1 つを適用する。`when` も `chance` もなければ常に成立。最後の 1 つは必ず成立するように書く。
 - 効果 `EventEffect`: `food` `foodPercent` `tools` `wisdom` `injure` `kill` `healthAll` `join` `abundance` `scout`（偵察ポイント。候補が出ているあいだは増えない。100 で頭打ちし、100 に達したら §4.2 と同じく候補を作る） `unflag`（フラグを消す） `cure`（ケガ人を count 人まで治す） `flag`（`state.flags` に文字列を足す。同じものは重複させない） `material`（素材 `{ id, amount }`。0 未満にしない）
 
@@ -451,7 +452,7 @@ interface EventChoice {
   5. 乱数は `state.rngState` から続けて使う。週は進めない。
 - `isAwaitingChoice(state)` は答え待ちかどうか。保存データに残った `pendingEvent` の id が今のイベントにないときは false で、次の `advanceTurn` で捨てる。
 - `getPendingEvent(state)` は UI 用に `{ title, text, choices: { label, hint?, ok, reason? }[] } | null` を返す。`reason` は「食料が 10 必要」「道具が 1 必要」。
-- 今のイベント（57 件、うち選択式 50 件。部族の 7 件は §4.4、素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
+- 今のイベント（69 件、うち選択式 62 件。部族の 7 件は §4.4、素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
 
 | id | 題名 | 条件 | 選択肢 → 結果 |
 | --- | --- | --- | --- |
@@ -502,6 +503,12 @@ interface EventChoice {
 | crow_guide | カラスのみちびき ★ | フラグ crow_friend | 遠くまでついて行く: 偵察 +45、知恵 +2 ・ 近くの茂み: 食料 +18、薬草 +3（どちらも crow_friend を消す） |
 
 （★ は選択式。「落雷の火」は選択式の「雷の火種」に置きかえた）
+
+#### 主役のいるイベント
+
+- ネームド 1 人が主役になる。`condition.hero`（`trait` 性格・`work` 今の仕事・`partner` 相棒がいる）を満たす、動けるネームドから等確率で選び、`pendingEvent.heroId` に入れる。文の `{hero}` は主役、`{partner}` はその相棒の名前になる。
+- 主役だけの効果: `heroExp`（経験値。`work` を省くと得意な仕事）、`heroHealth`、`heroInjure`。
+- 12 件（重み 4、6 週〜。内容は `src/data/events.ts`）: hero_brave（勇敢）、hero_careful（慎重）、hero_diligent（働き者）、hero_glutton（食いしん坊）、hero_scholar（物知り）、hero_swift（俊足）、hero_partners（相棒がいる）、hero_teacher（子どもがいる）、hero_crafter / hero_gatherer / hero_rival / hero_lost（道具づくり / 採集 / 狩り / 偵察の最中）
 
 ### 8.2 年代記
 
@@ -676,19 +683,19 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 | きびしい・考えて遊ぶ | 勝率 30〜50% |
 | やさしい・考えて遊ぶ | 勝率 90% 以上 |
 
-結果（200 シード。選択式イベントは選べる最初の選択肢。ただし略奪は、迎え撃って勝てる見込み 0.5 以上なら迎え撃ち、未満なら差し出す）:
+結果（120 シード。選択式イベントは選べる最初の選択肢。ただし略奪は、迎え撃って勝てる見込み 0.5 以上なら迎え撃ち、未満なら差し出す）:
 
 | 戦略 | 勝率 | 勝ったときの平均 | 目標 |
 | --- | --- | --- | --- |
-| ふつう・考えて遊ぶ | 77% | 139 週 | ほぼ達成（1 週だけ早い） |
-| ふつう・全員で採集 | 11% | 275 週 | 達成 |
-| きびしい・考えて遊ぶ | 43% | 167 週 | 達成 |
-| やさしい・考えて遊ぶ | 99% | 114 週 | 達成 |
-| ふつう・考えて遊ぶが、設備・加護・伝説の獣を使わない（参考） | 76% | 151 週 | - |
-| ふつう・獲物を見ない（参考） | 56% | 217 週 | - |
-| ふつう・おまかせ（§20）と安い発明から（参考） | 85% | 188 週 | - |
+| ふつう・考えて遊ぶ | 73% | 135 週 | 勝率は達成、平均は目標より少し早い |
+| ふつう・全員で採集 | 13% | 284 週 | 達成 |
+| きびしい・考えて遊ぶ | 48% | 152 週 | 達成 |
+| やさしい・考えて遊ぶ | 97% | 114 週 | 達成 |
+| ふつう・考えて遊ぶが、設備・加護・伝説の獣を使わない（参考） | 76% | 149 週 | - |
+| ふつう・獲物を見ない（参考） | 67% | 233 週 | - |
+| ふつう・おまかせ（§20）と安い発明から（参考） | 83% | 175 週 | - |
 
-- おまかせは手がたいが、狙いを決めて遊ぶより 50 週ほど遅い。
+- おまかせは手がたいが、狙いを決めて遊ぶより 40 週ほど遅い。
 - 調整したつまみ: 採集・狩猟の収穫と土地のやせ方（§4）、段 5 のコストと村づくりの人口（§7）、年ごとの冬のきびしさ（§16）、きびしいの消費（§12.1）。
 
 - セーブは version 9。`upgradeStateV8` で次のようにする。
@@ -789,11 +796,13 @@ PNG 差し替えの実データ、BGM、凝ったアニメーション（場面�
 - **つぶやき**（`getMurmurs`）: 部族の誰かが、いまの様子に合わせてひとこと話す。ゲームの乱数は使わない。
 - **結果シートの増減**（`summarizeTurn`）: 人口・食料・道具・知恵の、前の週からの増減。
 - **遊び方**（HelpSheet）: はじめて遊ぶときに自動で開く。
-- **設定**（SettingsSheet）: 効果音・音の大きさ・結果の演出（ふつう / はやい / なし）。`tiny-sapiens/settings` に保存する。
+- **次の発明**（`getNextInventionText`）: 上の帯の知恵の横に、前提を満たすいちばん安い発明までの知恵を出す。
+- **設定**（SettingsSheet）: 音・環境音・音の大きさ・結果の演出（ふつう / はやい / なし）。`tiny-sapiens/settings` に保存する。
 
 ## 21. 効果音と PWA
 
 - 効果音は `src/ui/audio/sound.ts` で WebAudio により合成する（音声ファイルは使わない）。鳴らすのは store と TurnPlayback から。
+- 環境音は `src/ui/audio/ambience.ts`（最初はオフ）。季節と天気で、そよ風・虫の声・秋風・冬の風・雨・嵐を切り替える。画面を見ていないあいだは止める。
 - PWA: `public/manifest.webmanifest` と `public/sw.js`。ページは通信を優先し、つながらなければキャッシュを使う。ハッシュつきの assets はキャッシュを優先する。本番ビルドだけで登録する（`src/pwa.ts`）。
 
 ## 22. 試練

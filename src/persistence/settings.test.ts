@@ -25,11 +25,11 @@ describe('settings', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('何もなければ既定値', () => {
-    expect(loadSettings()).toEqual({ version: 1, sound: true, volume: 0.6, speed: 'normal', seenHelp: false });
+    expect(loadSettings()).toEqual({ version: 1, sound: true, ambience: false, volume: 0.6, speed: 'normal', seenHelp: false });
   });
 
   it('書いて読み込める（キーは tiny-sapiens/settings）', () => {
-    const s: Settings = { version: 1, sound: false, volume: 0, speed: 'off', seenHelp: true };
+    const s: Settings = { version: 1, sound: false, ambience: true, volume: 0, speed: 'off', seenHelp: true };
     expect(saveSettings(s)).toBe(true);
     expect(SETTINGS_KEY).toBe('tiny-sapiens/settings');
     expect(loadSettings()).toEqual(s);

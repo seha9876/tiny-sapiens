@@ -28,7 +28,7 @@ describe('図鑑', () => {
     expect(getCodexView(all).percent).toBe(100);
     expect(getCodexView({ ...all, animal: [] }).percent).toBeLessThan(100);
     // 部族の名前の差し込みが残っていない
-    expect(JSON.stringify(getCodexView(all))).not.toContain('{tribe}');
+    expect(JSON.stringify(getCodexView(all))).not.toMatch(/\{\w+\}/);
   });
 });
 

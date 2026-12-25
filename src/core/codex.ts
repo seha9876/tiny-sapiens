@@ -26,6 +26,9 @@ interface Entry {
   color?: string;
 }
 
+/** 名前の差し込みを、ふつうの言葉に置き換える */
+const plain = (text: string) => text.split('{tribe}').join('よその部族').split('{hero}').join('仲間').split('{partner}').join('相棒');
+
 const TABLE: Record<CodexCategory, { name: string; hint: string; entries: Entry[] }> = {
   animal: { name: '獲物', hint: 'しとめると載る', entries: ANIMALS.map((x) => ({ id: x.id, name: x.name, text: x.description })) },
   legend: { name: '伝説', hint: 'たおすと載る', entries: LEGENDS.map((x) => ({ id: x.id, name: x.name, text: `${x.description} 戦利品「${x.trophy}」` })) },
@@ -37,7 +40,7 @@ const TABLE: Record<CodexCategory, { name: string; hint: string; entries: Entry[
   story: {
     name: 'できごと',
     hint: '出会うと載る',
-    entries: EVENTS.filter((x) => x.choices).map((x) => ({ id: x.id, name: x.title, text: (x.text ?? '').split('{tribe}').join('よその部族') })),
+    entries: EVENTS.filter((x) => x.choices).map((x) => ({ id: x.id, name: plain(x.title), text: plain(x.text ?? '') })),
   },
 };
 

@@ -16,7 +16,7 @@ export function SettingsSheet() {
   return (
     <BottomSheet title="設定" onClose={close} footer={<button type="button" class="btn btn-wide" onClick={close}>とじる</button>}>
       <div class="setting-row">
-        <span id="set-sound">効果音</span>
+        <span id="set-sound">音</span>
         <button
           type="button"
           class={`toggle${v.sound ? ' toggle-on' : ''}`}
@@ -27,6 +27,20 @@ export function SettingsSheet() {
             updateSettings({ sound: !v.sound });
             playSound('select');
           }}
+        >
+          <i />
+        </button>
+      </div>
+      <div class="setting-row">
+        <span id="set-ambience">環境音（風・虫・雨）</span>
+        <button
+          type="button"
+          class={`toggle${v.ambience ? ' toggle-on' : ''}`}
+          role="switch"
+          aria-checked={v.ambience}
+          aria-labelledby="set-ambience"
+          disabled={!v.sound}
+          onClick={() => updateSettings({ ambience: !v.ambience })}
         >
           <i />
         </button>

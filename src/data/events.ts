@@ -736,6 +736,242 @@ export const EVENTS: EventDef[] = [
       },
     ],
   },
+  // ---- ネームドが主役のできごと（文の {hero} は主役、{partner} はその相棒の名前になる）----
+  {
+    id: 'hero_brave', title: 'ひとり狩りの{hero}', weight: 4, condition: { minWeek: 6, hero: { trait: 'brave' } },
+    text: '「おれひとりで、しとめてみせる」 {hero}が槍をかついで、もう歩きだしている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '行かせる', hint: '獲物か、ケガか。{hero}の狩りの腕が上がる',
+        outcomes: [
+          { chance: 0.55, text: '日がくれたころ、{hero}が獲物を引きずって帰ってきた。胸をはった影が、長くのびている。', tone: 'good', effects: [{ type: 'food', amount: 14 }, { type: 'material', id: 'hide', amount: 2 }, { type: 'heroExp', work: 'hunt', amount: 4 }] },
+          { text: 'ぼろぼろの{hero}を、みんなで迎えに行った。「次は、しとめる」 目は、まだ燃えていた。', tone: 'bad', effects: [{ type: 'heroInjure' }, { type: 'heroExp', work: 'hunt', amount: 2 }] },
+        ],
+      },
+      {
+        label: '仲間をつけて行かせる', hint: '食料が少し増える',
+        outcomes: [
+          { text: '文句を言いながらも、{hero}は仲間の先頭を歩いた。', tone: 'good', effects: [{ type: 'food', amount: 6 }, { type: 'heroExp', work: 'hunt', amount: 2 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_careful', title: '{hero}のいやな予感', weight: 4, condition: { minWeek: 6, hero: { trait: 'careful' } },
+    text: '{hero}が、しきりに空と地面を見くらべている。「なんだか、いやな感じがする」',
+    outcomes: [],
+    choices: [
+      {
+        label: '予感を信じて場所をうつす', hint: 'みんなの健康が少し増え、偵察が進む',
+        outcomes: [
+          { text: '寝床をうつした夜、もとの場所に岩がくずれ落ちた。{hero}は、だまって火を見つめていた。', tone: 'good', effects: [{ type: 'healthAll', amount: 3 }, { type: 'scout', amount: 8 }, { type: 'heroExp', amount: 2 }] },
+        ],
+      },
+      {
+        label: '気にせず働く', hint: '食料が増えるか、みんなが弱るか',
+        outcomes: [
+          { chance: 0.5, text: '何ごともなく日がくれた。{hero}は、少しだけばつが悪そうだ。', tone: 'event', effects: [{ type: 'food', amount: 10 }] },
+          { text: 'その夜、冷たい風と土けむりが野営地をおそった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -5 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_diligent', title: '休まない{hero}', weight: 4, condition: { minWeek: 6, hero: { trait: 'diligent' } },
+    text: 'みんなが眠ったあとも、{hero}だけが手を動かしている。目の下に、くまができている。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'むりにでも休ませる', hint: '{hero}の健康が大きく増える',
+        outcomes: [
+          { text: '毛皮をかぶせると、{hero}はあっという間に寝息をたてた。', tone: 'good', effects: [{ type: 'heroHealth', amount: 30 }, { type: 'healthAll', amount: 1 }] },
+        ],
+      },
+      {
+        label: '思うままにさせる', hint: '道具と腕前が増えるが、{hero}がつかれる',
+        outcomes: [
+          { text: '朝、並んでいたのは見事な道具だった。そのとなりで、{hero}が大の字になっている。', tone: 'good', effects: [{ type: 'tools', amount: 2 }, { type: 'heroExp', amount: 4 }, { type: 'heroHealth', amount: -15 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_glutton', title: '消えた干し肉', weight: 4, condition: { minWeek: 6, hero: { trait: 'glutton' } },
+    text: 'つるしておいた干し肉が、ひとつ足りない。{hero}の口のまわりが、つやつやしている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '笑ってゆるす', hint: '食料が少し減り、みんなの健康が増える',
+        outcomes: [
+          { text: 'みんなが笑いだすと、{hero}もつられて笑った。火のまわりが、いっそう明るくなった。', tone: 'good', effects: [{ type: 'food', amount: -3 }, { type: 'healthAll', amount: 5 }] },
+        ],
+      },
+      {
+        label: '料理番にする', hint: 'うまくいけば食料が増える',
+        outcomes: [
+          { chance: 0.65, text: '{hero}の鼻は、うまい実りをつぎつぎと見つけだした。', tone: 'good', effects: [{ type: 'food', amount: 12 }, { type: 'heroExp', work: 'gather', amount: 3 }] },
+          { text: '味見のしすぎで、できあがるころには半分になっていた。', tone: 'bad', effects: [{ type: 'food', amount: -5 }, { type: 'heroHealth', amount: 8 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_scholar', title: '{hero}の考えごと', weight: 4, condition: { minWeek: 6, hero: { trait: 'scholar' } },
+    text: '{hero}が地面に小石をならべて、うなっている。「月の形と、獣の道……つながりがあるはずなんだ」',
+    outcomes: [],
+    choices: [
+      {
+        label: '気のすむまで考えさせる', hint: '知恵が大きく増えるが、{hero}がつかれる',
+        outcomes: [
+          { text: '三日目の朝、{hero}がさけんだ。「わかった！」 その声で、部族じゅうが目をさました。', tone: 'good', effects: [{ type: 'wisdom', amount: 8 }, { type: 'heroHealth', amount: -12 }, { type: 'heroExp', work: 'craft', amount: 2 }] },
+        ],
+      },
+      {
+        label: 'みんなで話を聞く', hint: '知恵と健康が増える',
+        outcomes: [
+          { text: 'むずかしい話だったけれど、火を囲んで聞く夜は楽しかった。', tone: 'good', effects: [{ type: 'wisdom', amount: 4 }, { type: 'healthAll', amount: 3 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_swift', title: '風とかける{hero}', weight: 4, condition: { minWeek: 6, hero: { trait: 'swift' } },
+    text: '丘の上で、{hero}がシカの群れとならんで走っている。まるで、風のようだ。',
+    outcomes: [],
+    choices: [
+      {
+        label: '群れを追わせる', hint: '食料が増えるか、{hero}がつかれるか',
+        outcomes: [
+          { chance: 0.6, text: '{hero}は群れを谷へ追いこんだ。待ちかまえた仲間が、いっせいに立ち上がった。', tone: 'good', effects: [{ type: 'food', amount: 15 }, { type: 'heroExp', work: 'hunt', amount: 3 }] },
+          { text: 'シカのほうが、一枚うわてだった。{hero}は草の上にひっくり返って笑った。', tone: 'info', effects: [{ type: 'heroHealth', amount: -12 }, { type: 'heroExp', work: 'scout', amount: 2 }] },
+        ],
+      },
+      {
+        label: '遠くを見てきてもらう', hint: '偵察が進む',
+        outcomes: [
+          { text: '日がかたむく前に、{hero}は三つの丘のむこうを見て帰ってきた。', tone: 'good', effects: [{ type: 'scout', amount: 25 }, { type: 'heroExp', work: 'scout', amount: 3 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_partners', title: '{hero}と{partner}のけんか', weight: 4, condition: { minWeek: 6, hero: { partner: true } },
+    text: 'いつもいっしょの{hero}と{partner}が、背中を向けてすわっている。獲物の分け方でもめたらしい。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'ふたりの話を聞く', hint: 'みんなの健康と知恵が増える',
+        outcomes: [
+          { text: '話すうちに、どちらも相手に多くゆずろうとしていたことがわかった。', tone: 'good', effects: [{ type: 'healthAll', amount: 4 }, { type: 'wisdom', amount: 3 }, { type: 'heroHealth', amount: 8 }] },
+        ],
+      },
+      {
+        label: 'ふたりで狩りに行かせる', hint: '食料が増えるか、{hero}がケガをするか',
+        outcomes: [
+          { chance: 0.7, text: 'ふたりは肩を組んで帰ってきた。けんかの理由は、もう忘れたらしい。', tone: 'good', effects: [{ type: 'food', amount: 18 }, { type: 'heroExp', work: 'hunt', amount: 3 }] },
+          { text: '息が合わず、{hero}が足をすべらせた。{partner}が、背おって帰ってきた。', tone: 'bad', effects: [{ type: 'heroInjure' }, { type: 'wisdom', amount: 2 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_teacher', title: '{hero}に弟子入り', weight: 4, condition: { minWeek: 6, hero: {}, hasChild: true },
+    text: '「ぼくにも、おしえて！」 子どもが{hero}のあとを、どこまでもついて歩いている。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'しっかり教えさせる', hint: '{hero}の腕が上がり、知恵が増える',
+        outcomes: [
+          { text: '教えることは、学ぶことでもある。{hero}の手つきまで、前よりよくなった。', tone: 'good', effects: [{ type: 'heroExp', amount: 4 }, { type: 'wisdom', amount: 3 }] },
+        ],
+      },
+      {
+        label: 'いっしょに遊ばせる', hint: 'みんなの健康が増える',
+        outcomes: [
+          { text: '{hero}の肩の上で、子どもが空に手をのばした。笑い声が、谷にひびいた。', tone: 'good', effects: [{ type: 'healthAll', amount: 5 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_crafter', title: '{hero}の自信作', weight: 4, condition: { minWeek: 6, hero: { work: 'craft' } },
+    text: '{hero}が、毛皮にくるんだ何かをそっと差しだした。「うまくできたと、思うんだけど……」',
+    outcomes: [],
+    choices: [
+      {
+        label: 'みんなで使う', hint: '道具が増える',
+        outcomes: [
+          { text: 'にぎった者が、みな目を丸くした。手にすいつくような、いい道具だ。', tone: 'good', effects: [{ type: 'tools', amount: 2.5 }, { type: 'heroExp', work: 'craft', amount: 2 }] },
+        ],
+      },
+      {
+        label: '宝物としてかざる', hint: '知恵が増え、{hero}が元気になる',
+        outcomes: [
+          { text: '洞窟のいちばん明るいところに、それは置かれた。{hero}は、何度もふり返って見ていた。', tone: 'good', effects: [{ type: 'wisdom', amount: 5 }, { type: 'heroHealth', amount: 15 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_gatherer', title: '{hero}のひみつの場所', weight: 4, condition: { minWeek: 6, hero: { work: 'gather' } },
+    text: '{hero}が声をひそめた。「だれにも言ってない、いい場所があるんだ」',
+    outcomes: [],
+    choices: [
+      {
+        label: 'みんなで大切に育てる', hint: '土地が豊かになる',
+        outcomes: [
+          { text: '根をのこし、種をまいてから帰る。{hero}の決めたきまりを、みんなが守った。', tone: 'good', effects: [{ type: 'abundance', amount: 0.12 }, { type: 'heroExp', work: 'gather', amount: 2 }] },
+        ],
+      },
+      {
+        label: '今すぐとりに行く', hint: '食料と薬草が増える',
+        outcomes: [
+          { text: 'かごがいくつあっても足りない。口のまわりを赤くして、みんなで帰った。', tone: 'good', effects: [{ type: 'food', amount: 14 }, { type: 'material', id: 'herb', amount: 2 }, { type: 'heroExp', work: 'gather', amount: 2 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_rival', title: '{hero}と片耳のオオカミ', weight: 4, condition: { minWeek: 6, hero: { work: 'hunt' } },
+    text: '何度も獲物を横どりしてきた、片耳のオオカミ。今日は岩の上から、{hero}をじっと見ている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '決着をつける', hint: '勝てば毛皮と骨。{hero}がケガをするかも',
+        outcomes: [
+          { chance: 0.5, text: '長いにらみ合いのすえ、{hero}の槍がとどいた。{hero}はその牙に、そっと手を合わせた。', tone: 'good', effects: [{ type: 'material', id: 'hide', amount: 4 }, { type: 'material', id: 'bone', amount: 3 }, { type: 'heroExp', work: 'hunt', amount: 5 }] },
+          { text: 'するどい牙が、{hero}の腕をかすめた。オオカミは、しずかに森へ消えた。', tone: 'bad', effects: [{ type: 'heroInjure' }, { type: 'heroExp', work: 'hunt', amount: 2 }] },
+        ],
+      },
+      {
+        label: '獲物を分けてやる', hint: '食料が少し減り、知恵が増える',
+        outcomes: [
+          { text: '肉をひときれ、岩の下に置いた。それから、横どりはぴたりとやんだ。', tone: 'event', effects: [{ type: 'food', amount: -4 }, { type: 'wisdom', amount: 6 }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hero_lost', title: '帰らない{hero}', weight: 4, condition: { minWeek: 6, hero: { work: 'scout' } },
+    text: '偵察に出た{hero}が、約束の日になっても帰ってこない。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'みんなでさがしに行く', hint: 'みんなが少しつかれる。{hero}は無事',
+        outcomes: [
+          { text: 'のろしを上げると、遠くの丘で{hero}が手をふった。帰り道の話は、長くなりそうだ。', tone: 'good', effects: [{ type: 'healthAll', amount: -3 }, { type: 'scout', amount: 15 }, { type: 'heroHealth', amount: 8 }] },
+        ],
+      },
+      {
+        label: '信じて待つ', hint: '大きな発見か、{hero}がケガをするか',
+        outcomes: [
+          { chance: 0.65, text: '四日目の朝、{hero}は見たことのない花をくわえて帰ってきた。「すごい所を見つけた！」', tone: 'good', effects: [{ type: 'scout', amount: 35 }, { type: 'heroExp', work: 'scout', amount: 5 }] },
+          { text: '足を引きずった{hero}が、夜ふけに帰ってきた。火のそばで、やっと笑った。', tone: 'bad', effects: [{ type: 'heroInjure' }, { type: 'heroHealth', amount: -10 }, { type: 'scout', amount: 10 }] },
+        ],
+      },
+    ],
+  },
   // ---- そのほかの出来事 ----
   {
     id: 'star_shower', title: '星の降る夜', weight: 4,

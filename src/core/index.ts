@@ -18,6 +18,7 @@ export {
   canResearch,
   getResearchCost,
   getInventionTree,
+  getNextInventionText,
   getVictoryInfo,
   type ResearchCost,
   type InventionView,

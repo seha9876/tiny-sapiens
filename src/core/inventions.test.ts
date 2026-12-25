@@ -6,7 +6,7 @@ import { clampAssignments, computeScout } from './commands';
 import { getInventionDef } from './defs';
 import { computeProduction, forecastFood } from './food';
 import { getRegionInfo } from './hunting';
-import { canResearch, getInventionTree, getResearchCost, getVictoryInfo, research } from './inventions';
+import { canResearch, getInventionTree, getNextInventionText, getResearchCost, getVictoryInfo, research } from './inventions';
 import { getBonus, getModifier } from './modifiers';
 import { addMember } from './population';
 import { createRng } from './rng';
@@ -226,5 +226,17 @@ describe('getInventionTree', () => {
     expect(all.dog).toMatchObject({ wisdomCost: 38, baseWisdomCost: 75, discounted: true });
     expect(all.bone_needle!.materials).toEqual([{ id: 'bone', name: '骨', amount: 3, enough: false }]);
     expect(all.bow!.materials[0]).toMatchObject({ amount: 2, enough: false });
+  });
+});
+
+describe('getNextInventionText（次の発明）', () => {
+  it('前提を満たすうち、いちばん安いものまでの知恵を出す', () => {
+    const s = newGame(1);
+    expect(getNextInventionText(s)).toMatch(/まで \d+$/);
+    expect(getNextInventionText({ ...s, wisdom: 999 })).toMatch(/発明できる$|不足$/);
+  });
+
+  it('全部発明したら何も出さない', () => {
+    expect(getNextInventionText({ ...newGame(1), inventions: INVENTIONS.map((i) => i.id) })).toBeNull();
   });
 });

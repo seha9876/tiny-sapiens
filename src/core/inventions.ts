@@ -127,3 +127,16 @@ export function getInventionTree(state: GameState): InventionTier[] {
     }),
   }));
 }
+
+/** 上の帯に出す「次の発明」の短い文。前提と人口を満たす、いちばん安いものを選ぶ。なければ null */
+export function getNextInventionText(state: GameState): string | null {
+  const next = INVENTIONS
+    .filter((d) => !state.inventions.includes(d.id) && d.requires.every((r) => state.inventions.includes(r)) && state.members.length >= (d.minPopulation ?? 0))
+    .map((def) => ({ def, cost: getResearchCost(state, def.id) }))
+    .sort((a, b) => a.cost.wisdom - b.cost.wisdom)[0];
+  if (!next) return null;
+  const left = next.cost.wisdom - state.wisdom;
+  if (left > 0) return `${next.def.name}まで ${Math.ceil(left)}`;
+  const short = findShortMaterial(state, next.cost.materials);
+  return short ? `${next.def.name}に${short.name}不足` : `${next.def.name}が発明できる`;
+}

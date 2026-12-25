@@ -6,7 +6,7 @@ export type SoundId =
   | 'hurt' | 'death' | 'birth' | 'event' | 'good' | 'bad' | 'research' | 'build'
   | 'blessing' | 'quest' | 'legend' | 'achievement' | 'win' | 'lose' | 'season';
 
-interface Audio {
+export interface Audio {
   ctx: AudioContext;
   master: GainNode;
   noise: AudioBuffer;
@@ -26,6 +26,17 @@ export function setSoundOptions(o: { enabled: boolean; volume: number }): void {
   enabled = o.enabled;
   volume = Number.isFinite(o.volume) ? Math.min(1, Math.max(0, o.volume)) : 0;
   if (audio) audio.master.gain.value = volume * MASTER_LEVEL;
+}
+
+/** 出力を用意する。操作の中から呼ぶこと */
+export function ensureAudioOutput(): Audio | null {
+  try {
+    audio ??= createAudio();
+    if (audio && audio.ctx.state !== 'running') void audio.ctx.resume().catch(() => {});
+    return audio;
+  } catch {
+    return null;
+  }
 }
 
 // ---- 部品 ----

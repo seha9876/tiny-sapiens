@@ -10,6 +10,8 @@ export type PlaybackSpeed = 'normal' | 'fast' | 'off';
 export interface Settings {
   version: 1;
   sound: boolean;
+  /** 環境音（風・虫・雨） */
+  ambience: boolean;
   /** 0..1 */
   volume: number;
   speed: PlaybackSpeed;
@@ -19,6 +21,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   version: SETTINGS_VERSION,
   sound: true,
+  ambience: false,
   volume: 0.6,
   speed: 'normal',
   seenHelp: false,
@@ -43,6 +46,7 @@ function sanitize(raw: unknown): Settings {
   const settings: Settings = { ...DEFAULT_SETTINGS };
   if (!isRecord(raw) || raw.version !== SETTINGS_VERSION) return settings;
   if (typeof raw.sound === 'boolean') settings.sound = raw.sound;
+  if (typeof raw.ambience === 'boolean') settings.ambience = raw.ambience;
   if (typeof raw.volume === 'number' && raw.volume >= 0 && raw.volume <= 1) settings.volume = raw.volume;
   if (SPEEDS.includes(raw.speed as PlaybackSpeed)) settings.speed = raw.speed as PlaybackSpeed;
   if (typeof raw.seenHelp === 'boolean') settings.seenHelp = raw.seenHelp;

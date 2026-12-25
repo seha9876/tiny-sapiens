@@ -1,4 +1,4 @@
-import { forecastFood, getCalendar, getMaterialDef, getRegionInfo, type MaterialId, getWeatherDef } from '../../core';
+import { forecastFood, getCalendar, getMaterialDef, getNextInventionText, getRegionInfo, type MaterialId, getWeatherDef } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { chronicleSheetOpen, draft, game, helpSheetOpen, regionSheet, settingsSheetOpen, tribesSheetOpen } from '../store';
 
@@ -12,6 +12,7 @@ export function StatusBar() {
   const net = forecastFood(s, draft.value).net;
   const netText = `${net >= 0 ? '+' : ''}${net.toFixed(1)}/週`;
   const netClass = net > 0.05 ? 'pos' : net < -0.05 ? 'neg' : '';
+  const next = getNextInventionText(s);
   const region = getRegionInfo(s.region.id, s.region.abundance);
 
   return (
@@ -55,7 +56,10 @@ export function StatusBar() {
         </div>
         <div class="stat">
           <Sprite id="icon.wisdom" size={20} />
-          <span>知恵 {s.wisdom.toFixed(1)}</span>
+          <span>
+            知恵 {s.wisdom.toFixed(1)}
+            {next ? <small class="next-invention">{next}</small> : null}
+          </span>
         </div>
       </div>
       <div class="status-materials" aria-label="素材">

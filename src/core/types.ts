@@ -283,8 +283,8 @@ export interface GameState {
   lastAssignments: Assignments;
   /** 出会った近くの部族（SPEC §4.4）。出会った順に並ぶ */
   neighbors: Neighbor[];
-  /** 選択待ちのイベント。あるあいだ advanceTurn は進まない（SPEC §8.1）。tribeId は相手の部族（部族のイベントだけ） */
-  pendingEvent: { id: string; tribeId?: TribeId } | null;
+  /** 選択待ちのイベント。あるあいだ advanceTurn は進まない（SPEC §8.1）。tribeId は相手の部族（部族のイベントだけ）、heroId は主役のネームド（主役のいるイベントだけ） */
+  pendingEvent: { id: string; tribeId?: TribeId; heroId?: number } | null;
   /** イベントで立てた印（例: 'wolf_pup'）。重複しない */
   flags: string[];
   /** 部族の歴史（SPEC §8.2）。古いものから並ぶ */
@@ -505,7 +505,18 @@ export interface TribeCondition {
   temperament?: Temperament;
 }
 
+/** ネームドが主役のイベントの条件（SPEC §8.1）。動けるネームドのうち満たすものから 1 人を主役に選ぶ */
+export interface HeroCondition {
+  trait?: TraitId;
+  /** 今週その仕事に就いている */
+  work?: WorkId;
+  /** 相棒がいる */
+  partner?: boolean;
+}
+
 export interface EventCondition {
+  /** 満たすネームドがいるときだけ。主役は pendingEvent.heroId に入り、文の {hero} と {partner} が名前になる */
+  hero?: HeroCondition;
   /** 出会っている部族に、条件を満たす相手がいるときだけ。相手は pendingEvent.tribeId に入る */
   tribe?: TribeCondition;
   /** true ならまだ出会っていない部族がいるときだけ */
@@ -545,6 +556,10 @@ export type EventEffect =
   /** ケガ人を count 人まで治す */
   | { type: 'cure'; count: number }
   | { type: 'material'; id: MaterialId; amount: number }
+  /** 主役の経験値。work を省くと得意な仕事 */
+  | { type: 'heroExp'; work?: WorkId; amount: number }
+  | { type: 'heroHealth'; amount: number }
+  | { type: 'heroInjure' }
   /** 相手の部族との仲を ± する */
   | { type: 'relation'; amount: number }
   /** 相手の部族と合流する（neighbors から外して年代記に残す） */
