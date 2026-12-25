@@ -437,3 +437,4 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
 @keyframes tale-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .tale p { animation: none; } }
 .tale p { text-wrap: balance; }
+.rite-warning { color: var(--bad); }

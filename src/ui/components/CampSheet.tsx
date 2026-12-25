@@ -40,7 +40,7 @@ export function CampSheet() {
             </button>
           ))}
         </div>
-        <small class="rite-cost">{rite.ok ? `食料 ${rite.cost} を使う` : rite.reason}</small>
+        <small class="rite-cost">{rite.ok ? `食料 ${rite.cost} を使う` : rite.reason}{rite.warning ? <b class="rite-warning"> {rite.warning}</b> : null}</small>
       </section>
       <h3 class="sheet-h">設備</h3>
       <p class="sheet-note">設備は今の土地でだけ使えます。移住すると、道具と素材の半分だけ持っていけます。</p>

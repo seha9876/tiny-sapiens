@@ -1,6 +1,7 @@
 // 季節の行事（SPEC §26）。食料を使って、しばらく続く力を得る。
 import { BALANCE } from '../data/balance';
 import { RITES } from '../data/rites';
+import { computeConsumption } from './food';
 import { getCalendar } from './calendar';
 import { record } from './chronicle';
 import { addQuestProgress } from './quests';
@@ -26,6 +27,8 @@ export interface RiteView {
   /** 今の季節に開けるもの */
   options: { id: string; name: string; description: string; effect: string }[];
   weeks: number;
+  /** 開くと、たくわえが心ぼそくなるときの注意 */
+  warning: string | null;
   ok: boolean;
   reason?: string;
 }
@@ -36,13 +39,16 @@ export function getRiteView(state: GameState): RiteView {
   const now = activeRite(state);
   const reason = state.status !== 'playing' ? 'ゲームは終わっている'
     : state.rite && period(state.rite.heldWeek) === period(state.week) ? 'この季節は、もう開いた'
+    : state.week < BALANCE.rite.fromWeek ? `あと ${BALANCE.rite.fromWeek - state.week} 週で開ける`
     : state.food < cost ? `食料が ${cost} 必要`
     : undefined;
+  const left = (state.food - cost) / Math.max(0.1, computeConsumption(state));
   return {
     cost,
     active: now ? { name: now.name, effect: now.effect, weeksLeft: state.rite!.until - state.week } : null,
     options: RITES.filter((d) => d.season === season).map(({ id, name, description, effect }) => ({ id, name, description, effect })),
     weeks: BALANCE.rite.weeks,
+    warning: reason === undefined && left < BALANCE.rite.safeWeeks ? `開くと、食料はあと ${Math.floor(left)} 週ぶんになる` : null,
     ok: reason === undefined,
     reason,
   };

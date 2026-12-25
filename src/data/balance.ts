@@ -171,7 +171,7 @@ export const BALANCE = {
   /** 名前の長さの上限（SPEC §27） */
   names: { memberMax: 6, tribeMax: 10 },
   /** 季節の行事（SPEC §26）。食料 base + perMember × 人数で、weeks 週つづく */
-  rite: { base: 5, perMember: 1.5, weeks: 6 },
+  rite: { fromWeek: 12, base: 2, perMember: 1.3, weeks: 6, safeWeeks: 3 },
   /** 勝ったあとの物語（SPEC §25）。勝ってから冬を 1 回越えるごとに、採集と狩猟の実りに yieldPerWinter を、腐敗に rotPerWinter を掛ける */
   epilogue: {
     yieldPerWinter: 0.78, rotPerWinter: 1.2,
