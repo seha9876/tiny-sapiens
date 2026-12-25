@@ -460,7 +460,7 @@ TribesSheet から行う。数値は `BALANCE.tribe` の `gift` / `pact` / `alli
 ## 8. ランダムイベント
 
 - 毎ターン 37% の確率で 1 件発生する。条件を満たすものから重みで抽選する。
-- 条件 `EventCondition`: `region`（今の土地）、`epilogue`（勝ったあとの物語のあいだだけ。§25）、`minYearsSinceWin`（勝ってから越えた冬の数）、`hero`（主役になれるネームドがいる。下の「主役のいるイベント」）、`hasStructure`（今の土地にその設備がある。§14）、`hasChild`（子どもがいる）、`tribe`（相手の部族。§4.4）、`unmetTribe`（まだ出会っていない部族がいる）、`water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
+- 条件 `EventCondition`: `region`（今の土地）、`epilogue`（勝ったあとの物語のあいだだけ。§25）、`minFlagAge`（`hasFlag` のフラグが立ってからの週数。`state.flagWeeks`）、`minYearsSinceWin`（勝ってから越えた冬の数）、`hero`（主役になれるネームドがいる。下の「主役のいるイベント」）、`hasStructure`（今の土地にその設備がある。§14）、`hasChild`（子どもがいる）、`tribe`（相手の部族。§4.4）、`unmetTribe`（まだ出会っていない部族がいる）、`water`（今の土地が水辺か）、`seasons`、`minWeek`、`minPopulation`、`hasInvention`、`lacksInvention`、`hasElder`、`assigned { command, min }`、`minTools`、`hasFlag`、`lacksFlag`
 - 効果の数字は、結果の文の最後に「（食料 +18・知恵 +3）」のように添える（`effectSummary`。年代記には入れない）。
 - `outcomes` は上から順に見て、`when` を満たし、かつ `chance`（あれば。その確率で成立）に当たった最初の 1 つを適用する。`when` も `chance` もなければ常に成立。最後の 1 つは必ず成立するように書く。
 - 効果 `EventEffect`: `food` `foodPercent` `tools` `wisdom` `injure` `kill` `healthAll` `join` `abundance` `scout`（偵察ポイント。候補が出ているあいだは増えない。100 で頭打ちし、100 に達したら §4.2 と同じく候補を作る） `unflag`（フラグを消す） `cure`（ケガ人を count 人まで治す） `flag`（`state.flags` に文字列を足す。同じものは重複させない） `material`（素材 `{ id, amount }`。0 未満にしない）
@@ -486,7 +486,7 @@ interface EventChoice {
   5. 乱数は `state.rngState` から続けて使う。週は進めない。
 - `isAwaitingChoice(state)` は答え待ちかどうか。保存データに残った `pendingEvent` の id が今のイベントにないときは false で、次の `advanceTurn` で捨てる。
 - `getPendingEvent(state)` は UI 用に `{ title, text, choices: { label, hint?, ok, reason? }[] } | null` を返す。`reason` は「食料が 10 必要」「道具が 1 必要」。
-- 今のイベント（86 件、うち選択式 79 件。部族の 7 件は §4.4、素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
+- 今のイベント（94 件、うち選択式 87 件。部族の 7 件は §4.4、素材を使う 2 件は §4.3、冬だけの 3 件は §2.1）。数値は `src/data/events.ts` が正。
 
 | id | 題名 | 条件 | 選択肢 → 結果 |
 | --- | --- | --- | --- |
@@ -542,6 +542,11 @@ interface EventChoice {
 
 - `src/data/placeEvents.ts`。土地ごとに 1 件ずつ（計 11 件、重み 9）、その土地にいるあいだだけ起きる: 川辺の森「倒れた大木」、岩山「黒く光る岩」、草原「草原の火」、湖「湖にうつる月」、谷間「こだまの谷」、海辺の洞窟「潮のひいた朝」、高台「雲の上の朝」、湿地「沼のあわ」、赤い岩場「赤い土」、木の実の丘「リスのかくし場所」、凍てつく平原「氷の中の巨獣」。
 - 勝ったあとの物語（§25）だけで 6 件（重み 8〜9）: うわさを聞いて、近づく氷（2 冬〜）、畑のさかいめ、倉のネズミ、はじまりの歌、旅立ちたい若者たち。
+
+#### 部族ごとのつづきもの
+
+- `src/data/tribeStories.ts`。4 部族に 2 話ずつ（計 8 件）。1 話め（重み 7〜8、16 週〜）の選び方がフラグに残り、2 話め（重み 12、20 週あと〜）の文と結果が変わる。それぞれ 1 ゲームに 1 回。相手は `tribe.id` で決める。
+- 川の民「流されてきた子」→「川からの使い」、石の一族「言葉のない勝負」→「年寄りの置きみやげ」、狼の牙「傷ついた戦士」→「夜の足音」、貝の商人「ふしぎな約束」→「口笛がきこえる」。
 
 #### 主役のいるイベント
 
@@ -732,14 +737,14 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 
 | 戦略 | 勝率 | 勝ったときの平均 | 目標 |
 | --- | --- | --- | --- |
-| ふつう・考えて遊ぶ | 81% | 142 週 | 勝率は達成、平均は目標より少し早い |
+| ふつう・考えて遊ぶ | 78% | 144 週 | 勝率は達成、平均は目標より少し早い |
 | ふつう・全員で採集 | 11% | 281 週 | 達成 |
-| きびしい・考えて遊ぶ | 47% | 151 週 | 達成 |
+| きびしい・考えて遊ぶ | 43% | 154 週 | 達成 |
 | やさしい・考えて遊ぶ | 97% | 118 週 | 達成 |
 | ふつう・考えて遊ぶが、設備・加護・伝説の獣を使わない（参考） | 75% | 152 週 | - |
 | ふつう・獲物を見ない（参考） | 59% | 208 週 | - |
 | ふつう・おまかせ（§20）と安い発明から（参考） | 88% | 179 週 | - |
-| ふつう・大集会をめざす（参考。狼の牙とは結ばない） | 72% | 206 週 | - |
+| ふつう・大集会をめざす（参考。狼の牙とは結ばない） | 70% | 191 週 | - |
 
 - おまかせは手がたいが、狙いを決めて遊ぶより 50 週ほど遅い。
 - 調整したつまみ: 採集・狩猟の収穫と土地のやせ方（§4）、段 5 のコストと村づくりの人口（§7）、年ごとの冬のきびしさ（§16）、きびしいの消費（§12.1）。

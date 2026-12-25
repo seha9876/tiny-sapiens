@@ -44,6 +44,7 @@ export function unmetTribes(state: Pick<GameState, 'neighbors'>): TribeDef[] {
 /** 出会っている部族のうち、条件を満たすもの（イベントの相手の候補） */
 export function eligibleNeighbors(state: Pick<GameState, 'neighbors'>, c: TribeCondition): Neighbor[] {
   return state.neighbors.filter((n) => {
+    if (c.id !== undefined && n.id !== c.id) return false;
     if (c.minRelation !== undefined && n.relation < c.minRelation) return false;
     if (c.maxRelation !== undefined && n.relation > c.maxRelation) return false;
     if (c.pact !== undefined && (n.pact === true) !== c.pact) return false;

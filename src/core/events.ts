@@ -68,6 +68,7 @@ export function meetsCondition(s: GameState, c: EventCondition | undefined, a: C
   if (c.hasStructure && !s.camp.structures.includes(c.hasStructure)) return false;
   if (c.hasChild !== undefined && s.members.some((m) => getAgeStage(m) === 'child') !== c.hasChild) return false;
   if (c.hasFlag !== undefined && !s.flags.includes(c.hasFlag)) return false;
+  if (c.hasFlag !== undefined && c.minFlagAge !== undefined && s.week - (s.flagWeeks?.[c.hasFlag] ?? -Infinity) < c.minFlagAge) return false;
   if (c.lacksFlag !== undefined && s.flags.includes(c.lacksFlag)) return false;
   return true;
 }
@@ -184,7 +185,10 @@ function applyEffect(s: GameState, rng: Rng, e: EventEffect, log: LogEntry[], ct
       s.materials[e.id] = Math.max(0, s.materials[e.id] + e.amount);
       break;
     case 'flag':
-      if (!s.flags.includes(e.flag)) s.flags.push(e.flag);
+      if (!s.flags.includes(e.flag)) {
+        s.flags.push(e.flag);
+        s.flagWeeks = { ...s.flagWeeks, [e.flag]: s.week };
+      }
       break;
     case 'unflag':
       s.flags = s.flags.filter((f) => f !== e.flag);

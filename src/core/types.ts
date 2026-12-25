@@ -288,6 +288,8 @@ export interface GameState {
   victory: VictoryId | null;
   /** 勝ったあとの物語（SPEC §25）を始めた週。始めていなければ省略。このとき status は playing に戻り、victory は残る */
   epilogueFrom?: number;
+  /** フラグを立てた週（SPEC §8.1）。ない古いセーブでは、十分に前とみなす */
+  flagWeeks?: Record<string, number>;
   /** 寒さへの工夫の段数（SPEC §25） */
   warmth?: number;
   /** 最後に開いた行事（SPEC §26）。until の週より前なら効いている */
@@ -520,6 +522,8 @@ export interface RegionDef {
 
 /** 部族を相手にするイベントの条件（SPEC §4.4）。出会っている部族のうち満たすものから 1 つを相手に選ぶ */
 export interface TribeCondition {
+  /** この部族だけ */
+  id?: TribeId;
   minRelation?: number;
   maxRelation?: number;
   temperament?: Temperament;
@@ -563,6 +567,8 @@ export interface EventCondition {
   hasStructure?: StructureId;
   /** 子どもがいる（true）・いない（false）ときだけ */
   hasChild?: boolean;
+  /** hasFlag のフラグが立ってから、これだけ週がたっている */
+  minFlagAge?: number;
   hasFlag?: string;
   lacksFlag?: string;
 }
