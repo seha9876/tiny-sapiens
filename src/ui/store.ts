@@ -18,6 +18,7 @@ import {
   collectCodex,
   getAchievementDef,
   getCodexView,
+  getDailySetup,
   newCodexNames,
   toRunRecord,
   clampAssignments,
@@ -204,10 +205,11 @@ export function todayKey(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** 今日の部族: 日付から決まるシードで、誰でも同じ始まり方になる（ふつう・旅の民） */
+/** 今日の部族: 日付から決まるシードで、誰でも同じ始まり方になる（ふつう。起源と試練は日替わり） */
 export function newDailyGame() {
   const date = todayKey();
-  start(createGame(seedFromText(`daily-${date}`), 'normal', { daily: date }));
+  const { seed, origin, trials } = getDailySetup(date);
+  start(createGame(seed, 'normal', { origin, trials, daily: date }));
 }
 
 function start(state: GameState) {

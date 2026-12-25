@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { trialsUnlocked, type TrialId, getCodexView, getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
+import { getDailySetup, trialsUnlocked, type TrialId, getCodexView, getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { CodexSheet } from '../components/CodexSheet';
@@ -117,7 +117,7 @@ export function TitleScreen() {
                 {todayBest !== undefined ? ` ／ 最高点 ${todayBest}` : ''}
               </span>
             </span>
-            <small>日付で決まる、みんな同じはじまり。ふつう・旅の民</small>
+            <small>ふつう・{getDailySetup(today).label}。日替わりで、みんな同じはじまり</small>
           </span>
         </button>
       </div>

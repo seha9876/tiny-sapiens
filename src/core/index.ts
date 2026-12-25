@@ -32,6 +32,9 @@ export { getAdvice, reviewDefeat, getNextGoals, type Advice, type Goal } from '.
 /** 勝ったあとの物語 */
 export { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, improveWarmth, inEpilogue, type WarmthView, type EpilogueView } from './epilogue';
 
+/** 今日の部族 */
+export { getDailySetup, type DailySetup } from './daily';
+
 /** 一年のふり返り */
 export { getYearReview, type YearReview } from './yearReview';
 
