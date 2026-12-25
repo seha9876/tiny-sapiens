@@ -16,7 +16,7 @@ import { TRIALS } from '../data/trials';
 import type { BonusType, EffectSource, GameState, InventionId, ModifierTarget } from './types';
 
 /** 補正のもとになる状態。発明の id の配列だけを渡してもよい */
-export type ModSource = Partial<Pick<GameState, 'members' | 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite' | 'spear' | 'keepsake' | 'warmth'>>;
+export type ModSource = Partial<Pick<GameState, 'members' | 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite' | 'spear' | 'berries' | 'keepsake' | 'warmth'>>;
 
 /** 勝ってから越えた冬の数。勝ったあとの物語でなければ 0 */
 export function wintersSinceVictory(s: Partial<Pick<GameState, 'epilogueFrom' | 'week'>>): number {
@@ -40,6 +40,11 @@ function coldEarth(s: ModSource): EffectSource[] {
 }
 
 /** 今週の槍投げで当てた数（SPEC §28） */
+function berrySource(s: ModSource): EffectSource[] {
+  const mult = s.berries && s.berries.week === s.week ? BALANCE.berries.rewards[s.berries.grade] : undefined;
+  return mult ? [{ modifiers: [{ target: 'gather', mult }] }] : [];
+}
+
 function spearSource(s: ModSource): EffectSource[] {
   const reward = s.spear && s.spear.week === s.week ? BALANCE.spear.rewards[s.spear.hits] : undefined;
   return reward ? [{ modifiers: [{ target: 'huntSuccess', mult: reward[0]! }, { target: 'hunt', mult: reward[1]! }] }] : [];
@@ -62,6 +67,7 @@ function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] 
     ...TRIBES.filter((d) => s.neighbors?.some((n) => n.pact && n.id === d.id)).map((d) => d.pact),
     ...RITES.filter((d) => s.rite && s.week !== undefined && s.week < s.rite.until && d.id === s.rite.id),
     ...spearSource(s),
+    ...berrySource(s),
     ...HUNT_STANCES.filter((d) => d.id === s.huntStance),
     ...TRIALS.filter((d) => s.trials?.includes(d.id)),
     ...coldEarth(s),

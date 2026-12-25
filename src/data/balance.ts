@@ -158,6 +158,15 @@ export const BALANCE = {
     throws: 3, cooldownWeeks: 4, minDifficulty: 2,
     rewards: [[1, 1], [1.08, 1.05], [1.18, 1.15], [1.3, 1.3]],
     swing: 0.42, speedBase: 1.5, speedPerDifficulty: 0.3, flightSeconds: 0.35, hitWidth: 0.09, hitWidthPerDifficulty: 0.012,
+    /** 難易度ごとの、獲物の速さの倍率 */
+    pace: { easy: 0.8, normal: 1, hard: 1.12 },
+  },
+  /** 木の実つみ（SPEC §32）。gradeShares は、赤い実の全部に対する、出来 1〜3 に必要な点の割合 */
+  berries: {
+    fromWeek: 2, cooldownWeeks: 4, minSeason: 0.7, slots: 9, seconds: 10, everySeconds: 0.55, showSeconds: 1.35, poisonChance: 0.32, poisonPenalty: 2,
+    /** 難易度ごとの、見えている時間の倍率 */
+    pace: { easy: 1.25, normal: 1, hard: 0.85 },
+    gradeShares: [0.4, 0.65, 0.88], rewards: [1, 1.08, 1.16, 1.25],
   },
   /** 名前の長さの上限（SPEC §27） */
   names: { memberMax: 6, tribeMax: 10 },

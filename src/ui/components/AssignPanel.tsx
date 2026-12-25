@@ -1,11 +1,11 @@
-import { getCaveView, getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { getBerryView, getCaveView, getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
 import { OpportunityStrip } from './OpportunityStrip';
 import { StepButton } from './StepButton';
 import { canMigrateNow, stars } from './helpers';
-import { autoAssign, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, spearOpen, type CommandKey } from '../store';
+import { autoAssign, berryOpen, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, spearOpen, type CommandKey } from '../store';
 
 function HuntInfo({ h }: { h: HuntPreview }) {
   return (
@@ -140,6 +140,8 @@ export function AssignPanel() {
   const spear = getSpearView(s, clamped);
   const opportunity = getOpportunityView(s, clamped);
   const waiting = isAwaitingChoice(s);
+  const berries = getBerryView(s, clamped);
+  const canPick = !waiting && berries !== null && berries.weeksLeft === 0;
   const canThrow = !waiting && spear !== null && spear.weeksLeft === 0;
   const canInvent = getInventionTree(s).some((t) => t.inventions.some((i) => i.status === 'ready'));
   const canBuild = getCampView(s).canBuildAny || getCaveView(s).ok;
@@ -174,6 +176,11 @@ export function AssignPanel() {
                 <button type="button" class="spear-quick" onClick={() => (spearOpen.value = true)} aria-label="槍を投げる">
                   <Sprite id="icon.cmd.hunt" size={26} />
                   <small>投げる</small>
+                </button>
+              ) : c.id === 'gather' && canPick ? (
+                <button type="button" class="spear-quick" onClick={() => (berryOpen.value = true)} aria-label="木の実つみ">
+                  <Sprite id="icon.cmd.gather" size={26} />
+                  <small>つむ</small>
                 </button>
               ) : <Sprite id={`icon.cmd.${c.id}`} size={36} />}
               <div class="assign-name">

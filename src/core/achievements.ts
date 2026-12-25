@@ -62,6 +62,7 @@ export function checkAchievements(state: GameState, codexPercent = 0): Achieveme
     cave_deep: (st.deepestCave ?? 0) >= BALANCE.cave.maxDepth,
     bonded: getActiveBonds(state).length >= 2,
     opportunist: (st.opportunities ?? 0) >= 12,
+    berry_perfect: (state.berries?.perfects ?? 0) >= 1,
     spear_perfect: (state.spear?.perfects ?? 0) >= 1,
     trial_one: won && state.trials.length >= 1,
     trial_all: won && state.trials.length >= TRIALS.length,

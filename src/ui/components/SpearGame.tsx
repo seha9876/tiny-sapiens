@@ -32,7 +32,7 @@ function Play({ view }: { view: NonNullable<ReturnType<typeof getSpearView>> }) 
     let frame = 0;
     let before = 0.5;
     const move = () => {
-      const x = preyPosition(seconds(), target.difficulty);
+      const x = preyPosition(seconds(), target.difficulty, target.pace);
       if (prey.current) {
         prey.current.style.left = `${x * 100}%`;
         // 絵は左向き。右へ走るときは裏返す
@@ -48,7 +48,7 @@ function Play({ view }: { view: NonNullable<ReturnType<typeof getSpearView>> }) 
 
   const throwSpear = () => {
     if (flying || done) return;
-    const hit = spearHits(seconds(), target.difficulty);
+    const hit = spearHits(seconds(), target.difficulty, target.pace);
     setFlying(true);
     playSound('tap');
     timer.current = setTimeout(() => {

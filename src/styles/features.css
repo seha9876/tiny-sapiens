@@ -372,3 +372,22 @@ body, .app { overflow-x: clip; }
 .keepsake-item.on { border-color: #c9862a; background: #fdeec9; }
 .keepsake-toggle { margin: 10px 0; }
 .keepsake-toggle input { flex: none; width: 20px; height: 20px; accent-color: #8a5a10; }
+
+/* 木の実つみ */
+.berry-rules { list-style: none; margin: 0 0 8px; padding: 0; text-align: left; }
+.berry-rules li { display: flex; align-items: center; gap: 12px; padding: 6px 8px; }
+.berry-rules b { display: block; }
+.berry-time { height: 10px; margin-bottom: 8px; overflow: hidden; border-radius: 5px; background: #eadfc8; }
+.berry-time i { display: block; height: 100%; background: #e0a23a; }
+.berry-field { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; border-radius: 16px; background: #dcebc6; touch-action: manipulation; user-select: none; }
+.berry-slot { position: relative; height: min(104px, 17dvh); padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; line-height: 0; }
+.berry-item { position: absolute; inset: 10% 18%; animation: berry-pop 0.16s ease-out; }
+.berry-slot.got .berry-item { transform: translateY(-40%) scale(0.6); opacity: 0; transition: 0.25s; }
+.berry-slot.ouch { background: rgba(163, 50, 31, 0.35); }
+.berry-score { margin: 8px 0; font-weight: 800; }
+.berry-score span { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #eadfc8; color: var(--ink-soft); font-size: 0.76rem; }
+.berry-score span.on { background: #2f6f3a; color: #fff; }
+.berry-actions { display: flex; gap: 8px; }
+.berry-actions .btn { flex: 1; }
+@keyframes berry-pop { from { transform: scale(0.3); } }
+@media (prefers-reduced-motion: reduce) { .berry-item { animation: none; } }

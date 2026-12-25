@@ -18,6 +18,7 @@ import {
   collectCodex,
   chooseTalent,
   enterCave,
+  finishBerries,
   finishSpear,
   goDeeper,
   keepsakeKey,
@@ -132,6 +133,7 @@ function closeSheets() {
   settingsSheetOpen.value = false;
   helpSheetOpen.value = false;
   spearOpen.value = false;
+  berryOpen.value = false;
   caveOpen.value = false;
 }
 
@@ -306,6 +308,19 @@ export function autoAssign() {
 
 /** 槍投げの画面を開いているか */
 export const spearOpen = signal(false);
+
+/** 木の実つみの画面を開いているか */
+export const berryOpen = signal(false);
+
+export function doFinishBerries(picked: number[]) {
+  const s = game.value;
+  berryOpen.value = false;
+  if (!s) return;
+  const next = finishBerries(s, clampAssignments(s, draft.value), picked);
+  if (next === s) return;
+  commit(next);
+  trackProgress(s, next);
+}
 
 export function doFinishSpear(hits: number) {
   const s = game.value;

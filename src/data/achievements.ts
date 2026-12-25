@@ -42,6 +42,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'cave_deep', name: 'はじまりの壁画', description: '洞窟のいちばん奥にたどりついた。' },
   { id: 'bonded', name: '祖霊の輪', description: '加護の結びを 2 つ目ざめさせた。' },
   { id: 'opportunist', name: '風をよむ者', description: '1 回の物語で、好機を 12 回つかんだ。' },
+  { id: 'berry_perfect', name: 'かごがいっぱい', description: '木の実つみで、最高の出来になった。' },
   { id: 'spear_perfect', name: '百発百中', description: '槍投げで、3 本すべて当てた。' },
   { id: 'trial_one', name: '試練をこえて', description: '試練を 1 つ以上重ねて勝った。' },
   { id: 'trial_all', name: '氷河の伝説', description: '試練をすべて重ねて勝った。' },

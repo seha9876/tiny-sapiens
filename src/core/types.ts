@@ -163,6 +163,7 @@ export type AchievementId =
   | 'bonded'
   | 'opportunist'
   | 'spear_perfect'
+  | 'berry_perfect'
   | 'festival'
   | 'warmth_five'
   | 'codex_half'
@@ -308,6 +309,8 @@ export interface GameState {
   /** 今週の好機（SPEC §29）。week が今週のときだけ有効 */
   opportunity?: { id: string; week: number };
   /** 最後の槍投げ（SPEC §28）。hits はその週の狩りにだけ効く。perfects は全部当てた回数 */
+  /** 木の実つみ（SPEC §32）。week につんだときの出来 */
+  berries?: { week: number; grade: number; perfects: number };
   spear?: { week: number; hits: number; perfects: number };
   /** 選択式のできごとが最後に起きた週（SPEC §8.1） */
   eventWeeks?: Record<string, number>;

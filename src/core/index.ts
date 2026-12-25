@@ -47,6 +47,9 @@ export { chooseTalent, getTalentOffer } from './talents';
 /** 今週の好機 */
 export { getOpportunityView, type OpportunityView } from './opportunities';
 
+/** 木の実つみ */
+export { finishBerries, getBerryView, scoreBerries, type BerryView } from './berries';
+
 /** 槍投げ */
 export { finishSpear, getSpearView, preyPosition, spearHits, type SpearView } from './spear';
 

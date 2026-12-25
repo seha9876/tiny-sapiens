@@ -12,6 +12,7 @@ import {
   AnimalTiger,
   AnimalWolf,
 } from './svg/animals';
+import { BerryBush, BerryPoison, BerryRipe } from './svg/berries';
 import { BgCave, IconCave } from './svg/cave';
 import { BgAutumn, BgSpring, BgSummer, BgWinter } from './svg/backgrounds';
 import {
@@ -94,6 +95,9 @@ export type SpriteId =
   | 'member.elder'
   | `animal.${AnimalId}`
   | 'bg.spring'
+  | 'berry.bush'
+  | 'berry.ripe'
+  | 'berry.poison'
   | 'bg.cave'
   | 'icon.cave'
   | 'bg.summer'
@@ -173,6 +177,9 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'animal.mammoth': { svg: AnimalMammoth },
   'animal.tiger': { svg: AnimalTiger },
   'bg.spring': { svg: BgSpring },
+  'berry.bush': { svg: BerryBush },
+  'berry.ripe': { svg: BerryRipe },
+  'berry.poison': { svg: BerryPoison },
   'bg.cave': { svg: BgCave },
   'icon.cave': { svg: IconCave },
   'bg.summer': { svg: BgSummer },

@@ -19,6 +19,7 @@ import { setNamedJob } from './named';
 import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
 import { enterCave, getCaveView, goDeeper, leaveCave } from './caves';
+import { finishBerries, getBerryView } from './berries';
 import { chooseTalent, getTalentOffer } from './talents';
 import { getOpportunityView } from './opportunities';
 import { finishSpear } from './spear';
@@ -227,6 +228,10 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
       if (lack <= 0) plan = p;
     }
     // SIM_SPEAR で、槍投げで毎回当てる数を決められる（省略すると投げない）
+    if (env.SIM_BERRY) {
+      const v = getBerryView(s, clampAssignments(s, plan));
+      if (v) s = finishBerries(s, clampAssignments(s, plan), v.items.flatMap((x, i) => (x.kind === 'ripe' ? [i] : [])).slice(0, v.grades[Number(env.SIM_BERRY)]!.score));
+    }
     if (env.SIM_SPEAR) s = finishSpear(s, clampAssignments(s, plan), Number(env.SIM_SPEAR));
     s = advanceTurn(s, plan).state;
   }

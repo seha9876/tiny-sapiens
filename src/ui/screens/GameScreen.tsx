@@ -10,6 +10,7 @@ import { NamedSheet } from '../components/NamedSheet';
 import { QuestStrip } from '../components/QuestStrip';
 import { RegionSheet } from '../components/RegionSheet';
 import { ResultSheet } from '../components/ResultSheet';
+import { BerryGame } from '../components/BerryGame';
 import { SpearGame } from '../components/SpearGame';
 import { StatusBar } from '../components/StatusBar';
 import { TalentSheet } from '../components/TalentSheet';
@@ -39,6 +40,7 @@ export function GameScreen() {
       <EventChoiceSheet />
       <ResultSheet />
       <SpearGame />
+      <BerryGame />
       <TurnPlayback />
     </div>
   );
