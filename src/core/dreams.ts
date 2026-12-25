@@ -61,6 +61,8 @@ const defOf = (id: string): DreamDef | undefined => DREAMS.find((d) => d.id === 
 
 /** 週の終わり: かなった夢をたたえ、夢のない者は新しい夢を見る（state は呼び出し側が所有するコピー）。本流の乱数は使わない */
 export function updateDreams(state: GameState, log: LogEntry[]): void {
+  // シナリオは、決まった始まり方で難しさを合わせてあるので、夢は見ない
+  if (state.scenario) return;
   for (const m of state.members) {
     const n = m.named;
     if (!n) continue;

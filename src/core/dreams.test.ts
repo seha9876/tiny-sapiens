@@ -70,6 +70,12 @@ describe('ネームドの夢', () => {
     expect(m.named!.dream!.id).not.toBe(old);
   });
 
+  it('シナリオでは夢を見ない', () => {
+    const s = { ...base(), scenario: { id: 'giants', from: 0, until: 40 } };
+    updateDreams(s, []);
+    expect(heroOf(s).named!.dream).toBeUndefined();
+  });
+
   it('移住の夢は、ほかの土地へ移るとかなう', () => {
     const s = base();
     const m = heroOf(s);

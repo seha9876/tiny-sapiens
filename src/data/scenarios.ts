@@ -21,7 +21,7 @@ export const SCENARIOS: ScenarioDef[] = [
   {
     id: 'full_store', name: '冬じたく', story: '長老は、つぼの底をのぞいて首をふった。「今年の冬は長いぞ。集められるだけ集めるんじゃ」。',
     goalText: '食料を 100 たくわえる', goal: { metric: 'food', target: 100 }, weeks: 24, stars: [12, 18],
-    seed: 15, difficulty: 'normal', startWeek: 12, setup: { food: 40, tools: 4, adults: 2, inventions: ['stone_tools'] },
+    seed: 52, difficulty: 'normal', startWeek: 12, setup: { food: 40, tools: 4, adults: 2, inventions: ['stone_tools'] },
   },
   {
     id: 'bright_minds', name: 'ひらめきの季節', story: '長老が言う。「わしの目の黒いうちに、新しいものをたくさん見せておくれ」。',
