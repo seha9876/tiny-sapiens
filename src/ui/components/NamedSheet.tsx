@@ -1,5 +1,5 @@
 import { getNamedRows } from '../../core';
-import { Sprite } from '../art/Sprite';
+import { MemberSprite } from './MemberSprite';
 import { BottomSheet } from './BottomSheet';
 import { NamedJobChips } from './NamedJobChips';
 import { game, memberSheet, namedSheetOpen } from '../store';
@@ -31,7 +31,7 @@ export function NamedSheet() {
           {rows.map((r) => (
             <li class="named-row" key={r.id}>
               <button type="button" class="named-who" onClick={() => (memberSheet.value = r.id)} aria-label={`${r.name}の詳細`}>
-                <Sprite id={`member.${r.stage}`} size={32} variant={r.injured ? 'injured' : undefined} />
+                <MemberSprite id={r.id} size={32} />
                 <span class="named-name">{r.name}</span>
                 {r.traitName ? <small class="named-trait">{r.traitName}</small> : null}
                 {r.forcedRest ? <small class="named-forced">{r.injured ? 'ケガで今週は休み' : '子どもなので休み'}</small> : null}

@@ -1,5 +1,6 @@
 import { getMemberDetail } from '../../core';
 import { COMMANDS as commands } from '../../data/commands';
+import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import { BottomSheet } from './BottomSheet';
 import { NameEdit } from './NameEdit';
@@ -53,7 +54,7 @@ export function MemberSheet() {
         </p>
       ) : null}
       <div class="member-head">
-        <Sprite id={`member.${d.stage}`} size={72} variant={d.injured ? 'injured' : undefined} title={d.name} />
+        <MemberSprite id={d.id} size={72} title={d.name} />
         <div class="member-facts">
           {d.named ? (
             <span class="named-tag">

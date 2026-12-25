@@ -1,4 +1,5 @@
 import { getPendingEvent } from '../../core';
+import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import { BottomSheet } from './BottomSheet';
 import { doResolveEvent, game, pendingLog, playback } from '../store';
@@ -14,7 +15,7 @@ export function EventChoiceSheet() {
     <BottomSheet title={ev.title}>
       {ev.hero ? (
         <div class="event-hero">
-          <Sprite id={`member.${ev.hero.stage}`} size={64} />
+          <MemberSprite id={ev.hero.id} size={64} />
           <span><Sprite id="icon.named" size={18} /> <b>{ev.hero.name}</b> <small>{ev.hero.traitName}</small></span>
         </div>
       ) : null}

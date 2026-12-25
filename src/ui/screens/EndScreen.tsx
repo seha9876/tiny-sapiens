@@ -17,12 +17,14 @@ import {
   type VictoryId,
 } from '../../core';
 import { historyWithNow } from '../../core/report';
+import { crowdVariant } from '../art/look';
 import { Sprite } from '../art/Sprite';
 import { ChronicleList } from '../components/ChronicleList';
 import { KeepsakePicker } from '../components/KeepsakeView';
 import { ScenarioEnd } from './ScenarioEnd';
 import { HistoryChart } from '../components/HistoryChart';
 import { Mural } from '../components/Mural';
+import { FamilyPhoto } from '../components/FamilyPhoto';
 import { ShareBox } from '../components/ShareBox';
 import { backToTitle, doContinueAfterVictory, copyText, game, meta, newBest } from '../store';
 
@@ -32,23 +34,23 @@ function VictoryArt({ victory }: { victory: VictoryId }) {
     return (
       <>
         <Sprite id="animal.deer" size={64} />
-        <Sprite id="member.adult" size={84} />
+        <Sprite id="member.adult" size={84} variant={crowdVariant(1)} />
         <Sprite id="animal.deer" size={56} />
         <Sprite id="animal.boar" size={52} />
-        <Sprite id="member.child" size={56} />
+        <Sprite id="member.child" size={56} variant={crowdVariant(2)} />
       </>
     );
   }
   if (victory === 'village') {
     return (
       <>
-        <Sprite id="member.child" size={52} />
-        <Sprite id="member.adult" size={72} />
-        <Sprite id="member.elder" size={68} />
-        <Sprite id="member.adult" size={80} />
-        <Sprite id="member.child" size={48} />
-        <Sprite id="member.adult" size={72} />
-        <Sprite id="member.elder" size={64} />
+        <Sprite id="member.child" size={52} variant={crowdVariant(3)} />
+        <Sprite id="member.adult" size={72} variant={crowdVariant(4)} />
+        <Sprite id="member.elder" size={68} variant={crowdVariant(5)} />
+        <Sprite id="member.adult" size={80} variant={crowdVariant(6)} />
+        <Sprite id="member.child" size={48} variant={crowdVariant(7)} />
+        <Sprite id="member.adult" size={72} variant={crowdVariant(8)} />
+        <Sprite id="member.elder" size={64} variant={crowdVariant(9)} />
       </>
     );
   }
@@ -56,18 +58,18 @@ function VictoryArt({ victory }: { victory: VictoryId }) {
     return (
       <>
         {['#4f9ed8', '#8d8a82'].map((c) => <Sprite key={c} id="icon.tribe" size={52} variant={c} />)}
-        <Sprite id="member.adult" size={76} />
+        <Sprite id="member.adult" size={76} variant={crowdVariant(10)} />
         <Sprite id="structure.plaza" size={72} />
-        <Sprite id="member.elder" size={68} />
+        <Sprite id="member.elder" size={68} variant={crowdVariant(11)} />
         {['#b8452f', '#e0a23a'].map((c) => <Sprite key={c} id="icon.tribe" size={52} variant={c} />)}
       </>
     );
   }
   return (
     <>
-      <Sprite id="member.elder" size={72} />
-      <Sprite id="member.adult" size={84} />
-      <Sprite id="member.child" size={60} />
+      <Sprite id="member.elder" size={72} variant={crowdVariant(12)} />
+      <Sprite id="member.adult" size={84} variant={crowdVariant(13)} />
+      <Sprite id="member.child" size={60} variant={crowdVariant(14)} />
     </>
   );
 }
@@ -115,8 +117,9 @@ export function EndScreen() {
       <p class="end-sub">
         {info ? info.text : epilogue ? `新しい時代をひらいた部族は、そのあと ${epilogue.weeksSince} 週、${epilogue.winters} 回の冬を越えて、長い眠りについた。` : '最後の一人が、静かに眠りについた。'}
       </p>
+      {won ? <FamilyPhoto s={s} /> : null}
       <section class="tale" aria-label="語りつがれる物語">
-        {getTale(s).map((line, i) => <p key={line} style={{ animationDelay: `${0.4 + i * 0.7}s` }}>{line}</p>)}
+        {getTale(s).map((line, i) => <p key={line} style={{ animationDelay: `${0.1 + i * 0.5}s` }}>{line}</p>)}
       </section>
       {review ? (
         <p class="end-review">

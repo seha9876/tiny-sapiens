@@ -1,4 +1,5 @@
 import { getCaveView } from '../../core';
+import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import { caveOpen, doEnterCave, doGoDeeper, doLeaveCave, game, pendingLog, playback } from '../store';
 import { BottomSheet } from './BottomSheet';
@@ -20,7 +21,7 @@ export function CaveSheet() {
           {v.heroes.map((h) => (
             <li key={h.id}>
               <button type="button" class={`choice cave-hero${v.ok ? '' : ' choice-off'}`} disabled={!v.ok} onClick={() => doEnterCave(h.id)}>
-                <Sprite id={`member.${h.stage}`} size={40} />
+                <MemberSprite id={h.id} size={40} />
                 <span><span class="choice-label">{h.name}</span><small class="choice-hint">偵察 Lv{h.scoutLevel}（高いほど安全） ・ 体力 {h.health}</small></span>
               </button>
             </li>
@@ -37,7 +38,7 @@ export function CaveSheet() {
     >
       <div class="cave-scene" key={a.depth}>
         <Sprite id="bg.cave" width="100%" height="100%" />
-        <span class="cave-walker"><Sprite id={`member.${a.stage}`} size={64} title={a.hero} /></span>
+        <span class="cave-walker"><MemberSprite id={a.heroId} size={64} title={a.hero} /></span>
       </div>
       <p class="cave-depth" aria-label={`${a.maxDepth} の間のうち ${a.depth} まで来た`}>
         {Array.from({ length: a.maxDepth }, (_, i) => <i key={i} class={i < a.depth ? 'on' : ''} />)}

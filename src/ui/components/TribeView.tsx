@@ -1,4 +1,5 @@
 import { ageYears, getAgeStage, getAnimalDef, getCalendar, getLegendDef, getMemberJobs, getMurmurs, getStructureDef } from '../../core';
+import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import { campSheetOpen, draft, game, memberSheet } from '../store';
 
@@ -61,7 +62,7 @@ export function TribeView() {
               onClick={() => (memberSheet.value = m.id)}
             >
               <span class={`member-body${m.injured || m.health < LOW_HEALTH ? ' member-slow' : ''}`} style={{ animationDelay: `${-(i * 0.37) % 2.4}s` }}>
-                <Sprite id={`member.${getAgeStage(m)}`} size={size} variant={m.injured ? 'injured' : undefined} title={label} />
+                <MemberSprite id={m.id} size={size} title={label} />
               </span>
               {job === 'rest' && getAgeStage(m) === 'child' ? null : (
                 <span class={`member-job member-job-${job}`} key={job}>

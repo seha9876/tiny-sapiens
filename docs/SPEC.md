@@ -593,6 +593,13 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
   - 選択肢イベントの決定（§8.1）
 - `getChronicle(state)` は UI 用に、年・季節ごとにまとめた `{ year, seasonName, entries: { weekOfSeason, kind, text }[] }[]` を新しい順に返す。
 
+### 8.3 仲間の見た目
+
+- 仲間はひとりずつ、肌（4）・髪の色（5）・髪型（6）・服（5）の組み合わせがちがう。シードと名簿の番号から決まり（`src/ui/art/look.ts`）、一生変わらない。ルールには影響せず、セーブにも残さない。
+- ネームドは、牙の首かざりをつける。長老は、ひげか、長い白髪のおだんご。
+- 勝ったとき・シナリオの終わりに、生きている仲間がみんなでならぶ絵（`FamilyPhoto`）を出す。ネームドには名前をそえる。
+- 絵は `MemberSprite`（いる仲間）か、`crowdVariant`（名前のない大勢）を通して `Sprite` の `variant` で描き分ける。
+
 ## 9. ターン処理の順序（`advanceTurn`）
 
 1. 割り振りを補正する（割り振れる人数を超える分は休養に回す）。ネームドは自分の仕事に就く（ケガ・子どもは休養）

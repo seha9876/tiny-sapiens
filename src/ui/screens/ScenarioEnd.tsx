@@ -1,6 +1,8 @@
 import { getScenarioView, reviewDefeat, type GameState } from '../../core';
+import { crowdVariant } from '../art/look';
 import { Sprite } from '../art/Sprite';
 import { HistoryChart } from '../components/HistoryChart';
+import { FamilyPhoto } from '../components/FamilyPhoto';
 import { ShareBox } from '../components/ShareBox';
 import { Stars } from '../components/ScenarioSheet';
 import { historyWithNow } from '../../core/report';
@@ -14,7 +16,7 @@ export function ScenarioEnd({ s }: { s: GameState }) {
   return (
     <div class={`end-screen ${won ? 'end-won' : 'end-lost'}`}>
       <div class="end-art">
-        {won ? <><Sprite id="member.elder" size={72} /><Sprite id="member.adult" size={84} /><Sprite id="member.child" size={60} /></> : <Sprite id="animal.wolf" size={96} />}
+        {won ? <><Sprite id="member.elder" size={72} variant={crowdVariant(1)} /><Sprite id="member.adult" size={84} variant={crowdVariant(2)} /><Sprite id="member.child" size={60} variant={crowdVariant(3)} /></> : <Sprite id="animal.wolf" size={96} />}
       </div>
       <h1 class="end-title">{won ? '達成！' : 'とどかなかった…'}</h1>
       <p class="end-sub">「{v.name}」 {v.goalText}</p>
@@ -22,6 +24,7 @@ export function ScenarioEnd({ s }: { s: GameState }) {
       <ul class="scenario-rules">
         {v.starTexts.map((t, i) => <li key={t} class={v.stars >= 3 - i ? 'on' : ''}>★{3 - i}： {t}</li>)}
       </ul>
+      <FamilyPhoto s={s} />
       {review ? (
         <p class="end-review">
           <Sprite id="member.elder" size={44} />

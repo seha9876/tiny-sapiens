@@ -370,7 +370,7 @@ export interface PendingEventView {
   title: string;
   text: string;
   /** 主役のネームド（主役のいるイベントだけ） */
-  hero?: { name: string; stage: AgeStage; traitName: string };
+  hero?: { id: number; name: string; stage: AgeStage; traitName: string };
   choices: { label: string; hint?: string; ok: boolean; reason?: string }[];
 }
 
@@ -387,7 +387,7 @@ export function getPendingEvent(state: GameState): PendingEventView | null {
   return {
     title: fill(def.title),
     text: fill(def.text ?? ''),
-    ...(hero ? { hero: { name: hero.name, stage: getAgeStage(hero), traitName: traitOf(hero)?.name ?? '' } } : {}),
+    ...(hero ? { hero: { id: hero.id, name: hero.name, stage: getAgeStage(hero), traitName: traitOf(hero)?.name ?? '' } } : {}),
     choices: def.choices.map((c) => {
       const check = canChoose(state, c);
       return { label: fill(c.label), hint: c.hint && fill(c.hint), ok: check.ok, reason: check.reason };

@@ -1,6 +1,7 @@
 import { getMeal, getBerryView, getCaveView, getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
+import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import { OpportunityStrip } from './OpportunityStrip';
 import { StepButton } from './StepButton';
@@ -110,7 +111,7 @@ function NamedSummary({ s }: { s: GameState }) {
           const special = r.job !== 'rest' && r.job === r.specialty;
           return (
             <span class={`named-pill${r.forcedRest ? ' named-pill-off' : ''}`} key={r.id} title={r.traitName ? `${r.name}（${r.traitName}）` : r.name}>
-              <Sprite id={`member.${r.stage}`} size={22} variant={r.injured ? 'injured' : undefined} />
+              <MemberSprite id={r.id} size={22} />
               <Sprite id={`icon.cmd.${r.forcedRest ? 'rest' : r.job}`} size={18} />
               {!r.forcedRest && r.level !== null ? <b>Lv{r.level}</b> : null}
               {special && !r.forcedRest ? <span class="job-chip-star-inline">★</span> : null}

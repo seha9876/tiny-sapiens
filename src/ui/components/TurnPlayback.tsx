@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Scene } from '../../core';
+import { crowdVariant } from '../art/look';
 import { Sprite } from '../art/Sprite';
 import type { SpriteId } from '../art/registry';
 import { playSound, type SoundId } from '../audio/sound';
@@ -66,7 +67,7 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
         <div class="pb-crew">
           {Array.from({ length: crew }, (_, i) => (
             <span key={i} class={waiting ? 'pb-bob' : ''} style={{ animationDelay: `${i * 0.12}s` }}>
-              <Sprite id="member.adult" size={44} />
+              <Sprite id="member.adult" size={44} variant={crowdVariant(i)} />
             </span>
           ))}
         </div>
@@ -104,7 +105,7 @@ function Stage({ scene, phase }: { scene: Scene; phase: Phase }) {
         <div class="pb-crew">
           {Array.from({ length: crew }, (_, i) => (
             <span key={i} class={waiting ? 'pb-bob' : ''} style={{ animationDelay: `${i * 0.12}s` }}>
-              <Sprite id="member.adult" size={44} />
+              <Sprite id="member.adult" size={44} variant={crowdVariant(i)} />
             </span>
           ))}
         </div>

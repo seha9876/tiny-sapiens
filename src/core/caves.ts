@@ -64,6 +64,7 @@ export interface CaveView {
   /** たんけんの最中なら、その様子 */
   active: {
     hero: string;
+    heroId: number;
     stage: AgeStage;
     depth: number;
     maxDepth: number;
@@ -94,6 +95,7 @@ export function getCaveView(state: GameState): CaveView {
   const c = state.cave;
   return {
     active: c && hero ? {
+      heroId: hero.id,
       hero: hero.name,
       stage: getAgeStage(hero),
       depth: c.depth,

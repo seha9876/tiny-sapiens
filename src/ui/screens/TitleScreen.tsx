@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { getDailySetup, trialsUnlocked, type TrialId, getCodexView, getDifficultyDef, listAchievements, listDifficulties, listOrigins, listScenarios, type Difficulty, type OriginId } from '../../core';
+import { crowdVariant } from '../art/look';
 import { Sprite } from '../art/Sprite';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { CodexSheet } from '../components/CodexSheet';
@@ -63,9 +64,9 @@ export function TitleScreen() {
       <div class="title-art">
         <Sprite id="bg.spring" width="100%" height="100%" class="tribe-bg" />
         <div class="title-cast">
-          <Sprite id="member.elder" size={72} />
-          <Sprite id="member.adult" size={84} />
-          <Sprite id="member.child" size={60} />
+          <Sprite id="member.elder" size={72} variant={crowdVariant(1)} />
+          <Sprite id="member.adult" size={84} variant={crowdVariant(2)} />
+          <Sprite id="member.child" size={60} variant={crowdVariant(3)} />
         </div>
         <Sprite id="animal.mammoth" size={96} class="title-mammoth" />
       </div>

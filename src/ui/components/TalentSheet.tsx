@@ -1,4 +1,5 @@
 import { getTalentOffer } from '../../core';
+import { MemberSprite } from './MemberSprite';
 import { Sprite } from '../art/Sprite';
 import { doChooseTalent, game, pendingLog, playback } from '../store';
 import { BottomSheet } from './BottomSheet';
@@ -13,7 +14,7 @@ export function TalentSheet() {
   return (
     <BottomSheet title="才能が花ひらく">
       <div class="event-hero">
-        <Sprite id={`member.${offer.stage}`} size={64} />
+        <MemberSprite id={offer.memberId} size={64} />
         <span><Sprite id="icon.named" size={18} /> <b>{offer.name}</b> <small>{offer.work}のうでまえが、ひとつの峠をこえた</small></span>
       </div>
       <p class="event-text">どちらの道へみちびこう？ 本人が生きているあいだ、部族みんなの力になる。</p>
