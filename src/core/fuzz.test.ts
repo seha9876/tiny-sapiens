@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { INVENTIONS } from '../data/inventions';
 import { ORIGINS } from '../data/origins';
 import { STRUCTURES } from '../data/structures';
+import { TRIALS } from '../data/trials';
 import {
   advanceTurn, advanceWeeks, build, chooseBlessing, computeScore, discardMigrationOptions, getCampView, getLegendView, getMurmurs,
   getPendingEvent, getQuestView, getTradeOffers, getWinterOutlook, clampAssignments, migrate, newGame, previewWork, research, resolveEvent,
@@ -61,7 +62,7 @@ describe('でたらめな操作でも壊れない', () => {
     it(origin.name, () => {
       for (let seed = 1; seed <= 6; seed++) {
         const rng = createRng(seed * 977);
-        let s = newGame(seed, difficulties[seed % 3]!, { origin: origin.id });
+        let s = newGame(seed, difficulties[seed % 3]!, { origin: origin.id, trials: TRIALS.filter((_, i) => (seed >> (i % 3)) & 1).map((t) => t.id) });
         for (let i = 0; i < 350 && s.status === 'playing'; i++) {
           const before = JSON.stringify(s);
           const next = step(s, rng);

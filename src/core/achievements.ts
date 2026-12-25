@@ -2,6 +2,7 @@
 import { ACHIEVEMENTS, type AchievementDef } from '../data/achievements';
 import { BALANCE } from '../data/balance';
 import { LEGENDS } from '../data/legends';
+import { TRIALS } from '../data/trials';
 import type { AchievementId, GameState } from './types';
 
 export function listAchievements(): AchievementDef[] {
@@ -51,6 +52,8 @@ export function checkAchievements(state: GameState): AchievementId[] {
     harsh_winter: st.harshWinters >= 1,
     lightning: won && state.week < 90,
     last_two_win: won && state.origin === 'last_two',
+    trial_one: won && state.trials.length >= 1,
+    trial_all: won && state.trials.length >= TRIALS.length,
   };
   return ACHIEVEMENTS.filter((a) => rules[a.id]).map((a) => a.id);
 }

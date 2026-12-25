@@ -7,15 +7,16 @@ import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
 import { rollPrey, rollRegionOptions } from './hunting';
 import { getOriginDef } from './origins';
+import { getTrialDefs } from './trials';
 import { startQuest } from './quests';
 import { createRng, int, pick } from './rng';
 import { getDifficultyDef } from './difficulty';
-import type { Difficulty, GameState, GameStats, LogEntry, Member, NamedInfo, OriginId, RegionId } from './types';
+import type { Difficulty, GameState, GameStats, LogEntry, Member, NamedInfo, OriginId, TrialId, RegionId } from './types';
 
 /** schemaVersion 9 のセーブ（起源・設備・加護・冬の種類・願い・伝説の獣・移り変わりの記録がない） */
 export type GameStateV9 = Omit<
   GameState,
-  | 'schemaVersion' | 'origin' | 'daily' | 'camp' | 'blessings' | 'blessingOffer' | 'winterKind' | 'quest'
+  | 'schemaVersion' | 'origin' | 'trials' | 'daily' | 'camp' | 'blessings' | 'blessingOffer' | 'winterKind' | 'quest'
   | 'legend' | 'legendsSlain' | 'nextLegendWeek' | 'huntTarget' | 'history' | 'stats'
 > & {
   schemaVersion: 9;
@@ -73,6 +74,7 @@ function emptyV10(): Pick<GameState, 'daily' | 'camp' | 'blessings' | 'blessingO
 
 export interface NewGameOptions {
   origin?: OriginId;
+  trials?: TrialId[];
   /** 「今日の部族」の日付 */
   daily?: string;
 }
@@ -88,6 +90,7 @@ export function newGame(seed: number, difficulty: Difficulty = 'normal', options
     ...emptyV10(),
     schemaVersion: 10,
     origin: origin.id,
+    trials: getTrialDefs(options.trials).map((d) => d.id),
     daily: options.daily ?? null,
     difficulty,
     seed,
@@ -266,6 +269,7 @@ export function upgradeStateV9(old: unknown): GameState {
     ...emptyV10(),
     schemaVersion: 10,
     origin: 'wanderers',
+    trials: [],
     winterKind: season === 'autumn' || season === 'winter' ? 'normal' : null,
     history: [{ week: s.week, population: s.members.length, food: Math.round(s.food) }],
     stats: { ...emptyStats(), ...s.stats },

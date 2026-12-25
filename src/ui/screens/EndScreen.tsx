@@ -7,6 +7,7 @@ import {
   getDifficultyDef,
   getLegendDef,
   getOriginDef,
+  getTrialDefs,
   getVictoryInfo,
   type VictoryId,
 } from '../../core';
@@ -96,6 +97,7 @@ export function EndScreen() {
           </span>
         ) : null}
         <span class="end-tag">起源「{origin.name}」</span>
+        {getTrialDefs(s.trials).map((t) => <span class="end-tag" key={t.id}>試練「{t.name}」</span>)}
       </p>
       <section class="end-score" aria-label="スコア">
         <h2 class="end-section-title">スコア</h2>

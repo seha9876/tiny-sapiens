@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks';
-import { getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
+import { trialsUnlocked, type TrialId, getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { AchievementsSheet } from '../components/AchievementsSheet';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { OriginPicker } from '../components/OriginPicker';
+import { TrialPicker } from '../components/TrialPicker';
 import {
   achievementsSheetOpen,
   continueGame,
@@ -21,6 +22,7 @@ export function TitleScreen() {
   /** セーブがあるときに確認中の始め方 */
   const [confirming, setConfirming] = useState<'new' | 'daily' | null>(null);
   const [originId, setOriginId] = useState<OriginId>('wanderers');
+  const [trialIds, setTrialIds] = useState<TrialId[]>([]);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [seedText, setSeedText] = useState('');
@@ -31,9 +33,11 @@ export function TitleScreen() {
   const origins = listOrigins(achievements);
   // データを消したあとなど、選んでいた起源が未解放に戻っていたら旅の民にする
   const origin = origins.find((o) => o.id === originId)?.unlocked ? originId : 'wanderers';
+  const canTrial = trialsUnlocked(achievements);
+  const trials = canTrial ? trialIds : [];
   const today = todayKey();
   const todayBest = meta.value.daily[today];
-  const start = (mode: 'new' | 'daily') => (mode === 'daily' ? newDailyGame() : newGame(difficulty, seedText, origin));
+  const start = (mode: 'new' | 'daily') => (mode === 'daily' ? newDailyGame() : newGame(difficulty, seedText, origin, trials));
   const request = (mode: 'new' | 'daily') => (has ? setConfirming(mode) : start(mode));
 
   return (
@@ -80,6 +84,7 @@ export function TitleScreen() {
         </div>
         <p class="difficulty-desc">{getDifficultyDef(difficulty).description}</p>
         <OriginPicker origins={origins} value={origin} onChange={setOriginId} />
+        <TrialPicker unlocked={canTrial} value={trials} onChange={setTrialIds} />
         <details class="seed-box">
           <summary>シードを指定</summary>
           <input

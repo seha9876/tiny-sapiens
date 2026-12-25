@@ -3,6 +3,7 @@ import { getAnimalDef } from './defs';
 import { difficultyOf } from './difficulty';
 import { skillLevel, WORK_IDS } from './named';
 import { getOriginDef } from './origins';
+import { trialScore } from './trials';
 import type { AnimalId, GameState } from './types';
 
 export interface ScoreItem {
@@ -12,7 +13,7 @@ export interface ScoreItem {
 
 export interface ScoreResult {
   items: ScoreItem[];
-  /** 難易度の倍率 × 起源の倍率 */
+  /** 難易度の倍率 × 起源の倍率 × 試練の倍率 */
   multiplier: number;
   /** （項目の合計 × 倍率）を四捨五入した値。0 未満にはしない */
   total: number;
@@ -61,7 +62,7 @@ export function computeScore(state: GameState): ScoreResult {
   if (state.legendsSlain.length > 0) items.push({ label: '伝説の獣', value: state.legendsSlain.length * SCORE.legend });
   if (state.stats.questsDone > 0) items.push({ label: 'かなえた願い', value: state.stats.questsDone * SCORE.quest });
   items.push({ label: '亡くなった仲間', value: state.stats.deaths * SCORE.death });
-  const multiplier = Math.round(difficultyOf(state).score * (getOriginDef(state.origin).score ?? 1) * 100) / 100;
+  const multiplier = Math.round(difficultyOf(state).score * (getOriginDef(state.origin).score ?? 1) * trialScore(state.trials) * 100) / 100;
   const sum = items.reduce((t, i) => t + i.value, 0);
   return { items, multiplier, total: Math.max(0, Math.round(sum * multiplier)) };
 }

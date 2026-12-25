@@ -33,4 +33,6 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'harsh_winter', name: '氷をこえて', description: '大雪・厳寒・獣の冬を越えた。' },
   { id: 'lightning', name: 'ひらめきの民', description: '90 週より前に勝った。' },
   { id: 'last_two_win', name: 'ふたりからはじまる', description: '「さいごのふたり」で勝った。' },
+  { id: 'trial_one', name: '試練をこえて', description: '試練を 1 つ以上重ねて勝った。' },
+  { id: 'trial_all', name: '氷河の伝説', description: '試練をすべて重ねて勝った。' },
 ];

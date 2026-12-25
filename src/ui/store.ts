@@ -9,6 +9,7 @@ import {
   summarizeTurn,
   type BlessingId,
   type OriginId,
+  type TrialId,
   type StructureId,
   type TurnDelta,
   checkAchievements,
@@ -162,9 +163,9 @@ function apply(result: TurnResult, options: { sound?: SoundId; delta?: boolean }
 }
 
 /** はじめから。seedText が空ならランダムなシード、あればその文字からシードを作る */
-export function newGame(difficulty: Difficulty = 'normal', seedText = '', origin: OriginId = 'wanderers') {
+export function newGame(difficulty: Difficulty = 'normal', seedText = '', origin: OriginId = 'wanderers', trials: TrialId[] = []) {
   const seed = seedText.trim() === '' ? Date.now() % 2147483647 : seedFromText(seedText);
-  start(createGame(seed, difficulty, { origin }));
+  start(createGame(seed, difficulty, { origin, trials }));
 }
 
 /** 今日の日付（端末の時刻で YYYY-MM-DD） */

@@ -155,6 +155,8 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
+  | 'trial_one'
+  | 'trial_all'
   | 'first_winter'
   | 'three_winters'
   | 'perfect_winter'
@@ -247,6 +249,8 @@ export interface GameState {
   seed: number;
   /** 部族の起源（SPEC §19） */
   origin: OriginId;
+  /** はじめるときに選んだ試練（SPEC §22） */
+  trials: TrialId[];
   /** 「今日の部族」で遊んでいるなら、その日付（YYYY-MM-DD） */
   daily: string | null;
   /** シード付き乱数の内部状態（mulberry32 の 32bit 整数） */
@@ -697,6 +701,19 @@ export interface LegendDef extends EffectSource {
   /** 倒したときの戦利品の名前と効果の説明 */
   trophy: string;
   effect: string;
+}
+
+export type TrialId = 'long_ice' | 'thin_soil' | 'fierce_beasts' | 'far_wisdom' | 'silent_spirits';
+
+/** 試練のマスタ（SPEC §22） */
+export interface TrialDef extends EffectSource {
+  id: TrialId;
+  name: string;
+  effect: string;
+  /** 得点の倍率への上乗せ */
+  score: number;
+  /** true なら冬を越えても加護の候補が出ない */
+  noBlessings?: boolean;
 }
 
 /** 部族の起源のマスタ（SPEC §19） */

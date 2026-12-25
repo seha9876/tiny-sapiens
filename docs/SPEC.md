@@ -580,7 +580,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 
 ### 12.2 スコア
 
-`computeScore(state)` は `{ items: { label, value }[], multiplier, total }` を返す。multiplier は 難易度の倍率 × 起源の倍率（§19）。total は（項目の合計 × multiplier）を四捨五入した値で、0 未満にはしない。
+`computeScore(state)` は `{ items: { label, value }[], multiplier, total }` を返す。multiplier は 難易度の倍率 × 起源の倍率（§19）× 試練の倍率（§22）。total は（項目の合計 × multiplier）を四捨五入した値で、0 未満にはしない。
 
 | 項目 | 点 |
 | --- | --- |
@@ -630,6 +630,8 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 | harsh_winter | 氷をこえて | 大雪・厳寒・獣の冬を越えた |
 | lightning | ひらめきの民 | 90 週より前に勝った |
 | last_two_win | ふたりからはじまる | 「さいごのふたり」で勝った |
+| trial_one | 試練をこえて | 試練を 1 つ以上重ねて勝った |
+| trial_all | 氷河の伝説 | 試練をすべて重ねて勝った |
 
 - 保存:
   - `src/persistence/meta.ts` で、キー `tiny-sapiens/meta` に `{ version: 1, achievements: Record<id, 解除した日時>, best: Partial<Record<Difficulty, number>> }` を書く。
@@ -637,7 +639,7 @@ interface ChronicleEntry { week: number; kind: ChronicleKind; text: string }
 - 解除:
   - store がターンや選択のあとで `checkAchievements` を呼び、新しく満たしたものを meta に足す。
   - 画面の上に「実績解除：マンモスの狩人」を 3 秒出す（UI だけの演出）。
-- タイトル画面に「実績」ボタンを置き、AchievementsSheet（解除したものは名前と説明、まだのものは名前を灰色で、説明も出す。解除数 n / 25）を開く。
+- タイトル画面に「実績」ボタンを置き、AchievementsSheet（解除したものは名前と説明、まだのものは名前を灰色で、説明も出す。解除数 n / 27）を開く。
 - EndScreen に、スコアの内訳・合計・難易度・シード・このゲームで解除した実績を出す。
 
 ### 12.4 バランスの確認
@@ -772,3 +774,18 @@ PNG 差し替えの実データ、BGM、凝ったアニメーション（場面�
 
 - 効果音は `src/ui/audio/sound.ts` で WebAudio により合成する（音声ファイルは使わない）。鳴らすのは store と TurnPlayback から。
 - PWA: `public/manifest.webmanifest` と `public/sw.js`。ページは通信を優先し、つながらなければキャッシュを使う。ハッシュつきの assets はキャッシュを優先する。本番ビルドだけで登録する（`src/pwa.ts`）。
+
+## 22. 試練
+
+- 一度でも勝つと、はじめるときに不利な条件をいくつでも重ねられる（`newGame` の `trials`、`src/data/trials.ts`、`src/core/trials.ts`）。得点の倍率は 1 + 上乗せの合計。
+- 補正は §14 の `getModifier` に、起源のあとに加わる。「今日の部族」では使わない。
+- 勝率はふつう・考えて遊ぶ（120 シード。試練なしは 78%）。シミュレーションは `SIM_TRIALS=long_ice,thin_soil` のように渡すと測れる。
+
+| id | 名前 | 効果 | 得点 | 勝率 |
+| --- | --- | --- | --- | --- |
+| long_ice | 長い氷 | 冬の追加消費 ×1.5・天候の害 ×1.8 | +25% | 74% |
+| thin_soil | やせた大地 | 採集 ×0.85 | +25% | 73% |
+| fierce_beasts | 荒ぶる獣 | 狩りの危険 ×2・守りの力 ×0.6 | +15% | 78% |
+| far_wisdom | 遠い知恵 | 発明の知恵 ×1.2 | +20% | 73% |
+| silent_spirits | 祖霊の沈黙 | 加護を授からない | +10% | 78% |
+| （すべて） | - | - | +95% | 50% |

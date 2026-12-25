@@ -21,7 +21,7 @@ import { computeScore } from './score';
 import { newGame } from './setup';
 import { raidWinChance } from './tribes';
 import { advanceTurn } from './turn';
-import type { Assignments, Difficulty, GameState, BlessingId, InventionId, StructureId } from './types';
+import type { Assignments, Difficulty, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
 
 type Strategy = (s: GameState) => Assignments;
 
@@ -142,8 +142,11 @@ function assignNamed(state: GameState): GameState {
   return s;
 }
 
+/** 環境変数 SIM_SEEDS で数を、SIM_ONLY で行（名前の一部）を変えられる。行ごとに別プロセスで並べて走らせると速い */
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480, choose = pickRegion, want: Researcher = cheapest, features = true) {
-  let s = newGame(seed, difficulty);
+  // SIM_TRIALS に試練の id をカンマ区切りで渡すと、重ねた結果を見られる
+  let s = newGame(seed, difficulty, { trials: (env.SIM_TRIALS ?? '').split(',') as TrialId[] });
   for (let i = 0; i < turns && s.status === 'playing'; i++) {
     for (let id = want(s); id && canResearch(s, id).ok && s.status === 'playing'; id = want(s)) s = research(s, id).state;
     if (s.status !== 'playing') break;
@@ -161,8 +164,6 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
   return s;
 }
 
-/** 環境変数 SIM_SEEDS で数を、SIM_ONLY で行（名前の一部）を変えられる。行ごとに別プロセスで並べて走らせると速い */
-const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 const SEED_COUNT = Number(env.SIM_SEEDS) || 40;
 
 describe('balance simulation', () => {

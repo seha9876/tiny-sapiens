@@ -1,4 +1,4 @@
-import { getBlessingDef, getCampView, getLegendDef, getOriginDef } from '../../core';
+import { getBlessingDef, getCampView, getLegendDef, getOriginDef, getTrialDefs } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { campSheetOpen, doBuild, game } from '../store';
 import { BottomSheet } from './BottomSheet';
@@ -51,6 +51,12 @@ export function CampSheet() {
           <Sprite id="member.elder" size={40} />
           <span><b>{origin.name}</b><small>{origin.effect}</small></span>
         </li>
+        {getTrialDefs(s.trials).map((t) => (
+          <li key={t.id}>
+            <Sprite id="icon.legend" size={40} />
+            <span><b>試練「{t.name}」</b><small>{t.effect}</small></span>
+          </li>
+        ))}
         {s.blessings.map((id) => {
           const b = getBlessingDef(id);
           return (

@@ -2,6 +2,7 @@
 import { BALANCE } from '../data/balance';
 import { BLESSINGS } from '../data/blessings';
 import { record } from './chronicle';
+import { blessingsSilenced } from './trials';
 import { pick, type Rng } from './rng';
 import type { BlessingDef, BlessingId, GameState, TurnResult } from './types';
 
@@ -13,6 +14,8 @@ export function getBlessingDef(id: BlessingId): BlessingDef {
 
 /** 候補を作る。まだ授かっていない加護から選ぶ（state は呼び出し側が所有するコピー） */
 export function offerBlessings(state: GameState, rng: Rng, perfect: boolean): void {
+  // 試練「祖霊の沈黙」では授からない
+  if (blessingsSilenced(state)) return;
   const pool = BLESSINGS.filter((b) => !state.blessings.includes(b.id));
   const count = BALANCE.blessing.options + (perfect ? BALANCE.blessing.perfectExtra : 0);
   const out: BlessingId[] = [];

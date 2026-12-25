@@ -81,7 +81,7 @@ export function buildShareText(state: GameState): string {
   const origin = getOriginDef(state.origin).name;
   const head = state.daily
     ? `tiny sapiens 今日の部族 ${state.daily}`
-    : `tiny sapiens（${getDifficultyDef(state.difficulty).name}・${origin}）`;
+    : `tiny sapiens（${getDifficultyDef(state.difficulty).name}・${origin}${state.trials.length > 0 ? `・試練${state.trials.length}` : ''}）`;
   const parts = [`${state.week}週`];
   let lead: string;
   if (state.status === 'won') {

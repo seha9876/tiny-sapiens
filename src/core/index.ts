@@ -102,6 +102,7 @@ export { getLegendDef, getLegendView, setHuntTarget, type LegendView } from './l
 
 /** 部族の起源（SPEC §19） */
 export { getOriginDef, listOrigins, type OriginView } from './origins';
+export { getTrialDefs, listTrials, trialScore, trialsUnlocked } from './trials';
 
 /** おまかせ・まとめて進める・つぶやき（SPEC §20） */
 export { advanceWeeks, previewWork, suggestAssignments, type FastForwardResult, type WorkPreview } from './advisor';
