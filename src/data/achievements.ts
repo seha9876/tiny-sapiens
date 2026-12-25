@@ -27,7 +27,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'merge', name: 'ひとつの部族', description: 'ほかの部族と合流した。' },
   { id: 'defender', name: '守り抜く', description: '略奪を迎え撃って追い払った。' },
   { id: 'legend', name: '語りつがれる狩り', description: '伝説の獣をたおした。' },
-  { id: 'legend_all', name: '伝説をこえて', description: '1 つの部族で、伝説の獣を 4 頭すべてたおした。' },
+  { id: 'legend_all', name: '伝説をこえて', description: '1 つの部族で、伝説の獣を 4 頭たおした。' },
   { id: 'builder', name: 'くらしの場所', description: '1 つの土地に設備を 3 つ築いた。' },
   { id: 'wishes', name: 'かなえる部族', description: '1 つの部族で、季節の願いを 6 つかなえた。' },
   { id: 'blessed', name: '祖霊とともに', description: '祖霊の加護を 3 つ授かった。' },

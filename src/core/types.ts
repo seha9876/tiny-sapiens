@@ -58,7 +58,7 @@ export type BlessingId =
 /** 冬の種類（SPEC §16）。秋のはじめに決まる */
 export type WinterKind = 'mild' | 'normal' | 'snowy' | 'bitter' | 'beasts';
 /** 伝説の獣（SPEC §18） */
-export type LegendId = 'white_mammoth' | 'one_eye_tiger' | 'mountain_bear' | 'great_antler';
+export type LegendId = 'white_mammoth' | 'one_eye_tiger' | 'mountain_bear' | 'great_antler' | 'mist_wolf' | 'stone_back';
 /** 部族の起源（SPEC §19） */
 export type OriginId = 'wanderers' | 'hunters' | 'forest' | 'river' | 'sages' | 'wolf_friends' | 'last_two';
 /** 近くの部族（SPEC §4.4） */

@@ -1,7 +1,6 @@
 // 実績（SPEC §12.3）。判定は純粋関数で、解除の記録（meta）は persistence が持つ。
 import { ACHIEVEMENTS, type AchievementDef } from '../data/achievements';
 import { BALANCE } from '../data/balance';
-import { LEGENDS } from '../data/legends';
 import { TRIALS } from '../data/trials';
 import { getActiveBonds } from './blessings';
 import type { AchievementId, GameState } from './types';
@@ -47,7 +46,7 @@ export function checkAchievements(state: GameState, codexPercent = 0): Achieveme
     merge: st.merges >= 1,
     defender: st.raidsRepelled >= 1,
     legend: state.legendsSlain.length >= 1,
-    legend_all: state.legendsSlain.length >= LEGENDS.length,
+    legend_all: state.legendsSlain.length >= BALANCE.legend.masterCount,
     builder: state.camp.structures.length >= 3,
     wishes: st.questsDone >= 6,
     blessed: state.blessings.length >= 3,

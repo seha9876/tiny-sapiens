@@ -64,7 +64,7 @@ import {
   IconWisdom,
 } from './svg/icons';
 import {
-  LegendGreatAntler,
+  LegendGreatAntler, LegendMistWolf, LegendStoneBack,
   LegendMountainBear,
   LegendOneEyeTiger,
   LegendWhiteMammoth,
@@ -144,6 +144,8 @@ export type SpriteId =
   | 'legend.one_eye_tiger'
   | 'legend.mountain_bear'
   | 'legend.great_antler'
+  | 'legend.mist_wolf'
+  | 'legend.stone_back'
   | 'icon.camp'
   | 'icon.blessing'
   | 'icon.quest'
@@ -230,6 +232,8 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'legend.white_mammoth': { svg: LegendWhiteMammoth },
   'legend.one_eye_tiger': { svg: LegendOneEyeTiger },
   'legend.mountain_bear': { svg: LegendMountainBear },
+  'legend.mist_wolf': { svg: LegendMistWolf },
+  'legend.stone_back': { svg: LegendStoneBack },
   'legend.great_antler': { svg: LegendGreatAntler },
   'icon.camp': { svg: IconCamp },
   'icon.blessing': { svg: IconBlessing },

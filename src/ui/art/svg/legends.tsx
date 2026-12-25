@@ -153,3 +153,78 @@ export function LegendGreatAntler(props: SvgProps) {
     </Svg>
   );
 }
+
+export function LegendMistWolf(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox="0 0 88 72">
+      <Aura cx={44} cy={36} r={31} color="#a98fe0" />
+      <ellipse cx="46" cy="68" rx="32" ry="3" fill="#000" opacity="0.12" />
+      {/* 霧のように流れるしっぽ */}
+      <path d="M62 42 Q86 40 84 12 Q80 20 74 18 Q78 26 70 26 Q72 32 60 32 Z" fill="#d9d2ee" />
+      <path d="M66 38 Q80 34 80 22" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.8" />
+      <rect x="36" y="48" width="9" height="19" rx="4" fill="#6f6890" />
+      <rect x="62" y="48" width="9" height="19" rx="4" fill="#6f6890" />
+      <ellipse cx="51" cy="42" rx="25" ry="15" fill="#8d86b0" />
+      <path d="M30 30 L42 27 L50 31 L58 28 L64 34 L74 38 Q60 38 52 36 Q40 40 30 38 Z" fill="#c4bce0" />
+      <rect x="28" y="49" width="9" height="18" rx="4" fill="#a49dc6" />
+      <rect x="54" y="49" width="9" height="18" rx="4" fill="#a49dc6" />
+      {/* 胸の長い毛 */}
+      <path d="M18 38 L20 54 L26 48 L30 59 L35 49 L42 53 L42 34 Z" fill="#e9e4f6" />
+      <path d="M12 20 L8 1 L22 12 Z" fill="#8d86b0" />
+      <path d="M29 12 L39 1 L38 20 Z" fill="#8d86b0" />
+      <path d="M12 16 L11 7 L18 13 Z M32 13 L37 6 L36 16 Z" fill="#e9b9cc" />
+      <circle cx="24" cy="26" r="15" fill="#a49dc6" />
+      <path d="M12 28 Q3 36 11 41 Q22 43 29 35 Q22 28 12 28 Z" fill="#f3effb" />
+      <ellipse cx="7.5" cy="33" rx="3.2" ry="2.5" fill={p.ink} />
+      <path d="M10 38 l2 4 l2 -3.5 M18 39 l2 4 l2 -4.5" fill="#fffaf0" stroke="#8d86b0" stroke-width="0.8" stroke-linejoin="round" />
+      {/* 額の三日月 */}
+      <path d="M25 12 q-6 3 -2 9 q-1 -5 5 -6 q0 -2 -3 -3 Z" fill="#ffe9a0" />
+      <path d="M12 21 L19 24 M36 22 L28 24" stroke="#4b456b" stroke-width="2.2" stroke-linecap="round" />
+      <circle cx="17" cy="27" r="2.4" fill="#ffd95a" />
+      <circle cx="30" cy="27" r="2.4" fill="#ffd95a" />
+      <circle cx="17" cy="27" r="1" fill={p.ink} />
+      <circle cx="30" cy="27" r="1" fill={p.ink} />
+      {/* 足もとの霧 */}
+      <g fill="#fff" opacity="0.65">
+        <ellipse cx="22" cy="65" rx="16" ry="4" />
+        <ellipse cx="50" cy="67" rx="20" ry="3.5" />
+        <ellipse cx="74" cy="64" rx="12" ry="3.5" />
+      </g>
+    </Svg>
+  );
+}
+
+export function LegendStoneBack(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox="0 0 96 76">
+      <Aura cx={50} cy={38} r={33} color="#d98a4f" />
+      <ellipse cx="52" cy="71" rx="37" ry="3.5" fill="#000" opacity="0.12" />
+      <rect x="38" y="52" width="13" height="18" rx="5" fill="#4f4a48" />
+      <rect x="72" y="52" width="13" height="18" rx="5" fill="#4f4a48" />
+      <ellipse cx="59" cy="42" rx="33" ry="21" fill="#75706c" />
+      {/* 岩のよろい */}
+      <g stroke="#5d5652" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M34 32 L40 14 L53 10 L57 28 Z" fill="#b9b0a4" />
+        <path d="M53 10 L68 9 L73 26 L57 28 Z" fill="#a49a8d" />
+        <path d="M68 9 L83 19 L89 36 L73 26 Z" fill="#8f867b" />
+        <path d="M34 32 L57 28 L58 43 L38 45 Z" fill="#a49a8d" />
+        <path d="M57 28 L73 26 L77 42 L58 43 Z" fill="#b9b0a4" />
+        <path d="M73 26 L89 36 L90 46 L77 42 Z" fill="#a49a8d" />
+      </g>
+      {/* すきまに燃える赤 */}
+      <path d="M57 28 L53 10 M57 28 L73 26 M57 28 L58 43 M73 26 L77 42" stroke="#f08a3c" stroke-width="1.8" stroke-linecap="round" />
+      <rect x="29" y="53" width="14" height="17" rx="6" fill="#8b8580" />
+      <rect x="63" y="53" width="14" height="17" rx="6" fill="#8b8580" />
+      <path d="M32 68 v3 M36 69 v2.5 M40 68 v3 M66 68 v3 M70 69 v2.5 M74 68 v3" stroke="#efe4c8" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="24" cy="46" rx="17" ry="13" fill="#8b8580" />
+      <ellipse cx="37" cy="33" rx="5" ry="7" fill="#5d5652" />
+      <path d="M22 38 Q24 26 32 24 Q32 32 31 41 Z" fill="#d9ccb0" />
+      <path d="M5 45 Q-2 24 13 6 Q17 24 20 41 Z" fill="#f6e7bd" stroke="#c9ab6a" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M8 34 Q10 28 9 20" stroke="#fffaf0" stroke-width="1.8" fill="none" stroke-linecap="round" />
+      <path d="M14 44 L23 47" stroke="#3b3634" stroke-width="2.4" stroke-linecap="round" />
+      <circle cx="18" cy="49" r="2.5" fill="#ffb03a" />
+      <circle cx="18" cy="49" r="1.1" fill={p.ink} />
+      <ellipse cx="9" cy="52" rx="1.8" ry="1.3" fill="#3b3634" />
+    </Svg>
+  );
+}

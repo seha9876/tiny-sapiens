@@ -9,6 +9,12 @@ export const LEGENDS: LegendDef[] = [
     modifiers: [{ target: 'birth', mult: 1.3 }], bonuses: [{ type: 'healthPerWeek', amount: 1 }],
   },
   {
+    id: 'mist_wolf', name: '霧のおさ', description: '霧とともにあらわれる、銀のオオカミ。額に三日月のしるしがある。', animal: 'wolf',
+    hp: 36, injury: 0.12, fatal: 0.008, food: 30, drops: { hide: 6, bone: 3 },
+    trophy: '三日月の毛皮', effect: '偵察 ×1.4・狩りの成功率 ×1.08',
+    modifiers: [{ target: 'scout', mult: 1.4 }, { target: 'huntSuccess', mult: 1.08 }],
+  },
+  {
     id: 'mountain_bear', name: '山のヌシ', description: '背中に苔のはえた、山のように大きなクマ。', animal: 'bear',
     hp: 46, injury: 0.13, fatal: 0.012, food: 55, drops: { hide: 8, bone: 5 },
     trophy: 'ヌシの爪', effect: '狩りの危険 ×0.75・守りの力 ×1.3',
@@ -19,6 +25,12 @@ export const LEGENDS: LegendDef[] = [
     hp: 46, injury: 0.18, fatal: 0.02, food: 30, drops: { hide: 6, bone: 6 },
     trophy: '片目の牙かざり', effect: '狩猟の食料 ×1.1・狩りの成功率 ×1.1',
     modifiers: [{ target: 'hunt', mult: 1.1 }, { target: 'huntSuccess', mult: 1.1 }],
+  },
+  {
+    id: 'stone_back', name: '岩の背', description: '岩のよろいをまとったサイ。歩くだけで、地面がひびわれる。', animal: 'rhino',
+    hp: 55, injury: 0.15, fatal: 0.014, food: 65, drops: { hide: 6, bone: 9 },
+    trophy: '燃える角', effect: '道具づくり ×1.25・守りの力 ×1.2',
+    modifiers: [{ target: 'craft', mult: 1.25 }, { target: 'raid', mult: 1.2 }],
   },
   {
     id: 'white_mammoth', name: '白き王', description: '雪のように白いマンモス。その姿を見た者は、一生語りつぐという。', animal: 'mammoth',

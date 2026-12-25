@@ -190,6 +190,8 @@ export const BALANCE = {
   /** 伝説の獣（SPEC §18） */
   legend: {
     firstWeek: 30, minPopulation: 7, chance: 0.1, stayWeeks: 10, cooldownWeeks: 24,
+    /** 次にあらわれる候補の数と、「伝説をこえて」に必要な数 */
+    poolSize: 3, masterCount: 4,
     /** 1 週に与える傷 = 実効人数 × 狩猟の補正（道具をふくむ） × perPower × 揺れ */
     perPower: 1, rollMin: 0.7, rollMax: 1.3,
     /** 年が進むほどタフになる（1 年ごとの割合） */

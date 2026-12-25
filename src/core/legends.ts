@@ -97,8 +97,8 @@ export function updateLegend(state: GameState, rng: Rng, log: LogEntry[]): void 
     return;
   }
   if (state.week < Math.max(L.firstWeek, state.nextLegendWeek) || state.members.length < L.minPopulation) return;
-  // まだたおしていないうちの、手ごろな 2 頭から選ぶ
-  const pool = LEGENDS.filter((d) => !state.legendsSlain.includes(d.id)).sort((x, y) => x.hp - y.hp).slice(0, 2);
+  // まだたおしていないうちの、手ごろな 3 頭から選ぶ
+  const pool = LEGENDS.filter((d) => !state.legendsSlain.includes(d.id)).sort((x, y) => x.hp - y.hp).slice(0, L.poolSize);
   if (pool.length === 0 || !chance(rng, L.chance)) return;
   const def = pick(rng, pool)!;
   const maxHp = Math.round(def.hp * (1 + L.hpPerYear * (getCalendar(state.week).year - 1)));
