@@ -7,7 +7,7 @@ import { TRIALS } from '../data/trials';
 import {
   advanceTurn, advanceWeeks, build, chooseBlessing, computeScore, discardMigrationOptions, getCampView, getLegendView, getMurmurs,
   getPendingEvent, getQuestView, getTradeOffers, getWinterOutlook, clampAssignments, migrate, newGame, previewWork, research, resolveEvent,
-  giveGift, holdAlliance, makePact, setHuntStance, setHuntTarget, suggestAssignments, trade, type Difficulty, type GameState,
+  canContinue, continueAfterVictory, giveGift, holdAlliance, makePact, setHuntStance, setHuntTarget, suggestAssignments, trade, type Difficulty, type GameState,
 } from './index';
 import { createRng, next as roll, type Rng } from './rng';
 
@@ -73,7 +73,8 @@ describe('でたらめな操作でも壊れない', () => {
           const next = step(s, rng);
           // core は渡された状態を書き換えない
           if (JSON.stringify(s) !== before) throw new Error(`seed ${seed}・${i} 手目: 元の状態が書き換わった`);
-          s = next;
+          // 勝ったら、そのまま物語のつづきへ
+          s = canContinue(next) ? continueAfterVictory(next).state : next;
           check(s, `${origin.id} seed ${seed}・${i} 手目`);
           getCampView(s); getQuestView(s); getMurmurs(s); getWinterOutlook(s, s.lastAssignments);
           getLegendView(s, clampAssignments(s, s.lastAssignments));

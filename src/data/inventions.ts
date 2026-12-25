@@ -98,21 +98,21 @@ export const INVENTIONS: InventionDef[] = [
     tier: 4, cost: 90, requires: ['bone_needle', 'fire'], materials: { hide: 8, bone: 6 },
     modifiers: [{ target: 'weatherDamage', mult: 0.6 }, { target: 'winterConsumption', mult: 0.8 }],
   },
-  // ---------- 段 5: 新しい時代（勝利） ----------
+  // ---------- 段 5: 新しい時代（勝利。補正は、勝ったあとの物語 SPEC §25 で効く） ----------
   {
     id: 'agriculture', name: '農耕', description: '種をまいて育てる。部族は新石器時代へ踏み出す。',
     tier: 5, cost: 225, requires: ['pottery', 'herbalism'],
-    modifiers: [], victory: 'agriculture',
+    modifiers: [{ target: 'gather', mult: 1.25 }, { target: 'spoilage', mult: 0.7 }], victory: 'agriculture',
   },
   {
     id: 'pastoralism', name: '牧畜', description: '獣を飼いならし、群れとともに暮らす。部族は牧畜の民になる。',
     tier: 5, cost: 150, requires: ['dog', 'shelter'], materials: { hide: 4 },
-    modifiers: [], victory: 'pastoralism',
+    modifiers: [{ target: 'consumption', mult: 0.85 }], bonuses: [{ type: 'trapFood', amount: 2 }], victory: 'pastoralism',
   },
   {
     id: 'village', name: '村づくり', description: '大勢で力を合わせて住まいを並べる。部族は、はじまりの村をつくる。',
     tier: 5, cost: 130, requires: ['shelter', 'cave_painting'], materials: { hide: 10, bone: 10 },
     minPopulation: 18,
-    modifiers: [], victory: 'village',
+    modifiers: [{ target: 'birth', mult: 1.3 }, { target: 'weatherDamage', mult: 0.6 }, { target: 'raid', mult: 1.5 }], victory: 'village',
   },
 ];

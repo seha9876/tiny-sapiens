@@ -1,4 +1,5 @@
 // 補正（掛け算）とボーナス（足し算）の合計。発明・設備・加護・伝説の獣の戦利品・起源・試練をまとめて見る。
+import { BALANCE } from '../data/balance';
 import { BLESSINGS } from '../data/blessings';
 import { INVENTIONS } from '../data/inventions';
 import { LEGENDS } from '../data/legends';
@@ -11,7 +12,22 @@ import { TRIALS } from '../data/trials';
 import type { BonusType, EffectSource, GameState, InventionId, ModifierTarget } from './types';
 
 /** 補正のもとになる状態。発明の id の配列だけを渡してもよい */
-export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region'>>;
+export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week'>>;
+
+/** 勝ってから越えた冬の数。勝ったあとの物語でなければ 0 */
+export function wintersSinceVictory(s: Partial<Pick<GameState, 'epilogueFrom' | 'week'>>): number {
+  if (s.epilogueFrom === undefined || s.week === undefined) return 0;
+  const year = BALANCE.calendar.weeksPerSeason * BALANCE.calendar.seasonsPerYear;
+  return Math.floor(s.week / year) - Math.floor(s.epilogueFrom / year);
+}
+
+/** 冷えていく大地（SPEC §25） */
+function coldEarth(s: ModSource): EffectSource[] {
+  const n = wintersSinceVictory(s);
+  if (n === 0) return [];
+  const crop = BALANCE.epilogue.yieldPerWinter ** n;
+  return [{ modifiers: [{ target: 'gather', mult: crop }, { target: 'hunt', mult: crop }, { target: 'spoilage', mult: BALANCE.epilogue.rotPerWinter ** n }] }];
+}
 
 /** いま効いている補正のもとを、発明 → 土地 → 設備 → 加護 → 戦利品 → 起源 → 盟約 → 狩りの構え → 試練の順に集める */
 function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] {
@@ -27,6 +43,7 @@ function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] 
     ...TRIBES.filter((d) => s.neighbors?.some((n) => n.pact && n.id === d.id)).map((d) => d.pact),
     ...HUNT_STANCES.filter((d) => d.id === s.huntStance),
     ...TRIALS.filter((d) => s.trials?.includes(d.id)),
+    ...coldEarth(s),
   ];
 }
 

@@ -1,4 +1,4 @@
-import { getInventionTree } from '../../core';
+import { getInventionTree, inEpilogue } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { BottomSheet } from './BottomSheet';
 import { doResearch, game, inventionSheetOpen } from '../store';
@@ -34,7 +34,7 @@ export function InventionSheet() {
                   disabled={inv.status !== 'ready'}
                   onClick={() => doResearch(inv.id)}
                 >
-                  {inv.victory ? <span class="invention-victory-tag">勝利の発明</span> : null}
+                  {inv.victory && !inEpilogue(s) ? <span class="invention-victory-tag">勝利の発明</span> : null}
                   <div class="invention-head">
                     <span class="invention-name">{inv.name}</span>
                     <span class={`invention-cost${inv.wisdomEnough ? '' : ' material-short'}`}>

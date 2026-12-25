@@ -1,4 +1,4 @@
-import { forecastFood, getCalendar, getMaterialDef, getNextInventionText, getRegionInfo, type MaterialId, getWeatherDef } from '../../core';
+import { getEpilogueView, forecastFood, getCalendar, getMaterialDef, getNextInventionText, getRegionInfo, type MaterialId, getWeatherDef } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { chronicleSheetOpen, draft, game, helpSheetOpen, regionSheet, settingsSheetOpen, tribesSheetOpen } from '../store';
 
@@ -12,6 +12,7 @@ export function StatusBar() {
   const net = forecastFood(s, draft.value).net;
   const netText = `${net >= 0 ? '+' : ''}${net.toFixed(1)}/週`;
   const netClass = net > 0.05 ? 'pos' : net < -0.05 ? 'neg' : '';
+  const epilogue = getEpilogueView(s);
   const next = getNextInventionText(s);
   const region = getRegionInfo(s.region.id, s.region.abundance);
 
@@ -20,6 +21,7 @@ export function StatusBar() {
       <div class="status-top">
         <div class="status-date">
           {cal.year}年目 {cal.seasonName} {cal.weekOfSeason}週
+          {epilogue ? <small class="epilogue-tag">新しい時代 ・ 実り {epilogue.yieldPercent}%</small> : null}
         </div>
         <div class="status-weather">
           <Sprite id={`weather.${s.weather}`} size={28} title={weather?.name} />

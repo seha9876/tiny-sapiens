@@ -1,10 +1,12 @@
 import { useState } from 'preact/hooks';
 import {
+  canContinue,
   checkAchievements,
   computeScore,
   getAchievementDef,
   getBlessingDef,
   getDifficultyDef,
+  getEpilogueView,
   getLegendDef,
   getNextGoals,
   getOriginDef,
@@ -19,7 +21,7 @@ import { ChronicleList } from '../components/ChronicleList';
 import { HistoryChart } from '../components/HistoryChart';
 import { Mural } from '../components/Mural';
 import { ShareBox } from '../components/ShareBox';
-import { backToTitle, copyText, game, meta, newBest } from '../store';
+import { backToTitle, doContinueAfterVictory, copyText, game, meta, newBest } from '../store';
 
 /** 勝ち方ごとの絵。既存の Sprite を並べるだけ */
 function VictoryArt({ victory }: { victory: VictoryId }) {
@@ -73,6 +75,7 @@ export function EndScreen() {
   if (!s) return null;
   const won = s.status === 'won';
   const info = won ? getVictoryInfo(s.victory ?? 'agriculture') : null;
+  const epilogue = getEpilogueView(s);
   const weeks = s.week;
   const years = (weeks / 48).toFixed(1);
   const score = computeScore(s);
@@ -94,17 +97,19 @@ export function EndScreen() {
   };
 
   return (
-    <div class={`end-screen ${won ? 'end-won' : 'end-lost'}`}>
+    <div class={`end-screen ${won || epilogue ? 'end-won' : 'end-lost'}`}>
       <div class={`end-art${s.victory === 'village' || s.victory === 'alliance' ? ' end-art-crowd' : ''}`}>
         {won ? (
+          <VictoryArt victory={s.victory ?? 'agriculture'} />
+        ) : epilogue ? (
           <VictoryArt victory={s.victory ?? 'agriculture'} />
         ) : (
           <Sprite id="animal.wolf" size={96} />
         )}
       </div>
-      <h1 class="end-title">{info ? info.title : '絶滅…'}</h1>
+      <h1 class="end-title">{info ? info.title : epilogue ? `${epilogue.year} 年の物語` : '絶滅…'}</h1>
       <p class="end-sub">
-        {info ? info.text : '最後の一人が、静かに眠りについた。'}
+        {info ? info.text : epilogue ? `新しい時代をひらいた部族は、そのあと ${epilogue.weeksSince} 週、${epilogue.winters} 回の冬を越えて、長い眠りについた。` : '最後の一人が、静かに眠りについた。'}
       </p>
       {review ? (
         <p class="end-review">
@@ -124,7 +129,16 @@ export function EndScreen() {
         <span class="end-tag">起源「{origin.name}」</span>
         {getTrialDefs(s.trials).map((t) => <span class="end-tag" key={t.id}>試練「{t.name}」</span>)}
       </p>
-      <section class="end-score" aria-label="スコア">
+      {canContinue(s) ? (
+        <button type="button" class="btn btn-wide btn-epilogue" onClick={doContinueAfterVictory}>
+          <Sprite id="icon.population" size={26} />
+          <span>
+            この部族を見守りつづける
+            <small>得点はこのまま。何年つづくかな？</small>
+          </span>
+        </button>
+      ) : null}
+      {epilogue ? null : <section class="end-score" aria-label="スコア">
         <h2 class="end-section-title">スコア</h2>
         <dl class="end-score-items">
           {score.items.map((i) => (
@@ -155,7 +169,7 @@ export function EndScreen() {
             {copied ? 'コピーした' : 'コピー'}
           </button>
         </div>
-      </section>
+      </section>}
       <Mural state={s} />
       <ShareBox state={s} />
       <section class="end-history" aria-label="部族のあゆみ">

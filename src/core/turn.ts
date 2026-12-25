@@ -1,4 +1,5 @@
 import { BALANCE } from '../data/balance';
+import { getEpilogueView } from './epilogue';
 import { updateEpithets } from './epithets';
 import { offerBlessings } from './blessings';
 import { activeWinter, currentSeason, getWinterKindDef, rollWinterKind } from './climate';
@@ -305,6 +306,8 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     log.push({ tone: 'good', text, scene: 'season', crew: s.members.length, prelude: '長い冬が、終わろうとしている…' });
     // 冬の最後の週の出来事として残す
     record(s, 'winter', text, s.week - 1);
+    const epilogue = getEpilogueView(s);
+    if (epilogue) log.push({ tone: 'bad', text: `大地がまた少し冷えた。採集と狩猟の実りは、もとの ${epilogue.yieldPercent}% になった。`, scene: 'season' });
     if (getWinterKindDef(s.winterKind).harsh) s.stats.harshWinters += 1;
     s.winterKind = null;
     // 祖霊の加護（SPEC §15）

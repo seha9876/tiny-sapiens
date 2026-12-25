@@ -2,6 +2,9 @@ import { ageYears, getAgeStage, getAnimalDef, getCalendar, getLegendDef, getMurm
 import { Sprite } from '../art/Sprite';
 import { campSheetOpen, game, memberSheet } from '../store';
 
+/** 絵を並べる人数の上限。こえた分は「ほか n 人」と出す（ネームドは必ず並べる） */
+const MAX_SHOWN = 32;
+
 /** この健康より低いと、頭の上に小さな体力バーを出す */
 const LOW_HEALTH = 50;
 
@@ -10,6 +13,9 @@ export function TribeView() {
   if (!s) return null;
   const season = getCalendar(s.week).season;
   const n = s.members.length;
+  const named = s.members.filter((m) => m.named).length;
+  let room = MAX_SHOWN - named;
+  const shown = n <= MAX_SHOWN ? s.members : s.members.filter((m) => m.named || room-- > 0);
   const size = n <= 8 ? 60 : n <= 14 ? 50 : n <= 22 ? 42 : 36;
   const murmurs = new Map(getMurmurs(s).map((m, i) => [m.memberId, { text: m.text, turn: i }]));
 
@@ -30,7 +36,7 @@ export function TribeView() {
         </button>
       ) : null}
       <div class="tribe-members">
-        {s.members.map((m, i) => {
+        {shown.map((m, i) => {
           const label = `${m.name}（${ageYears(m)}歳${m.injured ? '・ケガ' : ''}）`;
           const murmur = murmurs.get(m.id);
           return (
@@ -56,6 +62,7 @@ export function TribeView() {
           );
         })}
       </div>
+      {shown.length < n ? <span class="tribe-more">ほか {n - shown.length} 人</span> : null}
       <div class={`weather-fx weather-fx-${s.weather}`} aria-hidden="true" />
     </section>
   );

@@ -87,6 +87,10 @@ export function buildShareText(state: GameState): string {
   if (state.status === 'won') {
     lead = `🎉 ${getVictoryInfo(state.victory ?? 'agriculture').title}`;
     parts.push(`人口${state.members.length}`);
+  } else if (state.epilogueFrom !== undefined) {
+    // 勝ったあとの物語は、得点ではなく、続いた年を伝える
+    const text = `🔥 ${getCalendar(state.week).year} 年の物語（${getVictoryInfo(state.victory ?? 'agriculture').title}）`;
+    return `${head}\n${text} ${state.week}週 / 最大人口${state.stats.peakPopulation}${state.legendsSlain.length > 0 ? ` / 伝説${state.legendsSlain.length}` : ''}`;
   } else {
     lead = '🔥 部族の火は消えた…';
     parts.push(`最大人口${state.stats.peakPopulation}`);

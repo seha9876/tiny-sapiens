@@ -37,6 +37,8 @@ import {
   trade,
   giveGift,
   holdAlliance,
+  continueAfterVictory,
+  inEpilogue,
   makePact,
   type TribeId,
   type LogEntry,
@@ -136,7 +138,8 @@ function trackProgress(prev: GameState | null, state: GameState) {
   meta.value = unlocked.meta;
   if (unlocked.added.length > 0) achievementToasts.value = [...achievementToasts.value, ...unlocked.added];
   meta.value = recordCodex(meta.value, collectCodex(state));
-  if (state.status !== 'playing' && prev?.status === 'playing') {
+  // 勝ったあとの物語では、得点や歴代の記録を残さない（勝ったときに残してある）
+  if (state.status !== 'playing' && prev?.status === 'playing' && !inEpilogue(state)) {
     meta.value = recordRun(meta.value, toRunRecord(state, Date.now()));
     const best = recordBest(meta.value, state.difficulty, computeScore(state).total);
     meta.value = best.meta;
@@ -382,6 +385,14 @@ export function deleteAllData() {
   game.value = null;
   pendingLog.value = [];
   playback.value = null;
+}
+
+/** 終了画面から: 勝った部族のつづきを始める */
+export function doContinueAfterVictory() {
+  const s = game.value;
+  if (!s) return;
+  screen.value = 'game';
+  apply(continueAfterVictory(s), { sound: 'season' });
 }
 
 /** 終了画面から: セーブを消してタイトルへ */

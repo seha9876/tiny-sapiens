@@ -53,6 +53,7 @@ export function checkAchievements(state: GameState): AchievementId[] {
     harsh_winter: st.harshWinters >= 1,
     lightning: won && state.week < 90,
     last_two_win: won && state.origin === 'last_two',
+    epilogue_ten: state.epilogueFrom !== undefined && winters >= 10,
     trial_one: won && state.trials.length >= 1,
     trial_all: won && state.trials.length >= TRIALS.length,
   };

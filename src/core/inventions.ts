@@ -53,7 +53,7 @@ export function research(state: GameState, id: InventionId): TurnResult {
   if (cost.materials) spendMaterials(s, cost.materials);
   s.inventions.push(id);
   const log: LogEntry[] = [{ tone: 'good', text: `「${def.name}」を発明した！` }];
-  if (def.victory) {
+  if (def.victory && s.epilogueFrom === undefined) {
     s.status = 'won';
     s.victory = def.victory;
     record(s, 'invention', `『${def.name}』を発明し、部族は新しい時代へ踏み出した。`);

@@ -29,6 +29,9 @@ export {
 /** 長老の助言・敗因のふり返り・次の目標 */
 export { getAdvice, reviewDefeat, getNextGoals, type Advice, type Goal } from './advice';
 
+/** 勝ったあとの物語 */
+export { canContinue, continueAfterVictory, getEpilogueView, inEpilogue, type EpilogueView } from './epilogue';
+
 /** 移住。canMigrate は移住先の候補があるか。migrate(state, index) で候補の土地へ、discardMigrationOptions で見送り */
 export { migrate, canMigrate, discardMigrationOptions } from './migration';
 

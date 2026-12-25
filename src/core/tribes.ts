@@ -328,6 +328,7 @@ export function getAllianceView(state: GameState): AllianceView {
   const A = T.alliance;
   const pacts = countPacts(state);
   const reason = state.status !== 'playing' ? 'ゲームは終わっている'
+    : state.epilogueFrom !== undefined ? '新しい時代は、もうはじまっている'
     : pacts < A.pacts ? `盟約があと ${A.pacts - pacts} つ必要`
     : state.members.length < A.minPopulation ? `人口が ${A.minPopulation} 人必要`
     : state.food < A.food ? `食料が ${A.food} 必要`

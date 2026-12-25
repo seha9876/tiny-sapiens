@@ -2,6 +2,7 @@ import { getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInvention
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
+import { StepButton } from './StepButton';
 import { canMigrateNow, stars } from './helpers';
 import { autoAssign, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
 
@@ -157,25 +158,9 @@ export function AssignPanel() {
                 {c.id === 'hunt' && !legend?.targeted ? <HuntInfo h={hunt} /> : null}
               </div>
               <div class="stepper">
-                <button
-                  type="button"
-                  class="step-btn"
-                  aria-label={`${c.name}を減らす`}
-                  disabled={n <= 0}
-                  onClick={() => setAssignment(id, n - 1)}
-                >
-                  −
-                </button>
+                <StepButton label={`${c.name}を減らす`} text="−" disabled={n <= 0} onStep={() => setAssignment(id, n - 1)} />
                 <span class="step-count">{n}</span>
-                <button
-                  type="button"
-                  class="step-btn"
-                  aria-label={`${c.name}を増やす`}
-                  disabled={remaining <= 0}
-                  onClick={() => setAssignment(id, n + 1)}
-                >
-                  ＋
-                </button>
+                <StepButton label={`${c.name}を増やす`} text="＋" disabled={remaining <= 0} onStep={() => setAssignment(id, n + 1)} />
               </div>
               {c.id === 'hunt' && hunt.hunters > 0 ? <StancePicker s={s} /> : null}
               {c.id === 'hunt' && legend ? <LegendInfo g={legend} /> : null}

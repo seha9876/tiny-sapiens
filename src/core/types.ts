@@ -158,6 +158,7 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
   | 'win_alliance'
+  | 'epilogue_ten'
   | 'trial_one'
   | 'trial_all'
   | 'first_winter'
@@ -281,6 +282,8 @@ export interface GameState {
   status: GameStatus;
   /** 勝ったときの勝ち方（status が 'won' のとき入る） */
   victory: VictoryId | null;
+  /** 勝ったあとの物語（SPEC §25）を始めた週。始めていなければ省略。このとき status は playing に戻り、victory は残る */
+  epilogueFrom?: number;
   stats: GameStats;
   /** 前ターンの割り振り（UI の初期値に使う） */
   lastAssignments: Assignments;
