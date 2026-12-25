@@ -178,6 +178,12 @@ export const BALANCE = {
     dangerMargins: [4, 2, 0],
     grades: [5, 8, 11], rewards: [0, 0.3, 0.7, 1.2],
   },
+  /** 足あとたどり（SPEC §36）。まちがいが maxMisses をこえると見失う。rewards は出来 0〜3 */
+  tracking: {
+    fromWeek: 2, cooldownWeeks: 4, cols: 4, rows: 5, maxMisses: 2,
+    steps: { easy: 6, normal: 7, hard: 8 }, stepSeconds: { easy: 0.55, normal: 0.42, hard: 0.36 },
+    rewards: [{ scout: 0, food: 0 }, { scout: 6, food: 0 }, { scout: 12, food: 2 }, { scout: 18, food: 4 }],
+  },
   /** 名前の長さの上限（SPEC §27） */
   names: { memberMax: 6, tribeMax: 10 },
   /** 季節の行事（SPEC §26）。食料 base + perMember × 人数で、weeks 週つづく */

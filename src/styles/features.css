@@ -516,3 +516,12 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
 .knap-score { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; }
 .knap-score b { flex-basis: 100%; }
 .knap-score span { margin-left: 0; white-space: nowrap; }
+
+/* 足あとたどり */
+.track-field { display: grid; gap: 5px; padding: 8px; border-radius: 16px; background: #cfe0b4; touch-action: manipulation; user-select: none; }
+.track-cell { display: flex; align-items: center; justify-content: center; height: min(58px, 10dvh); padding: 0; border: 1px solid #a9c488; border-radius: 12px; background: #e4eed2; cursor: pointer; line-height: 0; }
+.track-cell.found { background: #fff3c9; border-color: #c9a24a; }
+.track-cell.missed { background: #f3b9a8; border-color: #a3321f; }
+.track-cell > * { animation: pb-pop 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .track-cell > * { animation: none; } }
+.track-score { display: flex; align-items: center; justify-content: center; min-height: 2.8em; }

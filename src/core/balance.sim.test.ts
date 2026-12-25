@@ -20,6 +20,7 @@ import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
 import { enterCave, getCaveView, goDeeper, leaveCave } from './caves';
 import { BALANCE } from '../data/balance';
+import { finishTracking, trackPath } from './tracking';
 import { finishKnapping, getKnapView, knapState, type KnapBlow } from './knapping';
 import { finishBerries, getBerryView } from './berries';
 import { setMeal } from './meals';
@@ -239,6 +240,8 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
     }
     // SIM_SPEAR で、槍投げで毎回当てる数を決められる（省略すると投げない）
     if (env.SIM_KNAP) {
+      const path = trackPath(s);
+      s = finishTracking(s, clampAssignments(s, plan), [999, ...path]);
       const k = clampAssignments(s, plan);
       const v = getKnapView(s, k);
       if (v && v.weeksLeft === 0) {

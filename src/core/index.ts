@@ -57,6 +57,8 @@ export { getScenarioView, judgeScenario, listScenarios, newScenario, type Scenar
 export { getMeal, nextMeal, setMeal } from './meals';
 
 /** 木の実つみ */
+/** 足あとたどり（SPEC §36） */
+export { finishTracking, getTrackView, trackState, type TrackView } from './tracking';
 /** 石割り（SPEC §35） */
 export { finishKnapping, getKnapView, knapState, type KnapBlow, type KnapView } from './knapping';
 export { finishBerries, getBerryView, scoreBerries, type BerryView } from './berries';

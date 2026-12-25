@@ -20,6 +20,7 @@ import {
   enterCave,
   finishBerries,
   finishKnapping,
+  finishTracking,
   type KnapBlow,
   finishSpear,
   goDeeper,
@@ -159,6 +160,7 @@ function closeSheets() {
   spearOpen.value = false;
   berryOpen.value = false;
   knapOpen.value = false;
+  trackOpen.value = false;
   caveOpen.value = false;
 }
 
@@ -360,6 +362,19 @@ export const spearOpen = signal(false);
 
 /** 木の実つみの画面を開いているか */
 export const berryOpen = signal(false);
+
+/** 足あとたどりの画面を開いているか */
+export const trackOpen = signal(false);
+
+export function doFinishTracking(taps: number[]) {
+  const s = game.value;
+  trackOpen.value = false;
+  if (!s) return;
+  const next = finishTracking(s, clampAssignments(s, draft.value), taps);
+  if (next === s) return;
+  commit(next);
+  trackProgress(s, next);
+}
 
 /** 石割りの画面を開いているか */
 export const knapOpen = signal(false);

@@ -1,5 +1,5 @@
 // PC 向けのキーボード操作（SPEC §24）。画面にあるボタンを押したのと同じ動きにする。
-import { autoAssign, berryOpen, endTurn, fastForward, knapOpen, playback, screen, spearOpen } from './store';
+import { autoAssign, berryOpen, endTurn, fastForward, knapOpen, playback, screen, spearOpen, trackOpen } from './store';
 
 const last = (selector: string): HTMLElement | null => {
   const all = document.querySelectorAll<HTMLElement>(selector);
@@ -14,8 +14,8 @@ export function handleKey(e: KeyboardEvent): void {
   if (target?.closest('input, textarea, select')) return;
   if (e.key === 'Enter' && target?.closest('button, a')) return;
 
-  // 槍投げ・木の実つみ・石割りのあいだは、画面の中のボタンだけを使う
-  if (spearOpen.value || berryOpen.value || knapOpen.value) return;
+  // 槍投げ・木の実つみ・石割り・足あとたどりのあいだは、画面の中のボタンだけを使う
+  if (spearOpen.value || berryOpen.value || knapOpen.value || trackOpen.value) return;
 
   if (playback.value) {
     if (e.key === 'Enter') last('.playback-root')?.click();
