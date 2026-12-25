@@ -170,29 +170,30 @@ export function AssignPanel() {
       </ul>
       <div class="assign-footer">
         <div class="sub-actions">
-          <button type="button" class="btn" onClick={() => (inventionSheetOpen.value = true)}>
-            <Sprite id="icon.invention" size={22} /> 発明
+          <button type="button" class="btn btn-tool" onClick={() => (inventionSheetOpen.value = true)}>
+            <Sprite id="icon.invention" size={24} />
+            <small>発明</small>
             {canInvent ? <i class="dot" aria-label="発明できるものがある" /> : null}
           </button>
-          <button type="button" class="btn" onClick={() => (campSheetOpen.value = true)}>
-            <Sprite id="icon.camp" size={22} /> 野営地
+          <button type="button" class="btn btn-tool" onClick={() => (campSheetOpen.value = true)}>
+            <Sprite id="icon.camp" size={24} />
+            <small>野営地</small>
             {canBuild ? <i class="dot" aria-label="築けるものがある" /> : null}
           </button>
           {canMigrateNow(s) ? (
-            <button type="button" class="btn btn-migrate" onClick={() => (regionSheet.value = 'choose')}>
-              <Sprite id="icon.migrate" size={22} /> 移住
+            <button type="button" class="btn btn-tool btn-migrate" onClick={() => (regionSheet.value = 'choose')}>
+              <Sprite id="icon.migrate" size={24} />
+              <small>移住</small>
             </button>
           ) : null}
-        </div>
-        <div class="end-row">
-          <button type="button" class="btn btn-skip" disabled={waiting} onClick={fastForward} aria-label="同じ割り振りで、何か起きるまで最大4週進める">
-            <Sprite id="icon.fast" size={26} />
+          <button type="button" class="btn btn-tool" disabled={waiting} onClick={fastForward} aria-label="同じ割り振りで、何か起きるまで最大4週進める">
+            <Sprite id="icon.fast" size={24} />
             <small>4週まで</small>
           </button>
-          <button type="button" class="btn btn-primary btn-end" disabled={waiting} onClick={endTurn}>
-            {waiting ? 'できごとに答えてください' : 'ターン終了'}
-          </button>
         </div>
+        <button type="button" class="btn btn-primary btn-end" disabled={waiting} onClick={endTurn}>
+          {waiting ? 'できごとに答える' : 'ターン終了'}
+        </button>
       </div>
     </section>
   );

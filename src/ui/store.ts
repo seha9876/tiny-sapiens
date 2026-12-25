@@ -217,6 +217,8 @@ function start(state: GameState) {
   playback.value = null;
   closeSheets();
   commit(state);
+  // はじまりの土地は、知らせを出さずに図鑑へ
+  meta.value = recordCodex(meta.value, collectCodex(state));
   // 最初の週は、おまかせの割り振りをお手本として入れておく
   draft.value = suggestAssignments(state);
   screen.value = 'game';

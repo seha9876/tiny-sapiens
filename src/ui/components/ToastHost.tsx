@@ -1,12 +1,13 @@
 import { useEffect } from 'preact/hooks';
 import { Sprite } from '../art/Sprite';
-import { dismissToast, toasts } from '../store';
+import { dismissToast, playback, toasts } from '../store';
 
 const SHOW_MS = { achievement: 3000, codex: 2000 } as const;
 
 /** 画面の上に「実績解除」「図鑑に載った」を少しのあいだ出す。複数あれば順に出す */
 export function ToastHost() {
-  const toast = toasts.value[0];
+  // 演出のあいだは待つ（狩りの結果などが先にわかってしまわないように）
+  const toast = playback.value ? undefined : toasts.value[0];
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(dismissToast, SHOW_MS[toast.kind]);
