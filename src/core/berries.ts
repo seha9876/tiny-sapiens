@@ -3,7 +3,7 @@
 import { BALANCE } from '../data/balance';
 import { currentSeason } from './climate';
 import { headcount, type ClampedAssignments } from './commands';
-import { weeksUntilSkill } from './crafts';
+import { skillPupils, teachBySkill, weeksUntilSkill } from './crafts';
 import { createRng, chance, int } from './rng';
 import type { GameState } from './types';
 
@@ -19,6 +19,8 @@ export interface BerryItem {
 }
 
 export interface BerryView {
+  /** 最高の出来なら経験を積むネームド */
+  pupils: string[];
   items: BerryItem[];
   slots: number;
   seconds: number;
@@ -62,6 +64,7 @@ export function getBerryView(state: GameState, a: ClampedAssignments): BerryView
     slots: B.slots,
     seconds: B.seconds,
     gradeThisWeek: last && last.week === state.week ? last.grade : null,
+    pupils: skillPupils(state, 'gather'),
     weeksLeft: weeksUntilSkill(state, last, B),
     grades: B.rewards.map((mult, i) => ({ score: i === 0 ? 0 : Math.ceil(ripe * B.gradeShares[i - 1]!), effect: mult === 1 ? '変わらない' : `採集 ×${mult}` })),
   };
@@ -72,5 +75,5 @@ export function finishBerries(state: GameState, a: ClampedAssignments, picked: r
   const view = getBerryView(state, a);
   if (!view || view.weeksLeft > 0) return state;
   const { grade } = scoreBerries(view.items, picked);
-  return { ...state, berries: { week: state.week, grade, perfects: (state.berries?.perfects ?? 0) + (grade === B.rewards.length - 1 ? 1 : 0) } };
+  return teachBySkill({ ...state, berries: { week: state.week, grade, perfects: (state.berries?.perfects ?? 0) + (grade === B.rewards.length - 1 ? 1 : 0) } }, 'gather', grade === B.rewards.length - 1);
 }

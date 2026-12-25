@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { clampAssignments, getSpearView, preyPosition, spearHits, type SpearView } from '../../core';
 import { BALANCE } from '../../data/balance';
+import { Pupils } from './Pupils';
 import type { RoundProps } from './roundProps';
 import { LandBg } from './LandBg';
 import { Sprite } from '../art/Sprite';
@@ -84,6 +85,7 @@ export function SpearPlay({ view, onFinish, onQuit, round }: RoundProps<SpearVie
         {done ? (
           <>
             <p class="spear-result"><b>{hits} 本命中！</b> {round ? '' : '今週の狩り: '}{rewards[hits]}</p>
+            <Pupils names={view.pupils} perfect={hits === throws} />
             <button type="button" class="btn btn-primary btn-wide" ref={(el) => el?.focus()} onClick={() => onFinish(hits)}>{round ? 'つぎへ' : '狩りにいかす'}</button>
           </>
         ) : (

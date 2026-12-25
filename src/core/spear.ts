@@ -1,7 +1,7 @@
 // 槍投げ（SPEC §28）。狩りの前に、動く獲物へ槍を投げる。当てた数で、その週の狩りが有利になる。
 // 動きと当たり判定も純粋関数にして、画面は時刻を渡すだけにする。
 import { BALANCE } from '../data/balance';
-import { weeksUntilSkill } from './crafts';
+import { skillPupils, teachBySkill, weeksUntilSkill } from './crafts';
 import { getAnimalDef } from './defs';
 import { getLegendDef, isHuntingLegend } from './legends';
 import { headcount, type ClampedAssignments } from './commands';
@@ -19,6 +19,8 @@ export interface SpearTarget {
 }
 
 export interface SpearView {
+  /** 最高の出来なら経験を積むネームド */
+  pupils: string[];
   target: SpearTarget;
   /** 今週もう投げていれば、その当たりの数 */
   hitsThisWeek: number | null;
@@ -48,6 +50,7 @@ export function getSpearView(state: GameState, a: ClampedAssignments): SpearView
       ? { name: legend.name, animal: legend.animal, legend: legend.id, difficulty: 5, pace }
       : { name: prey.name, animal: prey.id, difficulty: prey.difficulty, pace },
     hitsThisWeek: last && last.week === state.week ? last.hits : null,
+    pupils: skillPupils(state, 'hunt'),
     weeksLeft: weeksUntilSkill(state, last, S),
     rewards: S.rewards.map((_, i) => effectText(i, !!legend)),
     throws: S.throws,
@@ -59,7 +62,7 @@ export function finishSpear(state: GameState, a: ClampedAssignments, hits: numbe
   const view = getSpearView(state, a);
   if (!view || view.weeksLeft > 0) return state;
   const n = Math.min(S.throws, Math.max(0, Math.floor(hits)));
-  return { ...state, spear: { week: state.week, hits: n, perfects: (state.spear?.perfects ?? 0) + (n === S.throws ? 1 : 0) } };
+  return teachBySkill({ ...state, spear: { week: state.week, hits: n, perfects: (state.spear?.perfects ?? 0) + (n === S.throws ? 1 : 0) } }, 'hunt', n === S.throws);
 }
 
 /** t 秒のときの獲物の横の位置（0〜1）。強い獲物ほど速く、足どりが少し乱れる */

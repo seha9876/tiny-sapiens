@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { clampAssignments, getTrackView, trackState, type TrackView } from '../../core';
+import { Pupils } from './Pupils';
 import type { RoundProps } from './roundProps';
 import { Sprite } from '../art/Sprite';
 import { playSound } from '../audio/sound';
@@ -68,6 +69,7 @@ export function TrackPlay({ view, onFinish, onQuit, round }: RoundProps<TrackVie
         {now.over ? (
           <>
             <p class="spear-result"><b>{RESULTS[now.grade]}</b> {effects[now.grade]}</p>
+            <Pupils names={view.pupils} perfect={now.grade === effects.length - 1} />
             <button type="button" class="btn btn-primary btn-wide" onClick={() => onFinish(taps)}>{round ? 'つぎへ' : now.grade > 0 ? '偵察にいかす' : 'また今度'}</button>
           </>
         ) : (

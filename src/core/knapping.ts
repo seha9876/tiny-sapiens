@@ -2,7 +2,7 @@
 // 石のねばり（何回ぶんの負担にたえるか）はかくれていて、音で見当をつける。運の目もここで決め、画面は打ち方を渡すだけ。
 import { BALANCE } from '../data/balance';
 import { headcount, type ClampedAssignments } from './commands';
-import { weeksUntilSkill } from './crafts';
+import { skillPupils, teachBySkill, weeksUntilSkill } from './crafts';
 import { createRng, int } from './rng';
 import type { GameState } from './types';
 
@@ -30,6 +30,8 @@ export interface KnapState {
 }
 
 export interface KnapView {
+  /** 最高の出来なら経験を積むネームド */
+  pupils: string[];
   weeksLeft: number;
   blows: Record<KnapBlow, number>;
   grades: { sharp: number; effect: string }[];
@@ -73,6 +75,7 @@ export function getKnapView(state: GameState, a: ClampedAssignments): KnapView |
   if (state.status !== 'playing' || headcount(state, a, 'craft') === 0) return null;
   const last = state.knapping;
   return {
+    pupils: skillPupils(state, 'craft'),
     weeksLeft: weeksUntilSkill(state, last, K),
     blows: { soft: K.soft.sharp, hard: K.hard.sharp },
     grades: K.rewards.map((tools, i) => ({ sharp: i === 0 ? 0 : K.grades[i - 1]!, effect: tools === 0 ? '道具はふえない' : `道具 +${tools}` })),
@@ -84,9 +87,10 @@ export function finishKnapping(state: GameState, a: ClampedAssignments, blows: r
   const view = getKnapView(state, a);
   if (!view || view.weeksLeft > 0 || blows.length === 0) return state;
   const { grade } = knapState(state, blows);
-  return {
+  const next: GameState = {
     ...state,
     tools: state.tools + K.rewards[grade]!,
     knapping: { week: state.week, grade, perfects: (state.knapping?.perfects ?? 0) + (grade === K.rewards.length - 1 ? 1 : 0) },
   };
+  return teachBySkill(next, 'craft', grade === K.rewards.length - 1);
 }

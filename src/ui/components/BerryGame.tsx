@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { clampAssignments, getBerryView, scoreBerries, type BerryView } from '../../core';
+import { Pupils } from './Pupils';
 import type { RoundProps } from './roundProps';
 import { Sprite } from '../art/Sprite';
 import { playSound } from '../audio/sound';
@@ -74,6 +75,7 @@ export function BerryPlay({ view, onFinish, onQuit, round }: RoundProps<BerryVie
         {done ? (
           <>
             <p class="spear-result"><b>{['もうひといき…', 'まずまず！', 'たくさんとれた！', 'かごがいっぱい！'][grade]}</b> {round ? '' : grade > 0 ? '今週の' : '今週の採集は'}{grades[grade]!.effect}</p>
+            <Pupils names={view.pupils} perfect={grade === grades.length - 1} />
             <button type="button" class="btn btn-primary btn-wide" onClick={() => onFinish(picked)}>{round ? 'つぎへ' : '採集にいかす'}</button>
           </>
         ) : time === null ? (

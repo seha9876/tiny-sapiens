@@ -49,21 +49,21 @@ export function contestRound(id: ContestId, seed: number, round: number): Contes
   switch (id) {
     case 'spear': {
       const animal = getAnimalDef(prey);
-      return { id, view: { target: { name: animal.name, animal: animal.id, difficulty: animal.difficulty, pace: BALANCE.spear.pace[difficulty] }, hitsThisWeek: null, weeksLeft: 0, rewards: POINTS, throws: BALANCE.spear.throws } };
+      return { id, view: { pupils: [], target: { name: animal.name, animal: animal.id, difficulty: animal.difficulty, pace: BALANCE.spear.pace[difficulty] }, hitsThisWeek: null, weeksLeft: 0, rewards: POINTS, throws: BALANCE.spear.throws } };
     }
     case 'berry': {
       const B = BALANCE.berries;
       const items = berryPlan(source);
       const ripe = items.filter((i) => i.kind === 'ripe').length;
-      return { id, view: { items, slots: B.slots, seconds: B.seconds, gradeThisWeek: null, weeksLeft: 0, grades: POINTS.map((effect, i) => ({ score: i === 0 ? 0 : Math.ceil(ripe * B.gradeShares[i - 1]!), effect })) } };
+      return { id, view: { pupils: [], items, slots: B.slots, seconds: B.seconds, gradeThisWeek: null, weeksLeft: 0, grades: POINTS.map((effect, i) => ({ score: i === 0 ? 0 : Math.ceil(ripe * B.gradeShares[i - 1]!), effect })) } };
     }
     case 'knap': {
       const K = BALANCE.knapping;
-      return { id, stone: source, view: { weeksLeft: 0, blows: { soft: K.soft.sharp, hard: K.hard.sharp }, grades: POINTS.map((effect, i) => ({ sharp: i === 0 ? 0 : K.grades[i - 1]!, effect })) } };
+      return { id, stone: source, view: { pupils: [], weeksLeft: 0, blows: { soft: K.soft.sharp, hard: K.hard.sharp }, grades: POINTS.map((effect, i) => ({ sharp: i === 0 ? 0 : K.grades[i - 1]!, effect })) } };
     }
     case 'track': {
       const T = BALANCE.tracking;
-      return { id, view: { path: trackPath(source), cols: T.cols, rows: T.rows, stepSeconds: T.stepSeconds[difficulty], weeksLeft: 0, effects: POINTS } };
+      return { id, view: { pupils: [], path: trackPath(source), cols: T.cols, rows: T.rows, stepSeconds: T.stepSeconds[difficulty], weeksLeft: 0, effects: POINTS } };
     }
   }
 }

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { clampAssignments, getKnapView, knapState, type GameState, type KnapBlow, type KnapView } from '../../core';
+import { Pupils } from './Pupils';
 import type { RoundProps } from './roundProps';
 import { Sprite } from '../art/Sprite';
 import { playSound } from '../audio/sound';
@@ -49,6 +50,7 @@ export function KnapPlay({ stone, view, onFinish, onQuit, round }: RoundProps<Kn
         {done ? (
           <>
             <p class="spear-result"><b>{now.broken ? '割れてしまった…' : RESULTS[now.grade]}</b> {view.grades[now.grade]!.effect}</p>
+            <Pupils names={view.pupils} perfect={now.grade === best} />
             <button type="button" class="btn btn-primary btn-wide" onClick={() => onFinish(blows)}>{round ? 'つぎへ' : now.grade > 0 ? '道具にくわえる' : 'また今度'}</button>
           </>
         ) : (

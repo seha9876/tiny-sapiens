@@ -2,13 +2,15 @@
 // 道すじと出来の数え方はここで決める。画面は、押したマスを渡すだけ。
 import { BALANCE } from '../data/balance';
 import { headcount, type ClampedAssignments } from './commands';
-import { weeksUntilSkill } from './crafts';
+import { skillPupils, teachBySkill, weeksUntilSkill } from './crafts';
 import { createRng, int, pick, type Rng } from './rng';
 import type { GameState } from './types';
 
 const T = BALANCE.tracking;
 
 export interface TrackView {
+  /** 最高の出来なら経験を積むネームド */
+  pupils: string[];
   /** 通るマスの番号（左上が 0、右下が cols × rows − 1）。下から上へ進む */
   path: number[];
   cols: number;
@@ -76,6 +78,7 @@ export function getTrackView(state: GameState, a: ClampedAssignments): TrackView
   const last = state.tracking;
   return {
     path: trackPath(state), cols: T.cols, rows: T.rows, stepSeconds: T.stepSeconds[state.difficulty],
+    pupils: skillPupils(state, 'scout'),
     weeksLeft: weeksUntilSkill(state, last, T),
     effects: T.rewards.map((r) => (r.scout === 0 ? 'なにも見つからなかった' : `偵察 +${r.scout}${r.food > 0 ? `・食料 +${r.food}` : ''}`)),
   };
@@ -87,10 +90,11 @@ export function finishTracking(state: GameState, a: ClampedAssignments, taps: re
   if (!view || view.weeksLeft > 0) return state;
   const { grade } = trackState(view.path, taps);
   const reward = T.rewards[grade]!;
-  return {
+  const next: GameState = {
     ...state,
     food: state.food + reward.food,
     scoutProgress: Math.max(state.scoutProgress, Math.min(BALANCE.scout.threshold - 1, state.scoutProgress + reward.scout)),
     tracking: { week: state.week, grade, perfects: (state.tracking?.perfects ?? 0) + (grade === T.rewards.length - 1 ? 1 : 0) },
   };
+  return teachBySkill(next, 'scout', grade === T.rewards.length - 1);
 }

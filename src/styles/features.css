@@ -552,3 +552,4 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
   .track-cell { height: 9.5dvh; }
   .track-score { min-height: 0; }
 }
+.skill-pupils { margin: 0 0 8px; padding: 4px 10px; border-radius: 10px; background: #fdeec9; font-size: 0.86rem; font-weight: 700; }
