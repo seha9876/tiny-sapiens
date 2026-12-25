@@ -2,6 +2,7 @@
 import { BALANCE } from '../data/balance';
 import { ORIGINS } from '../data/origins';
 import { getCalendar } from './calendar';
+import { getCaveView } from './caves';
 import { getDeathCounts, type DeathCause } from './chronicle';
 import { clampAssignments } from './commands';
 import { forecastFood } from './food';
@@ -65,6 +66,10 @@ export function getAdvice(state: GameState, assignments: Assignments): Advice | 
 
   if (state.week < A.beginnerWeeks && INVENTIONS.some((i) => canResearch(state, i.id).ok)) {
     return { tone: 'tip', text: '知恵がたまった。「発明」で部族を強くしよう。' };
+  }
+
+  if (state.lastCaveWeek === undefined && getCaveView(state).ok) {
+    return { tone: 'tip', text: '近くに洞窟を見つけた。「野営地」から、ネームドをたんけんに出せる。' };
   }
 
   const idle = a.rest - tired;

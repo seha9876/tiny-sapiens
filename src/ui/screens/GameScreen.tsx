@@ -1,6 +1,7 @@
 import { AssignPanel } from '../components/AssignPanel';
 import { BlessingSheet } from '../components/BlessingSheet';
 import { CampSheet } from '../components/CampSheet';
+import { CaveSheet } from '../components/CaveSheet';
 import { ChronicleSheet } from '../components/ChronicleSheet';
 import { EventChoiceSheet } from '../components/EventChoiceSheet';
 import { InventionSheet } from '../components/InventionSheet';
@@ -32,6 +33,7 @@ export function GameScreen() {
       <ChronicleSheet />
       <TribesSheet />
       <CampSheet />
+      <CaveSheet />
       <BlessingSheet />
       <TalentSheet />
       <EventChoiceSheet />

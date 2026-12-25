@@ -17,7 +17,10 @@ import {
   checkAchievements,
   collectCodex,
   chooseTalent,
+  enterCave,
   finishSpear,
+  goDeeper,
+  leaveCave,
   getAchievementDef,
   renameMember,
   renameTribe,
@@ -128,6 +131,7 @@ function closeSheets() {
   settingsSheetOpen.value = false;
   helpSheetOpen.value = false;
   spearOpen.value = false;
+  caveOpen.value = false;
 }
 
 function resetDraft(state: GameState, from: Assignments = state.lastAssignments) {
@@ -339,6 +343,34 @@ export function doChooseTalent(memberId: number, id: string) {
   const s = game.value;
   if (!s) return;
   apply(chooseTalent(s, memberId, id), { sound: 'blessing' });
+}
+
+/** 洞窟たんけんの、送り出す人をえらぶ画面を開いているか */
+export const caveOpen = signal(false);
+
+export function doEnterCave(heroId: number) {
+  const s = game.value;
+  if (!s) return;
+  const next = enterCave(s, heroId);
+  if (next === s) return;
+  caveOpen.value = false;
+  campSheetOpen.value = false;
+  commit(next);
+  playSound('hunt_wait');
+}
+
+export function doGoDeeper(index: number) {
+  const s = game.value;
+  if (!s) return;
+  const r = goDeeper(s, index);
+  if (r.log.length > 0) return apply(r);
+  commit(r.state);
+  playSound('good');
+}
+
+export function doLeaveCave() {
+  const s = game.value;
+  if (s?.cave) apply(leaveCave(s), { sound: 'quest' });
 }
 
 /** 狩りの相手（今週の獲物・伝説の獣）を切り替える。自動セーブする */

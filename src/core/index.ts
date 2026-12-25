@@ -35,6 +35,9 @@ export { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, impr
 /** 野営地の絵に出す、仲間ごとの仕事 */
 export { getMemberJobs } from './commands';
 
+/** 洞窟たんけん */
+export { enterCave, getCaveView, goDeeper, leaveCave, type CaveView } from './caves';
+
 /** ネームドの才能 */
 export { chooseTalent, getTalentOffer } from './talents';
 

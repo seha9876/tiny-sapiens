@@ -59,6 +59,7 @@ export function checkAchievements(state: GameState, codexPercent = 0): Achieveme
     warmth_five: (state.warmth ?? 0) >= 5,
     codex_half: codexPercent >= 50,
     codex_all: codexPercent >= 100,
+    cave_deep: (st.deepestCave ?? 0) >= BALANCE.cave.maxDepth,
     bonded: getActiveBonds(state).length >= 2,
     opportunist: (st.opportunities ?? 0) >= 12,
     spear_perfect: (state.spear?.perfects ?? 0) >= 1,

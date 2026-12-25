@@ -159,6 +159,7 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 
 /** 実績の id（SPEC §12.3） */
 export type AchievementId =
+  | 'cave_deep'
   | 'bonded'
   | 'opportunist'
   | 'spear_perfect'
@@ -220,6 +221,8 @@ export interface GameStats {
   questsDone: number;
   /** 大雪・厳寒・獣の冬を越えた回数 */
   harshWinters: number;
+  /** 洞窟でたどりついた、いちばん深い間（SPEC §30） */
+  deepestCave?: number;
   /** つかんだ好機の数（SPEC §29） */
   opportunities?: number;
 }
@@ -297,6 +300,9 @@ export interface GameState {
   epilogueFrom?: number;
   /** フラグを立てた週（SPEC §8.1）。ない古いセーブでは、十分に前とみなす */
   flagWeeks?: Record<string, number>;
+  /** いまもぐっている洞窟（SPEC §30） */
+  cave?: { heroId: number; depth: number; seed: number; loot: QuestReward; found: string };
+  lastCaveWeek?: number;
   /** 今週の好機（SPEC §29）。week が今週のときだけ有効 */
   opportunity?: { id: string; week: number };
   /** 最後の槍投げ（SPEC §28）。hits はその週の狩りにだけ効く。perfects は全部当てた回数 */
@@ -763,6 +769,10 @@ export interface QuestReward {
 /** 略奪のとき、相手の近づき方と、こちらの迎え撃ち方（SPEC §4.4） */
 export type RaidApproach = 'charge' | 'sneak' | 'siege';
 export type RaidTactic = 'surround' | 'fire' | 'strike';
+
+/** 洞窟で見つかるもの・道のあぶなさ（SPEC §30） */
+export type CaveFindId = 'mushroom' | 'flint' | 'painting' | 'bones' | 'moss';
+export type CaveRiskId = 'calm' | 'odd' | 'beast';
 
 /** 今週の好機のマスタ（SPEC §29） */
 export interface OpportunityDef {

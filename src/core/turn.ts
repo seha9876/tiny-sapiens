@@ -18,6 +18,7 @@ import { getBonus, getModifier } from './modifiers';
 import { assignParents, elderWisdom, fatigueMult, gainExp, promoteNamed, riskMult, updatePartners } from './named';
 import { addMember, getAgeStage, isGrieving, lifespanDeathChance } from './population';
 import { chance, createRng, float, weightedPick } from './rng';
+import { closeCave } from './caves';
 import { rollOpportunity, settleOpportunity } from './opportunities';
 import { maybeMeetTribe, settleRelations } from './tribes';
 import type { Assignments, GameState, LogEntry, TurnResult, WeatherId, WorkId } from './types';
@@ -41,6 +42,9 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   const rng = createRng(s.rngState);
   const log: LogEntry[] = [];
   const H = BALANCE.health;
+
+  // 洞窟にもぐったままなら、持ち物を持って帰ってくる（画面では起きない）
+  if (s.cave) closeCave(s, log, s.cave.loot);
 
   // 1. 割り振りの補正
   const a = clampAssignments(s, assignments);

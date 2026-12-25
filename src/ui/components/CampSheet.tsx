@@ -1,7 +1,7 @@
-import { getActiveBonds, getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
+import { getActiveBonds, getCaveView, getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { Sprite } from '../art/Sprite';
-import { campSheetOpen, doBuild, doHoldRite, doRenameTribe, game } from '../store';
+import { campSheetOpen, caveOpen, doBuild, doHoldRite, doRenameTribe, game } from '../store';
 import { NameEdit } from './NameEdit';
 import { BottomSheet } from './BottomSheet';
 
@@ -12,6 +12,7 @@ export function CampSheet() {
   const close = () => (campSheetOpen.value = false);
   const camp = getCampView(s);
   const origin = getOriginDef(s.origin);
+  const cave = getCaveView(s);
   const rite = getRiteView(s);
   return (
     <BottomSheet
@@ -23,6 +24,10 @@ export function CampSheet() {
         </button>
       }
     >
+      <button type="button" class="choice cave-enter" onClick={() => (caveOpen.value = true)}>
+        <Sprite id="icon.cave" size={48} />
+        <span><span class="choice-label">洞窟たんけん</span><small class="choice-hint">{cave.ok ? 'ネームドを送り出せる。欲ばるか、引き返すか' : cave.reason}</small></span>
+      </button>
       <section class="rites" aria-label="季節の行事">
         <h3 class="sheet-h">季節の行事 <small>季節に 1 回・{rite.weeks} 週つづく</small></h3>
         {rite.active ? <p class="rite-active">「{rite.active.name}」 {rite.active.effect}（あと {rite.active.weeksLeft} 週）</p> : null}

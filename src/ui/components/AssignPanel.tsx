@@ -1,4 +1,4 @@
-import { getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { getCaveView, getOpportunityView, getSpearView, type SpearView, getAdvice, getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
@@ -142,7 +142,7 @@ export function AssignPanel() {
   const waiting = isAwaitingChoice(s);
   const canThrow = !waiting && spear !== null && spear.weeksLeft === 0;
   const canInvent = getInventionTree(s).some((t) => t.inventions.some((i) => i.status === 'ready'));
-  const canBuild = getCampView(s).canBuildAny;
+  const canBuild = getCampView(s).canBuildAny || getCaveView(s).ok;
   const advice = waiting ? null : getAdvice(s, d);
 
   return (
@@ -210,7 +210,7 @@ export function AssignPanel() {
           <button type="button" class="btn btn-tool" onClick={() => (campSheetOpen.value = true)}>
             <Sprite id="icon.camp" size={24} />
             <small>野営地</small>
-            {canBuild ? <i class="dot" aria-label="築けるものがある" /> : null}
+            {canBuild ? <i class="dot" aria-label="できることがある" /> : null}
           </button>
           {canMigrateNow(s) ? (
             <button type="button" class="btn btn-tool btn-migrate" onClick={() => (regionSheet.value = 'choose')}>

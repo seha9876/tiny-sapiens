@@ -343,3 +343,20 @@ body, .app { overflow-x: clip; }
 .spear-quick small { font-size: 0.62rem; font-weight: 800; color: var(--ink); }
 @keyframes spear-glow { 50% { box-shadow: 0 0 0 4px rgba(224, 162, 58, 0.35); } }
 @media (prefers-reduced-motion: reduce) { .spear-quick { animation: none; } }
+
+/* 洞窟たんけん */
+.cave-scene { position: relative; height: 150px; margin-bottom: 8px; overflow: hidden; border-radius: 14px; background: #2c211c; line-height: 0; animation: cave-in 0.5s ease-out; }
+.cave-walker { position: absolute; left: 50%; bottom: 4px; margin-left: -32px; animation: idle 2.4s ease-in-out infinite; }
+.cave-depth { display: flex; justify-content: center; gap: 8px; margin: 0 0 6px; }
+.cave-depth i { width: 14px; height: 14px; border: 2px solid #8a5a10; border-radius: 50%; }
+.cave-depth i.on { background: #e0a23a; }
+.cave-found { display: block; color: var(--good); }
+.cave-risk { margin-left: 6px; padding: 1px 8px; border-radius: 999px; color: #fff; font-style: normal; font-size: 0.74rem; }
+.cave-calm { background: #2f6f3a; }
+.cave-odd { background: #8a5a10; }
+.cave-beast { background: #a3321f; }
+.choice.cave-hero, .choice.cave-enter { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; width: 100%; text-align: left; }
+.cave-hero > span, .cave-enter > span { display: flex; flex-direction: column; }
+.cave-enter { margin-bottom: 10px; }
+@keyframes cave-in { from { opacity: 0; transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .cave-scene, .cave-walker { animation: none; } }

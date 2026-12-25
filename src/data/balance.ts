@@ -141,6 +141,16 @@ export const BALANCE = {
     /** 選択式のできごとは、前に起きてから weeks 週たつまで重みを mult 倍にする（上から順に、はじめに当てはまるもの） */
     repeat: [{ weeks: 24, mult: 0.04 }, { weeks: 72, mult: 0.3 }],
   },
+  /** 洞窟たんけん（SPEC §30） */
+  cave: {
+    fromWeek: 6, cooldownWeeks: 12, foodCost: 4, minHealth: 50, maxDepth: 6, recordDepth: 4,
+    /** 1 つ奥へ進むごとの、量の増え方と危なさの増え方 */
+    amountPerDepth: 0.3, dangerPerDepth: 0.035,
+    /** 偵察の腕前 1 レベルごとに、危なさが減る割合 */
+    skillGuard: 0.08,
+    fatiguePerDepth: 4,
+    treasure: { wisdom: 10, materials: { bone: 2 } },
+  },
   /** 今週の好機（SPEC §29）。fromWeek 週から、週ごとに chance であらわれる */
   opportunity: { chance: 0.3, fromWeek: 3, minMembers: 3 },
   /** 槍投げ（SPEC §28）。rewards は当てた数ごとの [成功率, とれる量] の倍率 */

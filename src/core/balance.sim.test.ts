@@ -18,6 +18,7 @@ import { canMigrate, discardMigrationOptions, migrate } from './migration';
 import { setNamedJob } from './named';
 import { getAssignableCount, getUnnamedAssignable } from './population';
 import { computeScore } from './score';
+import { enterCave, getCaveView, goDeeper, leaveCave } from './caves';
 import { chooseTalent, getTalentOffer } from './talents';
 import { getOpportunityView } from './opportunities';
 import { finishSpear } from './spear';
@@ -195,6 +196,15 @@ function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480
       // 食料に余裕があれば、その季節の行事を開く
       const rite = getRiteView(s);
       if (rite.ok && s.food > rite.cost * 4) s = holdRite(s, rite.options[1]!.id).state;
+      // 洞窟は、あぶなくないほうの道で 3 の間まで（SIM_CAVE の数で変えられる）
+      const cv = getCaveView(s);
+      if (env.SIM_CAVE && cv.ok && s.food > cv.cost * 5) {
+        s = enterCave(s, [...cv.heroes].sort((x, y) => y.scoutLevel - x.scoutLevel)[0]!.id);
+        const order = ['calm', 'odd', 'beast'];
+        for (let a = getCaveView(s).active; a; a = getCaveView(s).active) {
+          s = (a.depth >= Number(env.SIM_CAVE) ? leaveCave(s) : goDeeper(s, order.indexOf(a.paths[0]!.risk) <= order.indexOf(a.paths[1]!.risk) ? 0 : 1)).state;
+        }
+      }
       // 食料に余裕があれば伝説の獣に挑む
       if (s.legend) s = setHuntTarget(s, strat === thoughtful && s.food > computeConsumption(s) * 4 && s.members.length >= 9 ? 'legend' : 'prey');
     }

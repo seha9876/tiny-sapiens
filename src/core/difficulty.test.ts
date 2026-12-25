@@ -56,8 +56,8 @@ describe('倍率が効く', () => {
     const s = newGame(2);
     const normal = computeConsumption(withDifficulty(s, 'normal'));
     expect(computeConsumption(withDifficulty(s, 'easy'))).toBeCloseTo(normal * 0.85, 9);
-    expect(computeConsumption(withDifficulty(s, 'hard'))).toBeCloseTo(normal * 1.2, 9);
-    expect(forecastFood(withDifficulty(s, 'hard'), none).consumption).toBeCloseTo(normal * 1.2, 9);
+    expect(computeConsumption(withDifficulty(s, 'hard'))).toBeCloseTo(normal * 1.27, 9);
+    expect(forecastFood(withDifficulty(s, 'hard'), none).consumption).toBeCloseTo(normal * 1.27, 9);
   });
 
   it('発明の知恵のコストに掛かる（切り上げ。割引のあとに掛ける）', () => {
