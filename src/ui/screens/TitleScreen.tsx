@@ -5,6 +5,7 @@ import { AchievementsSheet } from '../components/AchievementsSheet';
 import { CodexSheet } from '../components/CodexSheet';
 import { RunsSheet } from '../components/RunsSheet';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { KeepsakeToggle } from '../components/KeepsakeView';
 import { OriginPicker } from '../components/OriginPicker';
 import { TrialPicker } from '../components/TrialPicker';
 import {
@@ -88,6 +89,7 @@ export function TitleScreen() {
         </div>
         <p class="difficulty-desc">{getDifficultyDef(difficulty).description}</p>
         <OriginPicker origins={origins} value={origin} onChange={setOriginId} />
+        <KeepsakeToggle />
         <TrialPicker unlocked={canTrial} value={trials} onChange={setTrialIds} />
         <details class="seed-box">
           <summary>シードを指定</summary>

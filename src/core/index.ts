@@ -35,6 +35,9 @@ export { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, impr
 /** 野営地の絵に出す、仲間ごとの仕事 */
 export { getMemberJobs } from './commands';
 
+/** 形見 */
+export { getKeepsakeDef, getKeepsakeOptions, keepsakeKey } from './keepsakes';
+
 /** 洞窟たんけん */
 export { enterCave, getCaveView, goDeeper, leaveCave, type CaveView } from './caves';
 

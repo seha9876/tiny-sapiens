@@ -20,6 +20,7 @@ import {
   enterCave,
   finishSpear,
   goDeeper,
+  keepsakeKey,
   leaveCave,
   getAchievementDef,
   renameMember,
@@ -59,7 +60,7 @@ import {
 } from '../core';
 import { loadSettings, saveSettings, type Settings } from '../persistence/settings';
 import { playSound, setSoundOptions, type SoundId } from './audio/sound';
-import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, unlockAchievements, type Meta } from '../persistence/meta';
+import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, setKeepsake, unlockAchievements, type Meta } from '../persistence/meta';
 import { clearAllData, clearSave, loadGame, saveGame } from '../persistence/save';
 
 export type Screen = 'title' | 'game' | 'end';
@@ -202,10 +203,21 @@ function apply(result: TurnResult, options: { sound?: SoundId; delta?: boolean }
   showOrFinish(result.log);
 }
 
+/** 次の部族に、受けついだ形見を持たせるか */
+export const useKeepsake = signal(true);
+
+export function doChooseKeepsake(id: string) {
+  const s = game.value;
+  if (!s) return;
+  meta.value = setKeepsake(meta.value, id, keepsakeKey(s));
+  useKeepsake.value = true;
+  playSound('select');
+}
+
 /** はじめから。seedText が空ならランダムなシード、あればその文字からシードを作る */
 export function newGame(difficulty: Difficulty = 'normal', seedText = '', origin: OriginId = 'wanderers', trials: TrialId[] = []) {
   const seed = seedText.trim() === '' ? Date.now() % 2147483647 : seedFromText(seedText);
-  start(createGame(seed, difficulty, { origin, trials }));
+  start(createGame(seed, difficulty, { origin, trials, keepsake: useKeepsake.value ? meta.value.keepsake?.id : undefined }));
 }
 
 /** 今日の日付（端末の時刻で YYYY-MM-DD） */

@@ -1,6 +1,6 @@
 // セーブとは別に残す記録（解除した実績・難易度ごとの最高点・図鑑・歴代の部族）。SPEC §12.3。
 // キーは STORAGE_PREFIX で始まるので、「セーブデータを消す」で一緒に消える。
-import { CODEX_CATEGORIES, listAchievements, listOrigins, mergeCodex, type AchievementId, type Codex, type Difficulty, type RunRecord } from '../core';
+import { getKeepsakeDef, CODEX_CATEGORIES, listAchievements, listOrigins, mergeCodex, type AchievementId, type Codex, type Difficulty, type RunRecord } from '../core';
 import { STORAGE_PREFIX } from './save';
 
 export const META_KEY = `${STORAGE_PREFIX}meta`;
@@ -18,6 +18,8 @@ export interface Meta {
   codex: Codex;
   /** 歴代の部族。古い順に、新しい MAX_RUNS 件 */
   runs: RunRecord[];
+  /** 次の部族に渡す形見（SPEC §31）。run は、それを残した物語の印 */
+  keepsake?: { id: string; run: string };
 }
 
 export const MAX_RUNS = 30;
@@ -71,6 +73,9 @@ function sanitize(raw: unknown): Meta {
     meta.codex = mergeCodex({}, found);
   }
   if (Array.isArray(raw.runs)) meta.runs = raw.runs.filter(isRun).slice(-MAX_RUNS);
+  if (isRecord(raw.keepsake) && typeof raw.keepsake.id === 'string' && typeof raw.keepsake.run === 'string' && getKeepsakeDef(raw.keepsake.id)) {
+    meta.keepsake = { id: raw.keepsake.id, run: raw.keepsake.run };
+  }
   return meta;
 }
 
@@ -147,6 +152,13 @@ export function recordCodex(meta: Meta, found: Codex): Meta {
 }
 
 /** 終わったゲームを歴代の部族に足して保存する */
+/** 次の部族に渡す形見を決める */
+export function setKeepsake(meta: Meta, id: string, run: string): Meta {
+  const next: Meta = { ...meta, keepsake: { id, run } };
+  saveMeta(next);
+  return next;
+}
+
 export function recordRun(meta: Meta, run: RunRecord): Meta {
   const next: Meta = { ...meta, runs: [...meta.runs, run].slice(-MAX_RUNS) };
   saveMeta(next);

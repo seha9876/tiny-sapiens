@@ -18,6 +18,7 @@ import {
 import { historyWithNow } from '../../core/report';
 import { Sprite } from '../art/Sprite';
 import { ChronicleList } from '../components/ChronicleList';
+import { KeepsakePicker } from '../components/KeepsakeView';
 import { HistoryChart } from '../components/HistoryChart';
 import { Mural } from '../components/Mural';
 import { ShareBox } from '../components/ShareBox';
@@ -171,6 +172,7 @@ export function EndScreen() {
           </button>
         </div>
       </section>}
+      <KeepsakePicker state={s} />
       <Mural state={s} />
       <ShareBox state={s} />
       <section class="end-history" aria-label="部族のあゆみ">

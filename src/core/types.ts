@@ -300,6 +300,8 @@ export interface GameState {
   epilogueFrom?: number;
   /** フラグを立てた週（SPEC §8.1）。ない古いセーブでは、十分に前とみなす */
   flagWeeks?: Record<string, number>;
+  /** 前の部族から受けついだ形見の id（SPEC §31） */
+  keepsake?: string;
   /** いまもぐっている洞窟（SPEC §30） */
   cave?: { heroId: number; depth: number; seed: number; loot: QuestReward; found: string };
   lastCaveWeek?: number;
@@ -769,6 +771,17 @@ export interface QuestReward {
 /** 略奪のとき、相手の近づき方と、こちらの迎え撃ち方（SPEC §4.4） */
 export type RaidApproach = 'charge' | 'sneak' | 'siege';
 export type RaidTactic = 'surround' | 'fire' | 'strike';
+
+/** 形見のマスタ（SPEC §31） */
+export interface KeepsakeDef extends EffectSource {
+  id: string;
+  name: string;
+  story: string;
+  effect: string;
+  icon: 'birth' | 'food' | 'craft' | 'hunt' | 'gather' | 'wisdom' | 'bone' | 'hide' | 'scout' | 'legend' | 'cave' | 'tribe';
+  /** はじめに増えるもの */
+  start?: { food?: number; tools?: number; wisdom?: number; hide?: number; bone?: number };
+}
 
 /** 洞窟で見つかるもの・道のあぶなさ（SPEC §30） */
 export type CaveFindId = 'mushroom' | 'flint' | 'painting' | 'bones' | 'moss';

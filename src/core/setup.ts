@@ -2,6 +2,7 @@ import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
 import { getCalendar } from './calendar';
 import { record } from './chronicle';
+import { getKeepsakeDef } from './keepsakes';
 import { TRAITS } from '../data/traits';
 import { promoteNamed, promoteRandom } from './named';
 import { addMember } from './population';
@@ -78,6 +79,8 @@ export interface NewGameOptions {
   trials?: TrialId[];
   /** 「今日の部族」の日付 */
   daily?: string;
+  /** 前の部族の形見（SPEC §31） */
+  keepsake?: string;
 }
 
 export function newGame(seed: number, difficulty: Difficulty = 'normal', options: NewGameOptions = {}): GameState {
@@ -87,12 +90,15 @@ export function newGame(seed: number, difficulty: Difficulty = 'normal', options
   const start = pick(rng, REGIONS.filter((r) => r.start && (!origin.water || r.water))) ?? REGIONS[0];
   if (!start) throw new Error('region table is empty');
   const M = origin.materials ?? {};
+  const keepsake = getKeepsakeDef(options.keepsake);
+  const K = keepsake?.start ?? {};
   const state: GameState = {
     ...emptyV10(),
     schemaVersion: 10,
     origin: origin.id,
     trials: getTrialDefs(options.trials).map((d) => d.id),
     daily: options.daily ?? null,
+    ...(keepsake ? { keepsake: keepsake.id } : {}),
     difficulty,
     seed,
     rngState: 0,
@@ -101,10 +107,10 @@ export function newGame(seed: number, difficulty: Difficulty = 'normal', options
     prey: 'rabbit',
     members: [],
     nextMemberId: 1,
-    food: getDifficultyDef(difficulty).food + (origin.food ?? 0),
-    materials: { hide: I.materials.hide + (M.hide ?? 0), bone: I.materials.bone + (M.bone ?? 0), herb: I.materials.herb + (M.herb ?? 0) },
-    tools: I.tools + (origin.tools ?? 0),
-    wisdom: I.wisdom + (origin.wisdom ?? 0),
+    food: getDifficultyDef(difficulty).food + (origin.food ?? 0) + (K.food ?? 0),
+    materials: { hide: I.materials.hide + (M.hide ?? 0) + (K.hide ?? 0), bone: I.materials.bone + (M.bone ?? 0) + (K.bone ?? 0), herb: I.materials.herb + (M.herb ?? 0) },
+    tools: I.tools + (origin.tools ?? 0) + (K.tools ?? 0),
+    wisdom: I.wisdom + (origin.wisdom ?? 0) + (K.wisdom ?? 0),
     inventions: [],
     scoutProgress: 0,
     region: {

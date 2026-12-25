@@ -360,3 +360,15 @@ body, .app { overflow-x: clip; }
 .cave-enter { margin-bottom: 10px; }
 @keyframes cave-in { from { opacity: 0; transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .cave-scene, .cave-walker { animation: none; } }
+
+/* 形見 */
+.keepsake { width: 100%; margin: 0 0 16px; }
+.keepsake-list { display: flex; flex-direction: column; gap: 8px; }
+.keepsake-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper); font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.keepsake-item > svg { flex: none; }
+.keepsake-item > span { display: flex; flex-direction: column; line-height: 1.35; }
+.keepsake-item small { color: var(--ink-soft); font-size: 0.78rem; }
+.keepsake-item em { font-style: normal; font-weight: 700; font-size: 0.84rem; color: var(--good); }
+.keepsake-item.on { border-color: #c9862a; background: #fdeec9; }
+.keepsake-toggle { margin: 10px 0; }
+.keepsake-toggle input { flex: none; width: 20px; height: 20px; accent-color: #8a5a10; }

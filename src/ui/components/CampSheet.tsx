@@ -1,4 +1,4 @@
-import { getActiveBonds, getCaveView, getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
+import { getActiveBonds, getKeepsakeDef, getCaveView, getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { Sprite } from '../art/Sprite';
 import { campSheetOpen, caveOpen, doBuild, doHoldRite, doRenameTribe, game } from '../store';
@@ -12,6 +12,7 @@ export function CampSheet() {
   const close = () => (campSheetOpen.value = false);
   const camp = getCampView(s);
   const origin = getOriginDef(s.origin);
+  const keepsake = getKeepsakeDef(s.keepsake);
   const cave = getCaveView(s);
   const rite = getRiteView(s);
   return (
@@ -76,6 +77,12 @@ export function CampSheet() {
           <Sprite id="member.elder" size={40} />
           <span><b>{origin.name}</b><small>{origin.effect}</small></span>
         </li>
+        {keepsake ? (
+          <li>
+            <Sprite id="icon.chronicle" size={40} />
+            <span><b>形見「{keepsake.name}」</b><small>{keepsake.effect}</small></span>
+          </li>
+        ) : null}
         {getTrialDefs(s.trials).map((t) => (
           <li key={t.id}>
             <Sprite id="icon.legend" size={40} />
