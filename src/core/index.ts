@@ -32,6 +32,9 @@ export { getAdvice, reviewDefeat, getNextGoals, type Advice, type Goal } from '.
 /** 勝ったあとの物語 */
 export { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, improveWarmth, inEpilogue, type WarmthView, type EpilogueView } from './epilogue';
 
+/** 一年のふり返り */
+export { getYearReview, type YearReview } from './yearReview';
+
 /** 季節の行事 */
 export { getRiteView, holdRite, type RiteView } from './rites';
 

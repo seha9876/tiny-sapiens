@@ -250,3 +250,9 @@ body, .app { overflow-x: clip; }
   .step-btn { width: 44px; height: 44px; }
   .assign-footer .btn-end, .sub-actions .btn-tool { min-height: 50px; }
 }
+
+/* 一年のふり返り */
+.year-review { margin: 0 0 12px; padding: 10px 14px; border: 2px dashed var(--line); border-radius: var(--radius); background: var(--paper-2); text-align: left; font-size: 0.86rem; }
+.year-review > b { color: var(--accent-ink); font-size: 0.98rem; }
+.year-review p { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0; }
+.year-review ul { margin: 4px 0 0; padding-left: 1.2em; color: var(--ink-soft); line-height: 1.45; }
