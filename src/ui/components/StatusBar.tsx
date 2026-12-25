@@ -74,7 +74,7 @@ export function StatusBar() {
           </button>
           {s.neighbors.length > 0 ? (
             <button type="button" class="chronicle-btn" onClick={() => (tribesSheetOpen.value = true)} aria-label="近くの部族を開く">
-              <Sprite id="icon.tribe" size={20} /> 部族
+              <Sprite id="icon.tribe" size={20} />
             </button>
           ) : null}
         </span>

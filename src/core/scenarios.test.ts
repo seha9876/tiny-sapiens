@@ -4,6 +4,7 @@ import { SCENARIOS } from '../data/scenarios';
 import { checkAchievements } from './achievements';
 import { canContinue } from './epilogue';
 import { checkScenario, getScenarioView, listScenarios, newScenario } from './scenarios';
+import { buildShareText } from './report';
 import { advanceTurnWith } from './turn';
 
 const plan = { gather: 3, hunt: 0, craft: 0, scout: 0 };
@@ -31,6 +32,7 @@ describe('シナリオ', () => {
     expect(getScenarioView({ ...s, week: 35 })!.stars).toBe(2);
     expect(getScenarioView({ ...s, week: 45 })!.stars).toBe(1);
     expect(canContinue(s)).toBe(false);
+    expect(buildShareText(s)).toContain('★★★ 発明を 6 つする（30 週');
     const got = checkAchievements(s);
     expect(got).toContain('scenario_star');
     expect(got).not.toContain('fast');

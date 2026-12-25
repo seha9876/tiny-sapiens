@@ -454,3 +454,16 @@ body:has(.tribe):not(:has(.sheet-root)) .toast-root { top: calc(168px + var(--sa
 .scenario-rules { list-style: none; margin: 0 0 14px; padding: 0; font-weight: 700; color: var(--ink-soft); }
 .scenario-rules li.on { color: var(--good); }
 .scenario-now { font-style: normal; color: #a86a08; }
+.scenario-text em { text-wrap: balance; }
+/* 部族のボタンが増えても、上の欄が 1 段で収まるように */
+.status-materials .material { gap: 1px; }
+.status-materials .status-region { padding-inline: 7px; gap: 5px; }
+.status-links { gap: 4px; }
+@media (max-width: 400px) { .status-materials { gap: 4px 5px; } .status-materials .material > svg { width: 16px; height: 16px; } }
+.btn-meal svg, .assign-idle svg, .assign-panel svg { flex: none; }
+@media (max-width: 374px) {
+  .status-materials { gap: 4px; font-size: 0.8rem; }
+  .status-materials .status-region { padding-inline: 5px; gap: 4px; font-size: 0.8rem; }
+  .status-materials .danger-badge { padding-inline: 5px; font-size: 0.68rem; }
+  .status-links .chronicle-btn { min-width: 40px; }
+}

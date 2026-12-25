@@ -7,7 +7,7 @@ import { BottomSheet } from './BottomSheet';
 import { ConfirmDialog } from './ConfirmDialog';
 
 const ICONS: Record<string, SpriteId> = {
-  first_snow: 'weather.snow', horn_king: 'legend.great_antler', two_alone: 'icon.population', bright_minds: 'icon.wisdom', many_fires: 'structure.plaza', long_night: 'icon.camp',
+  first_snow: 'weather.snow', horn_king: 'legend.great_antler', two_alone: 'icon.population', bright_minds: 'icon.wisdom', full_store: 'structure.storage_pit', giants: 'animal.mammoth', painted_depths: 'icon.cave', many_fires: 'structure.plaza', long_night: 'icon.camp',
 };
 
 export function Stars({ n }: { n: number }) {

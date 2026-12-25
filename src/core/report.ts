@@ -3,6 +3,7 @@ import { getCalendar } from './calendar';
 import { getDifficultyDef } from './difficulty';
 import { getVictoryInfo } from './inventions';
 import { getOriginDef } from './origins';
+import { getScenarioView } from './scenarios';
 import { computeScore } from './score';
 import type { GameState, HistoryPoint } from './types';
 
@@ -78,6 +79,12 @@ export function buildHistoryChart(
 
 /** 結果を人に伝える短い文。URL は UI 側で足す。個人情報は入れない */
 export function buildShareText(state: GameState): string {
+  const sc = getScenarioView(state);
+  if (sc) {
+    const stars = '★'.repeat(sc.stars) + '☆'.repeat(3 - sc.stars);
+    const weeks = state.week - state.scenario!.from;
+    return `tiny sapiens シナリオ「${sc.name}」\n${stars} ${state.status === 'won' ? `${sc.goalText}（${weeks} 週・亡くなったのは ${state.stats.deaths} 人）` : 'とどかなかった…'}`;
+  }
   const origin = getOriginDef(state.origin).name;
   const head = state.daily
     ? `tiny sapiens 今日の部族 ${state.daily}`

@@ -1,7 +1,9 @@
 // シナリオ（SPEC §34）。短い物語のはじまりを作り、週の終わりに達成を判定する。純粋関数だけ。
 import { BALANCE } from '../data/balance';
+import { REGIONS } from '../data/regions';
 import { SCENARIOS } from '../data/scenarios';
 import { TRIBES } from '../data/tribes';
+import { rollPrey } from './hunting';
 import { getLegendDef } from './legends';
 import { addMember } from './population';
 import { createRng, int } from './rng';
@@ -21,8 +23,12 @@ export function newScenario(id: string): GameState {
   const rng = createRng(s.rngState);
   const I = BALANCE.initial;
   for (let i = 0; i < (p.adults ?? 0); i++) addMember(s, rng, int(rng, I.adultAgeMin, I.adultAgeMax), int(rng, I.healthMin, I.healthMax));
-  s.rngState = rng.state;
   s.week = def.startWeek;
+  const region = REGIONS.find((r) => r.id === p.region);
+  if (region) s.region = { ...s.region, id: region.id, name: region.name, abundance: BALANCE.abundance.initial, maxAbundance: BALANCE.abundance.initial };
+  // 土地や季節が変わっているので、最初の獲物を選びなおす
+  s.prey = rollPrey(rng, s.region.id, s.week);
+  s.rngState = rng.state;
   s.scenario = { id: def.id, from: def.startWeek, until: def.startWeek + def.weeks };
   s.quest = null;
   if (p.food !== undefined) s.food = p.food;
@@ -46,6 +52,9 @@ function progressOf(s: GameState, def: ScenarioDef): number {
     case 'survive': return s.week >= s.scenario!.until ? 1 : 0;
     case 'population': return s.members.length;
     case 'inventions': return s.inventions.length;
+    case 'food': return Math.floor(s.food);
+    case 'mammoth': return s.stats.kills.mammoth ?? 0;
+    case 'cave': return s.stats.deepestCave ?? 0;
     case 'legend': return s.legendsSlain.length;
     case 'pacts': return s.neighbors.filter((n) => n.pact).length;
   }

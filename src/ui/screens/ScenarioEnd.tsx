@@ -1,6 +1,7 @@
 import { getScenarioView, reviewDefeat, type GameState } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { HistoryChart } from '../components/HistoryChart';
+import { ShareBox } from '../components/ShareBox';
 import { Stars } from '../components/ScenarioSheet';
 import { historyWithNow } from '../../core/report';
 import { backToTitle, newScenarioGame, scenarioSheetOpen } from '../store';
@@ -31,6 +32,7 @@ export function ScenarioEnd({ s }: { s: GameState }) {
         <h2 class="end-section-title">部族のあゆみ</h2>
         <HistoryChart history={historyWithNow(s)} />
       </section>
+      {won ? <ShareBox state={s} /> : null}
       <button type="button" class={`btn btn-big ${v.stars < 3 ? 'btn-primary' : ''}`} onClick={() => newScenarioGame(v.id)}>もう一度</button>
       <button type="button" class={`btn btn-big ${v.stars < 3 ? '' : 'btn-primary'}`} onClick={() => { backToTitle(); scenarioSheetOpen.value = true; }}>ほかのシナリオ</button>
       <button type="button" class="btn-text" onClick={backToTitle}>タイトルへ</button>

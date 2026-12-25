@@ -789,7 +789,7 @@ export interface ScenarioDef {
   name: string;
   story: string;
   goalText: string;
-  goal: { metric: 'survive' | 'population' | 'inventions' | 'legend' | 'pacts'; target: number };
+  goal: { metric: 'survive' | 'population' | 'inventions' | 'legend' | 'pacts' | 'food' | 'mammoth' | 'cave'; target: number };
   weeks: number;
   /** ★3・★2 の上限（survive は亡くなった人数、ほかはかかった週） */
   stars: [number, number];
@@ -800,7 +800,7 @@ export interface ScenarioDef {
     origin?: OriginId; food?: number; tools?: number; hide?: number; bone?: number; herb?: number;
     /** 起源の人数に足す大人 */
     adults?: number;
-    inventions?: InventionId[]; winterKind?: WinterKind; legend?: LegendId; legendHp?: number; neighbors?: TribeId[];
+    inventions?: InventionId[]; winterKind?: WinterKind; region?: RegionId; legend?: LegendId; legendHp?: number; neighbors?: TribeId[];
   };
 }
 
