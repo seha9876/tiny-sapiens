@@ -30,7 +30,7 @@ export {
 export { getAdvice, reviewDefeat, getNextGoals, type Advice, type Goal } from './advice';
 
 /** 勝ったあとの物語 */
-export { canContinue, continueAfterVictory, getEpilogueView, inEpilogue, type EpilogueView } from './epilogue';
+export { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, improveWarmth, inEpilogue, type WarmthView, type EpilogueView } from './epilogue';
 
 /** 季節の行事 */
 export { getRiteView, holdRite, type RiteView } from './rites';

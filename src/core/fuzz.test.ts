@@ -7,7 +7,7 @@ import { TRIALS } from '../data/trials';
 import {
   advanceTurn, advanceWeeks, build, chooseBlessing, computeScore, discardMigrationOptions, getCampView, getLegendView, getMurmurs,
   getPendingEvent, getQuestView, getTradeOffers, getWinterOutlook, clampAssignments, migrate, newGame, previewWork, research, resolveEvent,
-  canContinue, getRiteView, holdRite, continueAfterVictory, giveGift, holdAlliance, makePact, setHuntStance, setHuntTarget, suggestAssignments, trade, type Difficulty, type GameState,
+  canContinue, improveWarmth, getRiteView, holdRite, continueAfterVictory, giveGift, holdAlliance, makePact, setHuntStance, setHuntTarget, suggestAssignments, trade, type Difficulty, type GameState,
 } from './index';
 import { createRng, next as roll, type Rng } from './rng';
 
@@ -42,6 +42,7 @@ function step(s: GameState, rng: Rng): GameState {
   const r = roll(rng);
   if (s.blessingOffer.length > 0 && r < 0.7) return chooseBlessing(s, s.blessingOffer[int(rng, s.blessingOffer.length)]!).state;
   if (r < 0.02) return holdRite(s, getRiteView(s).options[int(rng, 2)]!.id).state;
+  if (r < 0.03) return improveWarmth(s).state;
   if (r < 0.1) return build(s, STRUCTURES[int(rng, STRUCTURES.length)]!.id).state;
   if (r < 0.2) return research(s, INVENTIONS[int(rng, INVENTIONS.length)]!.id).state;
   if (r < 0.25) return migrate(s, int(rng, 3)).state;

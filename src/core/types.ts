@@ -284,6 +284,8 @@ export interface GameState {
   victory: VictoryId | null;
   /** 勝ったあとの物語（SPEC §25）を始めた週。始めていなければ省略。このとき status は playing に戻り、victory は残る */
   epilogueFrom?: number;
+  /** 寒さへの工夫の段数（SPEC §25） */
+  warmth?: number;
   /** 最後に開いた行事（SPEC §26）。until の週より前なら効いている */
   rite?: { id: string; heldWeek: number; until: number };
   stats: GameStats;

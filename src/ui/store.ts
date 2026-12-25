@@ -40,6 +40,7 @@ import {
   holdRite,
   continueAfterVictory,
   inEpilogue,
+  improveWarmth,
   makePact,
   type TribeId,
   type LogEntry,
@@ -324,6 +325,13 @@ export function doResearch(id: InventionId) {
 }
 
 /** 部族と index 番目の申し出で交易する（ログが短いので演出は出さず、結果シートだけ） */
+export function doImproveWarmth() {
+  const s = game.value;
+  if (!s) return;
+  inventionSheetOpen.value = false;
+  apply(improveWarmth(s), { sound: 'research' });
+}
+
 export function doTrade(tribeId: TribeId, index: number) {
   const s = game.value;
   if (!s) return;

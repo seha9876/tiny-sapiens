@@ -1,13 +1,14 @@
-import { getInventionTree, inEpilogue } from '../../core';
+import { getInventionTree, getWarmthView, inEpilogue } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { BottomSheet } from './BottomSheet';
-import { doResearch, game, inventionSheetOpen } from '../store';
+import { doImproveWarmth, doResearch, game, inventionSheetOpen } from '../store';
 
 export function InventionSheet() {
   const s = game.value;
   if (!s || !inventionSheetOpen.value) return null;
   const close = () => (inventionSheetOpen.value = false);
   const tree = getInventionTree(s);
+  const warmth = getWarmthView(s);
 
   return (
     <BottomSheet
@@ -20,6 +21,28 @@ export function InventionSheet() {
       }
     >
       <p class="sheet-note">知恵: {s.wisdom.toFixed(1)}</p>
+      {warmth ? (
+        <section class="invention-tier">
+          <h3 class="invention-tier-title">新しい時代の工夫</h3>
+          <button type="button" class={`invention invention-${warmth.ok ? 'ready' : 'locked'}`} disabled={!warmth.ok} onClick={doImproveWarmth}>
+            <div class="invention-head">
+              <span class="invention-name">寒さへの工夫{warmth.level > 0 ? `（${warmth.level} 段）` : ''}</span>
+              <span class={`invention-cost${warmth.wisdomEnough ? '' : ' material-short'}`}>知恵 {warmth.wisdom}</span>
+            </div>
+            <p class="invention-desc">冷えていく大地でも実る工夫を重ねる。1 段ごとに実り +{warmth.gainPercent}%。</p>
+            <p class="invention-materials">
+              素材:{' '}
+              {warmth.materials.map((c) => (
+                <span key={c.id} class={`material-cost${c.enough ? '' : ' material-short'}`}>
+                  <Sprite id={`icon.material.${c.id}`} size={16} />
+                  {c.name} {c.amount}
+                </span>
+              ))}
+            </p>
+            {warmth.reason ? <p class="invention-req">{warmth.reason}</p> : null}
+          </button>
+        </section>
+      ) : null}
       {tree.map((tier) => (
         <section key={tier.tier} class="invention-tier">
           <h3 class="invention-tier-title">

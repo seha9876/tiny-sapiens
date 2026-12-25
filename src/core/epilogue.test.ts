@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { INVENTIONS } from '../data/inventions';
 import { checkAchievements } from './achievements';
-import { canContinue, continueAfterVictory, getEpilogueView } from './epilogue';
+import { canContinue, continueAfterVictory, getEpilogueView, getWarmthView, improveWarmth } from './epilogue';
 import { canResearch, research } from './inventions';
 import { getModifier } from './modifiers';
 import { buildShareText } from './report';
@@ -37,6 +37,20 @@ describe('勝ったあとの物語', () => {
     expect(r).toMatchObject({ status: 'playing', victory: 'agriculture' });
     expect(getModifier(r, 'consumption')).toBeLessThan(getModifier(s, 'consumption'));
     expect(getAllianceView(s).reason).toBe('新しい時代は、もうはじまっている');
+  });
+
+  it('寒さへの工夫は、重ねるほど高くなり、実りが増える', () => {
+    expect(getWarmthView(winner())).toBeNull();
+    const s = { ...continueAfterVictory(winner()).state, week: 145, wisdom: 200 };
+    const before = getModifier(s, 'gather');
+    const r = improveWarmth(s).state;
+    expect(r).toMatchObject({ warmth: 1, wisdom: 120 });
+    expect(r.materials.hide).toBe(s.materials.hide - 6);
+    expect(getModifier(r, 'gather')).toBeCloseTo(before * 1.1);
+    expect(getEpilogueView(r)!.yieldPercent).toBe(86);
+    expect(getWarmthView(r)!.wisdom).toBe(112);
+    expect(improveWarmth({ ...r, wisdom: 111 }).state.warmth).toBe(1);
+    expect(getWarmthView({ ...r, materials: { hide: 0, bone: 99, herb: 0 } })!.reason).toBe('毛皮が足りない');
   });
 
   it('越えた冬を数え、10 年目を越えると実績になる', () => {

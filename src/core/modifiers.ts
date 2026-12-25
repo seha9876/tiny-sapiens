@@ -13,7 +13,7 @@ import { TRIALS } from '../data/trials';
 import type { BonusType, EffectSource, GameState, InventionId, ModifierTarget } from './types';
 
 /** 補正のもとになる状態。発明の id の配列だけを渡してもよい */
-export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite'>>;
+export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance' | 'neighbors' | 'region' | 'epilogueFrom' | 'week' | 'rite' | 'warmth'>>;
 
 /** 勝ってから越えた冬の数。勝ったあとの物語でなければ 0 */
 export function wintersSinceVictory(s: Partial<Pick<GameState, 'epilogueFrom' | 'week'>>): number {
@@ -22,11 +22,17 @@ export function wintersSinceVictory(s: Partial<Pick<GameState, 'epilogueFrom' | 
   return Math.floor(s.week / year) - Math.floor(s.epilogueFrom / year);
 }
 
+/** 大地の実りの割合。越えた冬で減り、寒さへの工夫で増える */
+export function earthYield(s: Partial<Pick<GameState, 'epilogueFrom' | 'week' | 'warmth'>>): number {
+  const E = BALANCE.epilogue;
+  return E.yieldPerWinter ** wintersSinceVictory(s) * E.warmth.yieldMult ** (s.warmth ?? 0);
+}
+
 /** 冷えていく大地（SPEC §25） */
 function coldEarth(s: ModSource): EffectSource[] {
   const n = wintersSinceVictory(s);
-  if (n === 0) return [];
-  const crop = BALANCE.epilogue.yieldPerWinter ** n;
+  const crop = earthYield(s);
+  if (n === 0 && crop === 1) return [];
   return [{ modifiers: [{ target: 'gather', mult: crop }, { target: 'hunt', mult: crop }, { target: 'spoilage', mult: BALANCE.epilogue.rotPerWinter ** n }] }];
 }
 

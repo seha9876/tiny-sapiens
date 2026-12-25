@@ -134,7 +134,11 @@ export const BALANCE = {
   /** 季節の行事（SPEC §26）。食料 base + perMember × 人数で、weeks 週つづく */
   rite: { base: 5, perMember: 1.5, weeks: 6 },
   /** 勝ったあとの物語（SPEC §25）。勝ってから冬を 1 回越えるごとに、採集と狩猟の実りに yieldPerWinter を、腐敗に rotPerWinter を掛ける */
-  epilogue: { yieldPerWinter: 0.78, rotPerWinter: 1.2 },
+  epilogue: {
+    yieldPerWinter: 0.78, rotPerWinter: 1.2,
+    /** 寒さへの工夫。1 段ごとに実り ×yieldMult。知恵は wisdom × growth の段数乗、素材は 段 + 1 に比例 */
+    warmth: { yieldMult: 1.1, wisdom: 80, growth: 1.4, hide: 6, bone: 4 },
+  },
   /** 長老の助言を出す目安（SPEC §24）。fatal は狩人 1 人あたりの死亡の確率で、人手不足なら少しでもあれば言う */
   advice: { foodWeeks: 3, fatal: 0.02, tiredHealth: 40, poorLand: 0.5, toolsPerWorker: 0.3, beginnerWeeks: 24, idle: 2 },
   /** 野営地の設備（SPEC §14）。住居を発明すると 1 つ増える */
