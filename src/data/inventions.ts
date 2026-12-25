@@ -101,7 +101,7 @@ export const INVENTIONS: InventionDef[] = [
   // ---------- 段 5: 新しい時代（勝利。補正は、勝ったあとの物語 SPEC §25 で効く） ----------
   {
     id: 'agriculture', name: '農耕', description: '種をまいて育てる。部族は新石器時代へ踏み出す。',
-    tier: 5, cost: 225, requires: ['pottery', 'herbalism'],
+    tier: 5, cost: 240, requires: ['pottery', 'herbalism'],
     modifiers: [{ target: 'gather', mult: 1.25 }, { target: 'spoilage', mult: 0.7 }], victory: 'agriculture',
   },
   {

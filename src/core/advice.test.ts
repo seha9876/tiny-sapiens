@@ -27,7 +27,11 @@ describe('getAdvice（長老の助言）', () => {
   it('命にかかわる狩り・疲れ・やせた土地・道具・発明・手あきを知らせる', () => {
     expect(getAdvice(calm({ prey: 'mammoth' }), { ...none, hunt: 3 })!.text).toContain('マンモス');
     const tired = calm();
-    for (const m of tired.members) m.health = 20;
+    const worker = calm();
+    const named = worker.members.find((m) => m.named && m.named.job !== 'rest')!;
+    named.health = 20;
+    expect(getAdvice(worker, { ...none, gather: 3 })!.text).toContain(named.name);
+    for (const m of tired.members) if (!m.named) m.health = 20;
     expect(getAdvice(tired, { ...none, gather: 3 })!.text).toContain('休ませたい');
     const poor = calm();
     poor.region.abundance = 0.4;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EventCondition, EventDef, EventOutcome } from '../core/types';
 import { EVENTS } from './events';
+import { REGIONS } from './regions';
 
 /** イベントが持つ outcomes の列（選択式なら選択肢ごと、そうでなければ本体） */
 function outcomeLists(def: EventDef): EventOutcome[][] {
@@ -8,6 +9,11 @@ function outcomeLists(def: EventDef): EventOutcome[][] {
 }
 
 describe('EVENTS のデータ', () => {
+  it('どの土地にも、その土地だけのできごとがある', () => {
+    const regions = EVENTS.flatMap((e) => (e.condition?.region ? [e.condition.region] : []));
+    expect([...regions].sort()).toEqual(REGIONS.map((r) => r.id).sort());
+  });
+
   it('id が重複しない', () => {
     const ids = EVENTS.map((e) => e.id);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);

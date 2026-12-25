@@ -10,7 +10,7 @@ import { canResearch } from './inventions';
 import { isHuntingLegend } from './legends';
 import { canMigrate } from './migration';
 import { listOrigins } from './origins';
-import { getAssignableMembers, getUnnamedAssignable } from './population';
+import { getAssignableMembers, getUnnamedAssignable, isAssignable } from './population';
 import { INVENTIONS } from '../data/inventions';
 import type { AchievementId, Assignments, GameState } from './types';
 
@@ -42,6 +42,8 @@ export function getAdvice(state: GameState, assignments: Assignments): Advice | 
 
   const unnamed = getUnnamedAssignable(state);
   const tired = unnamed.filter((m) => m.health < A.tiredHealth).length;
+  const tiredNamed = state.members.find((m) => m.named && isAssignable(m) && m.named.job !== 'rest' && m.health < A.tiredHealth);
+  if (tiredNamed) return { tone: 'warn', text: `${tiredNamed.name}が疲れきっている。「ネームド」から休ませよう。` };
   if (tired > 0 && a.rest < tired) {
     return { tone: 'warn', text: `疲れた者が ${tired} 人いる。${tired - a.rest} 人は休ませたい。` };
   }

@@ -170,7 +170,7 @@ describe('research', () => {
     expect(r.state.status).toBe('playing');
   });
   it('agriculture wins', () => {
-    const r = research(withWisdom(225, ['pottery', 'herbalism', 'stone_tools', 'fire']), 'agriculture');
+    const r = research(withWisdom(240, ['pottery', 'herbalism', 'stone_tools', 'fire']), 'agriculture');
     expect(r.state.status).toBe('won');
     expect(r.state.victory).toBe('agriculture');
     expect(advanceTurn(r.state, none).log).toEqual([]);
@@ -314,9 +314,9 @@ describe('hunting', () => {
 
 describe('events', () => {
   const ev = (id: string) => EVENTS.find((e) => e.id === id)!;
-  it('has 69 events, 62 of them with choices', () => {
-    expect(EVENTS.length).toBe(69);
-    expect(EVENTS.filter((e) => e.choices).length).toBe(62);
+  it('has 86 events, 79 of them with choices', () => {
+    expect(EVENTS.length).toBe(86);
+    expect(EVENTS.filter((e) => e.choices).length).toBe(79);
   });
   it('cold night is harmless with fur clothes', () => {
     const s = { ...base(), inventions: ['fur_clothes' as const] };

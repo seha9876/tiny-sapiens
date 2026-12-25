@@ -537,6 +537,12 @@ export interface EventCondition {
   unmetTribe?: boolean;
   /** true なら今の土地が水辺のときだけ（false なら水辺でないときだけ） */
   water?: boolean;
+  /** 今の土地がここのときだけ */
+  region?: RegionId;
+  /** true なら、勝ったあとの物語のあいだだけ（SPEC §25） */
+  epilogue?: boolean;
+  /** 勝ってから、これだけ冬を越えたあとだけ */
+  minYearsSinceWin?: number;
   seasons?: SeasonId[];
   minWeek?: number;
   minPopulation?: number;

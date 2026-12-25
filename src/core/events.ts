@@ -2,6 +2,7 @@ import { BALANCE } from '../data/balance';
 import { EVENTS } from '../data/events';
 import { getCalendar } from './calendar';
 import { onDeath, record } from './chronicle';
+import { wintersSinceVictory } from './modifiers';
 import { effectiveJob, gainExp, traitOf } from './named';
 import { clampAssignments, headcounts, type ClampedAssignments } from './commands';
 import { difficultyOf } from './difficulty';
@@ -53,6 +54,9 @@ export function meetsCondition(s: GameState, c: EventCondition | undefined, a: C
   if (c.tribe && eligibleNeighbors(s, c.tribe).length === 0) return false;
   if (c.unmetTribe !== undefined && (unmetTribes(s).length > 0) !== c.unmetTribe) return false;
   if (c.water !== undefined && (getRegionDef(s.region.id).water === true) !== c.water) return false;
+  if (c.region && s.region.id !== c.region) return false;
+  if (c.epilogue !== undefined && (s.epilogueFrom !== undefined) !== c.epilogue) return false;
+  if (c.minYearsSinceWin !== undefined && wintersSinceVictory(s) < c.minYearsSinceWin) return false;
   if (c.seasons && !c.seasons.includes(getCalendar(s.week).season)) return false;
   if (c.minWeek !== undefined && s.week < c.minWeek) return false;
   if (c.minPopulation !== undefined && s.members.length < c.minPopulation) return false;
