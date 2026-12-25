@@ -122,3 +122,42 @@
 .trial-on { border-color: var(--primary-dark); }
 .trial-score { font-weight: 800; color: var(--primary-dark); }
 .trial-locked { margin: 0 0 6px; color: var(--ink-soft); text-align: center; }
+
+/* 図鑑・歴代の部族 */
+.title-records { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 8px; }
+.title-records .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 6px; }
+.codex-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.codex-tabs button { min-height: 48px; padding: 4px 2px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+.codex-tabs button.on { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+.codex-tabs small { display: block; font-weight: 600; }
+.codex-hint { margin: 8px 0; text-align: center; font-size: 0.85rem; color: var(--ink-soft); }
+.codex-list, .runs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.codex-list li, .runs-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper-2); }
+.codex-list li > span, .run-text { flex: 1; min-width: 0; }
+.codex-list small, .run-text small { display: block; color: var(--ink-soft); font-size: 0.8rem; }
+.codex-list svg, .codex-list img, .runs-list svg, .runs-list img { flex: none; }
+.codex-unknown svg, .codex-unknown img { filter: brightness(0); opacity: 0.22; }
+.codex-unknown b { color: var(--ink-soft); }
+.run-won { border-color: #e0b43a !important; background: #fff6d6 !important; }
+.run-score { flex: none; font-size: 1.1rem; }
+.run-score small { font-size: 0.7rem; margin-left: 2px; }
+
+/* 壁画: 岩肌に、顔料で描いたような影絵を並べる */
+.mural { width: 100%; margin: 0 0 16px; }
+.mural-wall { padding: 14px 10px 10px; border-radius: 18px 26px 16px 24px; border: 3px solid #8a6748; background: radial-gradient(circle at 20% 15%, #ecd2a6 0, transparent 45%), radial-gradient(circle at 85% 70%, #c79a6a 0, transparent 50%), #d9b483; box-shadow: inset 0 0 28px rgba(90, 52, 26, 0.45); color: #4a2614; }
+.mural-scenes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+.mural-scenes li { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.mural-scenes b { font-size: 0.75rem; }
+.mural-scenes small { font-size: 0.72rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mural-figure { filter: grayscale(1) contrast(1.5) brightness(0.55) sepia(1) hue-rotate(-22deg) saturate(2.4); mix-blend-mode: multiply; }
+.mural-hands { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; margin-top: 12px; opacity: 0.85; }
+.mural-hand-0 { transform: rotate(-12deg); }
+.mural-hand-1 { transform: rotate(8deg) translateY(4px); }
+.mural-hand-2 { transform: rotate(-4deg) translateY(-3px); }
+.mural-hand-3 { transform: rotate(16deg); }
+.mural-hand-4 { transform: rotate(-18deg) translateY(3px); }
+.codex-list li > span, .run-text { text-align: left; }
+.trial-box summary { list-style: none; }
+.trial-box summary::-webkit-details-marker { display: none; }
+.trial-box summary::before { content: '＋'; }
+.trial-box[open] summary::before { content: '−'; }

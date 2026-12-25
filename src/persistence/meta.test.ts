@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { META_KEY, emptyMeta, loadMeta, recordBest, recordDaily, saveMeta, unlockAchievements } from './meta';
+import { META_KEY, emptyMeta, loadMeta, recordBest, recordCodex, recordDaily, recordRun, saveMeta, MAX_RUNS, unlockAchievements } from './meta';
 import { clearAllData, saveGame } from './save';
-import { newGame } from '../core';
+import { newGame, toRunRecord } from '../core';
 
 function makeStorage() {
   const map = new Map<string, string>();
@@ -26,7 +26,7 @@ describe('meta', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('何もなければ空の meta', () => {
-    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {}, daily: {} });
+    expect(loadMeta()).toEqual({ version: 1, achievements: {}, best: {}, daily: {}, codex: {}, runs: [] });
   });
 
   it('書いて読み込める（キーは tiny-sapiens/meta）', () => {
@@ -53,7 +53,7 @@ describe('meta', () => {
       META_KEY,
       JSON.stringify({ version: 1, achievements: { mammoth: 5, nope: 1, tiger: 'x' }, best: { easy: 10, normal: 'a', extra: 3 } }),
     );
-    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 }, daily: {} });
+    expect(loadMeta()).toEqual({ version: 1, achievements: { mammoth: 5 }, best: { easy: 10 }, daily: {}, codex: {}, runs: [] });
   });
 
   it('localStorage が使えなくても落ちない', () => {
@@ -128,6 +128,23 @@ describe('meta', () => {
     expect(Object.keys(meta.daily)).toHaveLength(60);
     expect(meta.daily['2026-01-01']).toBeUndefined();
     expect(meta.daily['2026-03-02']).toBe(60);
+  });
+
+  it('recordCodex: 新しいものだけ足して保存し、知らない id は捨てる', () => {
+    const a = recordCodex(emptyMeta(), { animal: ['deer', 'dragon'], winter: ['mild'] });
+    expect(a.codex).toEqual({ animal: ['deer'], winter: ['mild'] });
+    expect(recordCodex(a, { animal: ['deer'] })).toBe(a);
+    expect(loadMeta().codex).toEqual(a.codex);
+  });
+
+  it('recordRun: 新しい記録だけを残し、壊れた記録は読み飛ばす', () => {
+    let meta = emptyMeta();
+    for (let i = 0; i < MAX_RUNS + 2; i++) meta = recordRun(meta, toRunRecord(newGame(1), i));
+    expect(meta.runs).toHaveLength(MAX_RUNS);
+    expect(meta.runs[0]!.at).toBe(2);
+    expect(loadMeta().runs).toEqual(meta.runs);
+    storage.map.set(META_KEY, JSON.stringify({ version: 1, runs: [{ at: 1 }, 'x', { ...meta.runs[0], origin: 'nope' }, meta.runs[0]] }));
+    expect(loadMeta().runs).toEqual([meta.runs[0]]);
   });
 
   it('「セーブデータを消す」（clearAllData）で meta も消える', () => {

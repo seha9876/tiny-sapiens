@@ -1,5 +1,6 @@
 import { BALANCE } from '../data/balance';
 import { REGIONS } from '../data/regions';
+import { HUNT_STANCES } from '../data/stances';
 import { getCalendar } from './calendar';
 import { crewPower, headcount, type ClampedAssignments } from './commands';
 import { getAnimalDef, getRegionDef } from './defs';
@@ -7,11 +8,25 @@ import { activeWinter, type ClimateState } from './climate';
 import { getModifier, type ModSource } from './modifiers';
 import { averageEfficiency } from './population';
 import { float, weightedPick, type Rng } from './rng';
-import type { AnimalDef, AnimalId, GameState, RegionDef, RegionId, RegionOption, SeasonId } from './types';
+import type { AnimalDef, AnimalId, GameState, HuntStanceDef, HuntStanceId, RegionDef, RegionId, RegionOption, SeasonId } from './types';
 
 export type DangerLevel = 'safe' | 'caution' | 'danger';
 
 export const DANGER_LABELS: Record<DangerLevel, string> = { safe: '安全', caution: '注意', danger: '危険' };
+
+export function getHuntStanceDef(id: HuntStanceId | undefined): HuntStanceDef {
+  return HUNT_STANCES.find((d) => d.id === id) ?? HUNT_STANCES.find((d) => d.id === 'normal')!;
+}
+
+export function listHuntStances(): HuntStanceDef[] {
+  return HUNT_STANCES;
+}
+
+/** 狩りの構えを変える（純粋関数） */
+export function setHuntStance(state: GameState, id: HuntStanceId): GameState {
+  if (state.status !== 'playing' || state.huntStance === id) return state;
+  return { ...state, huntStance: getHuntStanceDef(id).id };
+}
 
 /** その季節に出会える獲物と重み。いなければウサギ */
 export function seasonalFauna(regionId: RegionId, season: SeasonId): { animal: AnimalId; weight: number }[] {
@@ -59,6 +74,9 @@ export interface HuntPreview {
   /** 1 人あたりのケガ・死亡の確率 */
   injury: number;
   fatal: number;
+  /** 表示用（%） */
+  injuryPercent: number;
+  fatalPercent: number;
   /** しとめたら手に入る素材 */
   drops: AnimalDef['drops'];
 }
@@ -83,6 +101,8 @@ export function previewHunt(state: GameState, a: Pick<ClampedAssignments, 'hunt'
     needed: remaining <= 1e-9 ? 0 : eff > 0 ? Math.ceil(remaining / eff - 1e-9) : Math.ceil(remaining),
     injury: risk.injury,
     fatal: risk.fatal,
+    injuryPercent: Math.round(risk.injury * 100),
+    fatalPercent: Math.round(risk.fatal * 1000) / 10,
     drops: animal.drops,
   };
 }

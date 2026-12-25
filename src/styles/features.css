@@ -154,3 +154,9 @@ body, .app { overflow-x: clip; }
 .sub-actions .btn { min-height: 44px; padding-block: 4px; }
 .end-row .btn-end { min-height: 54px; font-size: 1.25rem; }
 .btn-skip { min-height: 54px; }
+
+/* 狩りの構え */
+.stance { flex: 1 0 100%; display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; }
+.stance-seg { display: flex; }
+.stance-seg button { flex: 1; min-height: 44px; }
+.stance small { text-align: center; color: var(--ink-soft); }

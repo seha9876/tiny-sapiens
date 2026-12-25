@@ -6,7 +6,7 @@ import { addQuestProgress, checkQuest, isSeasonStart, startQuest } from './quest
 import { getCalendar } from './calendar';
 import { assignMembers, clampAssignments, computeCraft, computeScout, crewPower, headcounts } from './commands';
 import { getAnimalDef, getRegionDef, getSeasonDef, getWeatherDef } from './defs';
-import { huntRisk, huntSuccessChance, rollHuntYield, rollPrey, rollRegionOptions } from './hunting';
+import { getHuntStanceDef, huntRisk, huntSuccessChance, rollHuntYield, rollPrey, rollRegionOptions } from './hunting';
 import { onDeath, record } from './chronicle';
 import { isAwaitingChoice, rollEvent } from './events';
 import { formatMaterials } from './materials';
@@ -94,9 +94,9 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     log.push({ tone: 'info', text: '移動のあとで、採集と狩猟は少ししか進まなかった。' });
   }
   s.food += prod.gather + prod.hunt + prod.trap;
-  // 採集すると、実効人数に応じて土地がやせる（SPEC §4.1）
+  // 採集すると、実効人数に応じて土地がやせる（SPEC §4.1）。大胆な狩りでもやせる（SPEC §4.2）
   const gatherCrew = crewPower(s, a, 'gather');
-  s.region.abundance = Math.max(BALANCE.abundance.min, s.region.abundance - BALANCE.gather.abundanceCostPerPerson * gatherCrew);
+  s.region.abundance = Math.max(BALANCE.abundance.min, s.region.abundance - BALANCE.gather.abundanceCostPerPerson * gatherCrew - (getHuntStanceDef(s.huntStance).abundanceCost ?? 0) * huntPower);
 
   // 狩猟のケガと死亡（獲物ごとに危険度が違う）
   const hunters = groups.hunt;

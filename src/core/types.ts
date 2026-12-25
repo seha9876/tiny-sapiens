@@ -304,6 +304,8 @@ export interface GameState {
   nextLegendWeek: number;
   /** 狩りの相手。伝説の獣がいないあいだは常に 'prey' として扱う */
   huntTarget: 'prey' | 'legend';
+  /** 狩りの構え（SPEC §4.2） */
+  huntStance: HuntStanceId;
   /** 人口・食料の移り変わり */
   history: HistoryPoint[];
 }
@@ -701,6 +703,17 @@ export interface LegendDef extends EffectSource {
   /** 倒したときの戦利品の名前と効果の説明 */
   trophy: string;
   effect: string;
+}
+
+export type HuntStanceId = 'careful' | 'normal' | 'bold';
+
+/** 狩りの構えのマスタ（SPEC §4.2） */
+export interface HuntStanceDef extends EffectSource {
+  id: HuntStanceId;
+  name: string;
+  effect: string;
+  /** 狩りの実効人数 1 人につき、土地がやせる量 */
+  abundanceCost?: number;
 }
 
 export type TrialId = 'long_ice' | 'thin_soil' | 'fierce_beasts' | 'far_wisdom' | 'silent_spirits';

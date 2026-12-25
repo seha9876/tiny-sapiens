@@ -549,6 +549,193 @@ export const EVENTS: EventDef[] = [
       },
     ],
   },
+  // ---- 遠い焼けあと → 若者のお礼 ----
+  {
+    id: 'burnt_camp', title: '焼けた野営地', weight: 5, condition: { minWeek: 12, lacksFlag: 'burnt_camp' },
+    text: '灰になった野営地で、若者がひとり、ひざをかかえていた。よその部族の生き残りらしい。',
+    outcomes: [],
+    choices: [
+      {
+        label: '仲間にむかえる', hint: '食料 6 が必要。1 人加わる', requires: { food: 6 },
+        outcomes: [
+          { text: '毛皮をかけてやると、若者は声をあげて泣いた。その夜から、火のそばの顔がひとつ増えた。', tone: 'good', effects: [{ type: 'food', amount: -6 }, { type: 'join', count: 1 }, { type: 'flag', flag: 'burnt_camp' }] },
+        ],
+      },
+      {
+        label: '食料を持たせて送り出す', hint: '食料 10 が必要。いつか恩が返ってくるかも', requires: { food: 10 },
+        outcomes: [
+          { text: '若者は何度もふり返りながら、親せきのいる谷へ歩いていった。', tone: 'event', effects: [{ type: 'food', amount: -10 }, { type: 'wisdom', amount: 2 }, { type: 'flag', flag: 'burnt_camp' }, { type: 'flag', flag: 'youth_debt' }] },
+        ],
+      },
+      {
+        label: 'そっと離れる', hint: 'なにも起きない',
+        outcomes: [
+          { text: '声をかけられないまま、引き返した。煙のにおいが、しばらく鼻に残った。', tone: 'info', effects: [{ type: 'flag', flag: 'burnt_camp' }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'youth_thanks', title: 'あの日の若者', weight: 14, condition: { minWeek: 30, hasFlag: 'youth_debt' },
+    text: 'たくましくなったあの若者が、仲間をつれて丘をこえてきた。「あの日の食べものの味を、忘れたことはない」',
+    outcomes: [],
+    choices: [
+      {
+        label: 'ともにくらす', hint: '2 人加わる',
+        outcomes: [
+          { text: '若者は連れ合いの手をひいて、部族の火のそばに腰をおろした。', tone: 'good', effects: [{ type: 'join', count: 2 }, { type: 'unflag', flag: 'youth_debt' }] },
+        ],
+      },
+      {
+        label: 'みやげ話を聞く', hint: '食料と毛皮、知恵がもらえる',
+        outcomes: [
+          { text: '背おってきた荷をほどくと、干し肉と毛皮がこぼれ出た。遠い土地の話は、夜ふけまでつづいた。', tone: 'good', effects: [{ type: 'food', amount: 22 }, { type: 'material', id: 'hide', amount: 5 }, { type: 'wisdom', amount: 6 }, { type: 'unflag', flag: 'youth_debt' }] },
+        ],
+      },
+    ],
+  },
+  // ---- 石の輪（3 回で完成）----
+  {
+    id: 'stone_ring', title: '立つ石', weight: 5, condition: { minWeek: 20, minPopulation: 6, lacksFlag: 'stone_ring' },
+    text: '子どもが、細長い大岩を指さした。「これ、立てたら空にとどくかな」 みんなの目が、かがやいた。',
+    outcomes: [],
+    choices: [
+      {
+        label: '力を合わせて立てる', hint: '道具 2 が必要。みんな疲れる。つづきがある', requires: { tools: 2 },
+        outcomes: [
+          { text: 'かけ声をそろえて縄をひく。ぐらりとゆれて、大岩が立った！ あと何本か立てれば、輪になりそうだ。', tone: 'good', effects: [{ type: 'tools', amount: -2 }, { type: 'healthAll', amount: -4 }, { type: 'wisdom', amount: 3 }, { type: 'flag', flag: 'stone_ring' }, { type: 'flag', flag: 'ring_1' }] },
+        ],
+      },
+      {
+        label: 'ながめるだけにする', hint: 'なにも起きない',
+        outcomes: [{ text: '大岩は、今日も草の中でねむっている。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
+  {
+    id: 'stone_ring_2', title: '石の輪のつづき', weight: 13, condition: { hasFlag: 'ring_1' },
+    text: '立てた石のそばに、ちょうどよい大岩がいくつも見つかった。輪をとじるなら、今だ。',
+    outcomes: [],
+    choices: [
+      {
+        label: '輪をとじる', hint: '道具 3 が必要。みんな疲れる', requires: { tools: 3 },
+        outcomes: [
+          { chance: 0.75, text: '日がしずむころ、さいごの石が立った。影が、輪のまんなかで重なった。', tone: 'good', effects: [{ type: 'tools', amount: -3 }, { type: 'healthAll', amount: -5 }, { type: 'wisdom', amount: 4 }, { type: 'unflag', flag: 'ring_1' }, { type: 'flag', flag: 'ring_done' }] },
+          { text: 'さいごの石がたおれて、ケガ人が出た。それでも輪は、なんとか形になった。', tone: 'bad', effects: [{ type: 'tools', amount: -3 }, { type: 'injure', count: 1 }, { type: 'unflag', flag: 'ring_1' }, { type: 'flag', flag: 'ring_done' }] },
+        ],
+      },
+      {
+        label: 'また今度にする', hint: 'なにも起きない',
+        outcomes: [{ text: '石の輪は、まだ半分のまま。夕日が、すきまからさしている。', tone: 'info', effects: [] }],
+      },
+    ],
+  },
+  {
+    id: 'stone_ring_light', title: '石の輪にさす光', weight: 14, condition: { seasons: ['spring', 'summer'], hasFlag: 'ring_done' },
+    text: '朝日が、石と石のあいだをまっすぐに通りぬけた。輪のまんなかに、光の道ができている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '季節をよみとる', hint: '知恵がとても増える',
+        outcomes: [
+          { text: '「日の出の場所が、季節をおしえてくれるんだ！」 空のきまりを、ひとつ手に入れた。', tone: 'good', effects: [{ type: 'wisdom', amount: 16 }, { type: 'unflag', flag: 'ring_done' }] },
+        ],
+      },
+      {
+        label: '光の中でおどる', hint: '健康がとても増える',
+        outcomes: [
+          { text: '光の道を、みんなで手をつないで歩いた。つかれも痛みも、朝つゆのように消えていった。', tone: 'good', effects: [{ type: 'healthAll', amount: 22 }, { type: 'cure', count: 3 }, { type: 'wisdom', amount: 4 }, { type: 'unflag', flag: 'ring_done' }] },
+        ],
+      },
+    ],
+  },
+  // ---- 川の主 ----
+  {
+    id: 'river_lord', title: '川の主', weight: 6, condition: { water: true, minWeek: 10, lacksFlag: 'river_lord' },
+    text: '水面が大きくもり上がり、人より長い魚の背が見えた。長く生きた、この水の主にちがいない。',
+    outcomes: [],
+    choices: [
+      {
+        label: 'すぐに飛びかかる', hint: '大漁か、ずぶぬれか',
+        outcomes: [
+          { chance: 0.35, text: 'もみ合いのすえ、岸に引きずり上げた！ 何日も食べられる大きさだ。', tone: 'good', effects: [{ type: 'food', amount: 30 }, { type: 'flag', flag: 'river_lord' }] },
+          { text: 'しっぽのひとふりで、みんな水の中。主は、ゆうゆうと消えていった。', tone: 'bad', effects: [{ type: 'healthAll', amount: -4 }, { type: 'flag', flag: 'river_lord' }, { type: 'flag', flag: 'lord_seen' }] },
+        ],
+      },
+      {
+        label: '通り道をしらべる', hint: '知恵が少し増える。次に会ったとき有利',
+        outcomes: [
+          { text: '岩かげから、じっと見はった。主は毎日、同じ道を通るようだ。', tone: 'event', effects: [{ type: 'wisdom', amount: 2 }, { type: 'flag', flag: 'river_lord' }, { type: 'flag', flag: 'lord_seen' }, { type: 'flag', flag: 'lord_path' }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'river_lord_again', title: '川の主、ふたたび', weight: 13, condition: { water: true, hasFlag: 'lord_seen' },
+    text: 'あの大きな背が、また水面をわった。主は、こちらを見ているようだ。',
+    outcomes: [],
+    choices: [
+      {
+        label: '石で道をふさいで捕まえる', hint: '道具 2 が必要。通り道を知っていれば、うまくいきやすい', requires: { tools: 2 },
+        outcomes: [
+          { when: { hasFlag: 'lord_path' }, chance: 0.85, text: '読みどおり！ 主は石の囲いに飛びこんだ。岸辺は、お祭りさわぎだ。', tone: 'good', effects: [{ type: 'tools', amount: -2 }, { type: 'food', amount: 34 }, { type: 'material', id: 'bone', amount: 3 }, { type: 'unflag', flag: 'lord_seen' }] },
+          { when: { lacksFlag: 'lord_path' }, chance: 0.5, text: 'あてずっぽうの囲いに、主がかかった！ 運も力のうちだ。', tone: 'good', effects: [{ type: 'tools', amount: -2 }, { type: 'food', amount: 30 }, { type: 'unflag', flag: 'lord_seen' }] },
+          { text: '主は囲いを体あたりでくずし、深い水へ帰っていった。', tone: 'bad', effects: [{ type: 'tools', amount: -2 }, { type: 'unflag', flag: 'lord_seen' }] },
+        ],
+      },
+      {
+        label: '花をながして見送る', hint: '知恵と健康が増える。土地が少し豊かになる',
+        outcomes: [
+          { text: '主はゆっくりと輪をえがいて、しずんでいった。それから、川の魚が増えた気がする。', tone: 'good', effects: [{ type: 'wisdom', amount: 5 }, { type: 'healthAll', amount: 5 }, { type: 'abundance', amount: 0.12 }, { type: 'unflag', flag: 'lord_seen' }] },
+        ],
+      },
+    ],
+  },
+  // ---- 夜の足あと ----
+  {
+    id: 'night_steps', title: '夜の足あと', weight: 5, condition: { minWeek: 14, lacksFlag: 'night_steps' },
+    text: '朝、たくわえのそばに小さな足あとがあった。干した実が、ふたつぶ消えている。',
+    outcomes: [],
+    choices: [
+      {
+        label: '見はりを立てる', hint: '正体がわかるかも。みんな少し疲れる',
+        outcomes: [
+          { text: '月あかりの中、やって来たのはカラスの子だった。くわえた実のかわりに、光る石を置いていった。', tone: 'event', effects: [{ type: 'healthAll', amount: -2 }, { type: 'tools', amount: 1 }, { type: 'flag', flag: 'night_steps' }, { type: 'flag', flag: 'crow_friend' }] },
+        ],
+      },
+      {
+        label: '実をもう少し置いておく', hint: '食料 3 が必要', requires: { food: 3 },
+        outcomes: [
+          { text: '次の朝、実は消えて、きれいな羽が一枚のこっていた。', tone: 'event', effects: [{ type: 'food', amount: -3 }, { type: 'healthAll', amount: 2 }, { type: 'flag', flag: 'night_steps' }, { type: 'flag', flag: 'crow_friend' }] },
+        ],
+      },
+      {
+        label: 'たくわえを高くつるす', hint: '安全。なにも起きない',
+        outcomes: [
+          { text: '足あとは、それきり見かけなくなった。', tone: 'info', effects: [{ type: 'flag', flag: 'night_steps' }] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'crow_guide', title: 'カラスのみちびき', weight: 13, condition: { hasFlag: 'crow_friend' },
+    text: '大きくなったカラスが、野営地の上で輪をえがいている。「カア」 ついて来い、と言っているようだ。',
+    outcomes: [],
+    choices: [
+      {
+        label: '遠くまでついて行く', hint: '偵察が大きく進む',
+        outcomes: [
+          { text: 'カラスは峰から峰へと飛んだ。追いかけるうちに、見たことのない土地が開けた。', tone: 'good', effects: [{ type: 'scout', amount: 45 }, { type: 'wisdom', amount: 2 }, { type: 'unflag', flag: 'crow_friend' }] },
+        ],
+      },
+      {
+        label: '近くの茂みをさがす', hint: '食料と薬草が手に入る',
+        outcomes: [
+          { text: '茂みの奥は、だれも知らない実りの庭だった。カラスにも、いちばん赤い実をひとつ。', tone: 'good', effects: [{ type: 'food', amount: 18 }, { type: 'material', id: 'herb', amount: 3 }, { type: 'unflag', flag: 'crow_friend' }] },
+        ],
+      },
+    ],
+  },
   // ---- そのほかの出来事 ----
   {
     id: 'star_shower', title: '星の降る夜', weight: 4,

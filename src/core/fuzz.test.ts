@@ -7,7 +7,7 @@ import { TRIALS } from '../data/trials';
 import {
   advanceTurn, advanceWeeks, build, chooseBlessing, computeScore, discardMigrationOptions, getCampView, getLegendView, getMurmurs,
   getPendingEvent, getQuestView, getTradeOffers, getWinterOutlook, clampAssignments, migrate, newGame, previewWork, research, resolveEvent,
-  setHuntTarget, suggestAssignments, trade, type Difficulty, type GameState,
+  setHuntStance, setHuntTarget, suggestAssignments, trade, type Difficulty, type GameState,
 } from './index';
 import { createRng, next as roll, type Rng } from './rng';
 
@@ -45,6 +45,7 @@ function step(s: GameState, rng: Rng): GameState {
   if (r < 0.2) return research(s, INVENTIONS[int(rng, INVENTIONS.length)]!.id).state;
   if (r < 0.25) return migrate(s, int(rng, 3)).state;
   if (r < 0.27) return discardMigrationOptions(s).state;
+  if (r < 0.29) return setHuntStance(s, (['careful', 'normal', 'bold'] as const)[int(rng, 3)]!);
   if (r < 0.32) return setHuntTarget(s, roll(rng) < 0.7 ? 'legend' : 'prey');
   if (r < 0.38 && s.neighbors.length > 0) {
     const id = s.neighbors[int(rng, s.neighbors.length)]!.id;

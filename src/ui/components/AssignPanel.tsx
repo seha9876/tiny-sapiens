@@ -1,9 +1,9 @@
-import { getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
+import { getHuntStanceDef, listHuntStances, getCampView, getInventionTree, getLegendView, previewWork, type LegendView, clampAssignments, formatMaterials, getAssignableCount, getNamedAssignedCounts, getNamedRows, isAwaitingChoice, previewHunt, type GameState, type HuntPreview } from '../../core';
 import { BALANCE } from '../../data/balance';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
 import { canMigrateNow, stars } from './helpers';
-import { autoAssign, campSheetOpen, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
+import { autoAssign, campSheetOpen, doSetHuntStance, doSetHuntTarget, fastForward, draft, endTurn, game, inventionSheetOpen, namedSheetOpen, regionSheet, setAssignment, type CommandKey } from '../store';
 
 function HuntInfo({ h }: { h: HuntPreview }) {
   return (
@@ -16,7 +16,8 @@ function HuntInfo({ h }: { h: HuntPreview }) {
         <small>
           {h.hunters > 0 ? `成功率 ${h.successPercent}%` : `${h.needed}人以上で挑みたい`}
           {h.shortHanded ? `（人手不足：${h.needed}人ほしい）` : ''}
-          {h.animal.fatal > 0 ? <b class="hunt-deadly"> ・命の危険あり</b> : null}
+          {h.hunters > 0 ? ` ・ケガ ${h.injuryPercent}%` : ''}
+          {h.animal.fatal > 0 ? <b class="hunt-deadly"> ・{h.hunters > 0 ? `命の危険 ${h.fatalPercent}%` : '命の危険あり'}</b> : null}
         </small>
         <small class="hunt-drops" title={`しとめると ${formatMaterials(h.drops)}`}>
           しとめると
@@ -49,6 +50,23 @@ function LegendInfo({ g }: { g: LegendView }) {
         <button type="button" role="radio" aria-checked={!g.targeted} class={g.targeted ? '' : 'on'} onClick={() => doSetHuntTarget('prey')}>今週の獲物</button>
         <button type="button" role="radio" aria-checked={g.targeted} class={g.targeted ? 'on' : ''} onClick={() => doSetHuntTarget('legend')}>伝説に挑む</button>
       </div>
+    </div>
+  );
+}
+
+/** 狩りの構え（慎重・ふつう・大胆）。狩人がいる週だけ出す */
+function StancePicker({ s }: { s: GameState }) {
+  const now = getHuntStanceDef(s.huntStance);
+  return (
+    <div class="stance">
+      <div class="seg stance-seg" role="radiogroup" aria-label="狩りの構え">
+        {listHuntStances().map((d) => (
+          <button type="button" role="radio" key={d.id} aria-checked={d.id === now.id} class={d.id === now.id ? 'on' : ''} onClick={() => doSetHuntStance(d.id)}>
+            {d.name}
+          </button>
+        ))}
+      </div>
+      {now.effect ? <small>{now.effect}</small> : null}
     </div>
   );
 }
@@ -152,6 +170,7 @@ export function AssignPanel() {
                   ＋
                 </button>
               </div>
+              {c.id === 'hunt' && hunt.hunters > 0 ? <StancePicker s={s} /> : null}
               {c.id === 'hunt' && legend ? <LegendInfo g={legend} /> : null}
             </li>
           );

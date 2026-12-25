@@ -55,7 +55,7 @@ describe('3 通りの勝利', () => {
     const r = research(s, 'agriculture');
     expect(r.state.status).toBe('won');
     expect(r.state.victory).toBe('agriculture');
-    expect(r.state.wisdom).toBe(305);
+    expect(r.state.wisdom).toBe(290);
     expect(r.state.chronicle.at(-1)!.text).toBe('『農耕』を発明し、部族は新しい時代へ踏み出した。');
   });
   it('牧畜（犬と住居、毛皮 4）', () => {

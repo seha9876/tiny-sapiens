@@ -2,15 +2,16 @@
 import { BLESSINGS } from '../data/blessings';
 import { INVENTIONS } from '../data/inventions';
 import { LEGENDS } from '../data/legends';
+import { HUNT_STANCES } from '../data/stances';
 import { ORIGINS } from '../data/origins';
 import { STRUCTURES } from '../data/structures';
 import { TRIALS } from '../data/trials';
 import type { BonusType, EffectSource, GameState, InventionId, ModifierTarget } from './types';
 
 /** 補正のもとになる状態。発明の id の配列だけを渡してもよい */
-export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials'>>;
+export type ModSource = Partial<Pick<GameState, 'inventions' | 'camp' | 'blessings' | 'legendsSlain' | 'origin' | 'trials' | 'huntStance'>>;
 
-/** いま効いている補正のもとを、発明 → 設備 → 加護 → 戦利品 → 起源 → 試練の順に集める */
+/** いま効いている補正のもとを、発明 → 設備 → 加護 → 戦利品 → 起源 → 狩りの構え → 試練の順に集める */
 function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] {
   if (Array.isArray(src)) return INVENTIONS.filter((i) => src.includes(i.id));
   const s = src as ModSource;
@@ -20,6 +21,7 @@ function activeSources(src: readonly InventionId[] | ModSource): EffectSource[] 
     ...BLESSINGS.filter((d) => s.blessings?.includes(d.id)),
     ...LEGENDS.filter((d) => s.legendsSlain?.includes(d.id)),
     ...ORIGINS.filter((d) => d.id === s.origin),
+    ...HUNT_STANCES.filter((d) => d.id === s.huntStance),
     ...TRIALS.filter((d) => s.trials?.includes(d.id)),
   ];
 }

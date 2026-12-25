@@ -1,12 +1,16 @@
 import { useState } from 'preact/hooks';
-import { trialsUnlocked, type TrialId, getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
+import { trialsUnlocked, type TrialId, getCodexView, getDifficultyDef, listAchievements, listDifficulties, listOrigins, type Difficulty, type OriginId } from '../../core';
 import { Sprite } from '../art/Sprite';
 import { AchievementsSheet } from '../components/AchievementsSheet';
+import { CodexSheet } from '../components/CodexSheet';
+import { RunsSheet } from '../components/RunsSheet';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { OriginPicker } from '../components/OriginPicker';
 import { TrialPicker } from '../components/TrialPicker';
 import {
   achievementsSheetOpen,
+  codexSheetOpen,
+  runsSheetOpen,
   continueGame,
   deleteAllData,
   helpSheetOpen,
@@ -120,6 +124,14 @@ export function TitleScreen() {
       <button type="button" class="btn btn-achievements" onClick={() => (achievementsSheetOpen.value = true)}>
         <Sprite id="icon.trophy" size={22} /> 実績 {unlockedCount} / {listAchievements().length}
       </button>
+      <div class="title-records">
+        <button type="button" class="btn" onClick={() => (codexSheetOpen.value = true)}>
+          <Sprite id="icon.chronicle" size={22} /> 図鑑 {getCodexView(meta.value.codex).percent}%
+        </button>
+        <button type="button" class="btn" onClick={() => (runsSheetOpen.value = true)}>
+          <Sprite id="icon.tribe" size={22} variant="#d9774a" /> 歴代の部族
+        </button>
+      </div>
       <p class="title-note">データはこの端末のブラウザにだけ保存されます。</p>
       {has ? (
         <button type="button" class="btn-text" onClick={() => setConfirmingDelete(true)}>
@@ -127,6 +139,8 @@ export function TitleScreen() {
         </button>
       ) : null}
       <AchievementsSheet />
+      <CodexSheet />
+      <RunsSheet />
       {confirming ? (
         <ConfirmDialog
           message="いまのセーブデータは消えます。はじめからにしますか？"

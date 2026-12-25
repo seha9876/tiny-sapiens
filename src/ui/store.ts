@@ -9,10 +9,14 @@ import {
   summarizeTurn,
   type BlessingId,
   type OriginId,
+  type HuntStanceId,
+  setHuntStance as setHuntStanceCore,
   type TrialId,
   type StructureId,
   type TurnDelta,
   checkAchievements,
+  collectCodex,
+  toRunRecord,
   clampAssignments,
   computeScore,
   seedFromText,
@@ -38,7 +42,7 @@ import {
 } from '../core';
 import { loadSettings, saveSettings, type Settings } from '../persistence/settings';
 import { playSound, setSoundOptions, type SoundId } from './audio/sound';
-import { loadMeta, recordBest, recordDaily, unlockAchievements, type Meta } from '../persistence/meta';
+import { loadMeta, recordBest, recordCodex, recordDaily, recordRun, unlockAchievements, type Meta } from '../persistence/meta';
 import { clearAllData, clearSave, loadGame, saveGame } from '../persistence/save';
 
 export type Screen = 'title' | 'game' | 'end';
@@ -80,6 +84,9 @@ export const meta = signal<Meta>(loadMeta());
 export const achievementToasts = signal<AchievementId[]>([]);
 /** 実績シート（タイトル画面）を開いているか */
 export const achievementsSheetOpen = signal(false);
+/** 図鑑・歴代の部族のシート（タイトル画面）を開いているか */
+export const codexSheetOpen = signal(false);
+export const runsSheetOpen = signal(false);
 /** 今回のゲームの終了で、その難易度の最高点を更新したか */
 export const newBest = signal(false);
 
@@ -125,7 +132,9 @@ function trackProgress(prev: GameState | null, state: GameState) {
   const unlocked = unlockAchievements(meta.value, checkAchievements(state), Date.now());
   meta.value = unlocked.meta;
   if (unlocked.added.length > 0) achievementToasts.value = [...achievementToasts.value, ...unlocked.added];
+  meta.value = recordCodex(meta.value, collectCodex(state));
   if (state.status !== 'playing' && prev?.status === 'playing') {
+    meta.value = recordRun(meta.value, toRunRecord(state, Date.now()));
     const best = recordBest(meta.value, state.difficulty, computeScore(state).total);
     meta.value = best.meta;
     newBest.value = best.isNewBest;
@@ -267,6 +276,17 @@ export function doSetHuntTarget(target: 'prey' | 'legend') {
   const s = game.value;
   if (!s) return;
   const next = setHuntTargetCore(s, target);
+  if (next !== s) {
+    commit(next);
+    playSound('select');
+  }
+}
+
+/** 狩りの構えを変える。自動セーブする */
+export function doSetHuntStance(id: HuntStanceId) {
+  const s = game.value;
+  if (!s) return;
+  const next = setHuntStanceCore(s, id);
   if (next !== s) {
     commit(next);
     playSound('select');

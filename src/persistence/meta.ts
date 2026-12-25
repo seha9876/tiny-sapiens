@@ -1,6 +1,6 @@
-// セーブとは別に残す記録（解除した実績・難易度ごとの最高点）。SPEC §12.3。
+// セーブとは別に残す記録（解除した実績・難易度ごとの最高点・図鑑・歴代の部族）。SPEC §12.3。
 // キーは STORAGE_PREFIX で始まるので、「セーブデータを消す」で一緒に消える。
-import { listAchievements, type AchievementId, type Difficulty } from '../core';
+import { CODEX_CATEGORIES, listAchievements, listOrigins, mergeCodex, type AchievementId, type Codex, type Difficulty, type RunRecord } from '../core';
 import { STORAGE_PREFIX } from './save';
 
 export const META_KEY = `${STORAGE_PREFIX}meta`;
@@ -14,12 +14,18 @@ export interface Meta {
   best: Partial<Record<Difficulty, number>>;
   /** 「今日の部族」の日付（YYYY-MM-DD）→ その日の最高点 */
   daily: Record<string, number>;
+  /** 図鑑で見つけたもの（SPEC §23） */
+  codex: Codex;
+  /** 歴代の部族。古い順に、新しい MAX_RUNS 件 */
+  runs: RunRecord[];
 }
+
+export const MAX_RUNS = 30;
 
 const DIFFICULTY_IDS: Difficulty[] = ['easy', 'normal', 'hard'];
 
 export function emptyMeta(): Meta {
-  return { version: META_VERSION, achievements: {}, best: {}, daily: {} };
+  return { version: META_VERSION, achievements: {}, best: {}, daily: {}, codex: {}, runs: [] };
 }
 
 function getStorage(): Storage | null {
@@ -55,7 +61,27 @@ function sanitize(raw: unknown): Meta {
       if (/^\d{4}-\d{2}-\d{2}$/.test(date) && typeof v === 'number' && Number.isFinite(v)) meta.daily[date] = v;
     }
   }
+  if (isRecord(raw.codex)) {
+    const found: Codex = {};
+    for (const c of CODEX_CATEGORIES) {
+      const ids = raw.codex[c];
+      if (Array.isArray(ids)) found[c] = ids.filter((x): x is string => typeof x === 'string');
+    }
+    // 知らない id は mergeCodex が捨てる
+    meta.codex = mergeCodex({}, found);
+  }
+  if (Array.isArray(raw.runs)) meta.runs = raw.runs.filter(isRun).slice(-MAX_RUNS);
   return meta;
+}
+
+function isRun(v: unknown): v is RunRecord {
+  return (
+    isRecord(v) &&
+    (['at', 'trials', 'week', 'peak', 'legends', 'score'] as const).every((k) => typeof v[k] === 'number' && Number.isFinite(v[k])) &&
+    (v.victory === null || v.victory === 'agriculture' || v.victory === 'pastoralism' || v.victory === 'village') &&
+    DIFFICULTY_IDS.some((d) => d === v.difficulty) &&
+    listOrigins({}).some((o) => o.id === v.origin)
+  );
 }
 
 /** 読み込む。なければ・壊れていれば空の meta */
@@ -106,6 +132,22 @@ export function recordDaily(meta: Meta, date: string, score: number): Meta {
   if (prev !== undefined && prev >= score) return meta;
   const daily = Object.fromEntries(Object.entries({ ...meta.daily, [date]: score }).sort(([a], [b]) => b.localeCompare(a)).slice(0, 60));
   const next: Meta = { ...meta, daily };
+  saveMeta(next);
+  return next;
+}
+
+/** 図鑑に見つけたものを足す。新しいものがあったときだけ保存する */
+export function recordCodex(meta: Meta, found: Codex): Meta {
+  const codex = mergeCodex(meta.codex, found);
+  if (codex === meta.codex) return meta;
+  const next: Meta = { ...meta, codex };
+  saveMeta(next);
+  return next;
+}
+
+/** 終わったゲームを歴代の部族に足して保存する */
+export function recordRun(meta: Meta, run: RunRecord): Meta {
+  const next: Meta = { ...meta, runs: [...meta.runs, run].slice(-MAX_RUNS) };
   saveMeta(next);
   return next;
 }

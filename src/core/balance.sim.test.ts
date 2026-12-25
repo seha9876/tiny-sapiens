@@ -10,7 +10,7 @@ import { suggestAssignments } from './advisor';
 import { chooseBlessing } from './blessings';
 import { build, canBuild } from './camp';
 import { setHuntTarget } from './legends';
-import { getRegionInfo, previewHunt } from './hunting';
+import { getRegionInfo, previewHunt, setHuntStance } from './hunting';
 import { clampAssignments, headcounts } from './commands';
 import { getPendingEvent, resolveEvent } from './events';
 import { canResearch, getResearchCost, research } from './inventions';
@@ -21,7 +21,7 @@ import { computeScore } from './score';
 import { newGame } from './setup';
 import { raidWinChance } from './tribes';
 import { advanceTurn } from './turn';
-import type { Assignments, Difficulty, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
+import type { Assignments, Difficulty, HuntStanceId, TrialId, GameState, BlessingId, InventionId, StructureId } from './types';
 
 type Strategy = (s: GameState) => Assignments;
 
@@ -147,6 +147,8 @@ const env = (globalThis as { process?: { env?: Record<string, string | undefined
 function play(seed: number, difficulty: Difficulty, strat: Strategy, turns = 480, choose = pickRegion, want: Researcher = cheapest, features = true) {
   // SIM_TRIALS に試練の id をカンマ区切りで渡すと、重ねた結果を見られる
   let s = newGame(seed, difficulty, { trials: (env.SIM_TRIALS ?? '').split(',') as TrialId[] });
+  // SIM_STANCE で狩りの構えを固定できる
+  if (env.SIM_STANCE) s = setHuntStance(s, env.SIM_STANCE as HuntStanceId);
   for (let i = 0; i < turns && s.status === 'playing'; i++) {
     for (let id = want(s); id && canResearch(s, id).ok && s.status === 'playing'; id = want(s)) s = research(s, id).state;
     if (s.status !== 'playing') break;

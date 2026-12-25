@@ -46,6 +46,7 @@ import {
   IconLegend,
   IconCalendar,
   IconShare,
+  IconHand,
   IconInvention,
   IconMaterialBone,
   IconMaterialHerb,
@@ -146,6 +147,7 @@ export type SpriteId =
   | 'icon.legend'
   | 'icon.calendar'
   | 'icon.share'
+  | 'icon.hand'
   | `icon.cmd.${CommandId}`;
 
 export interface SpriteEntry {
@@ -227,6 +229,7 @@ export const registry: Record<SpriteId, SpriteEntry> = {
   'icon.legend': { svg: IconLegend },
   'icon.calendar': { svg: IconCalendar },
   'icon.share': { svg: IconShare },
+  'icon.hand': { svg: IconHand },
   'icon.cmd.gather': { svg: IconGather },
   'icon.cmd.hunt': { svg: IconHunt },
   'icon.cmd.craft': { svg: IconCraft },

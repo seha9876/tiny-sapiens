@@ -29,7 +29,7 @@ export {
 export { migrate, canMigrate, discardMigrationOptions } from './migration';
 
 /** 狩りの見込み（獲物・成功率・危険）と、土地の情報（豊かさ・危険度・獲物の内訳） */
-export { previewHunt, getRegionInfo, type HuntPreview, type RegionInfo, type DangerLevel, type RichnessLevel } from './hunting';
+export { getHuntStanceDef, listHuntStances, setHuntStance, previewHunt, getRegionInfo, type HuntPreview, type RegionInfo, type DangerLevel, type RichnessLevel } from './hunting';
 
 /** マスタデータの引き当て */
 export { getAnimalDef, getRegionDef, getWeatherDef } from './defs';
@@ -101,6 +101,7 @@ export { getQuestView, type QuestView } from './quests';
 export { getLegendDef, getLegendView, setHuntTarget, type LegendView } from './legends';
 
 /** 部族の起源（SPEC §19） */
+export { collectCodex, mergeCodex, getCodexView, toRunRecord, getRunsView, CODEX_CATEGORIES, type Codex, type CodexCategory, type CodexView, type RunRecord } from './codex';
 export { getOriginDef, listOrigins, type OriginView } from './origins';
 export { getTrialDefs, listTrials, trialScore, trialsUnlocked } from './trials';
 

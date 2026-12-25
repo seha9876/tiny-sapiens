@@ -17,7 +17,7 @@ import type { Difficulty, GameState, GameStats, LogEntry, Member, NamedInfo, Ori
 export type GameStateV9 = Omit<
   GameState,
   | 'schemaVersion' | 'origin' | 'trials' | 'daily' | 'camp' | 'blessings' | 'blessingOffer' | 'winterKind' | 'quest'
-  | 'legend' | 'legendsSlain' | 'nextLegendWeek' | 'huntTarget' | 'history' | 'stats'
+  | 'legend' | 'legendsSlain' | 'nextLegendWeek' | 'huntTarget' | 'huntStance' | 'history' | 'stats'
 > & {
   schemaVersion: 9;
   stats: Omit<GameStats, 'structuresBuilt' | 'questsDone' | 'harshWinters'>;
@@ -56,7 +56,7 @@ function emptyStats(): GameStats {
 }
 
 /** v10 で足した欄の最初の値 */
-function emptyV10(): Pick<GameState, 'daily' | 'camp' | 'blessings' | 'blessingOffer' | 'winterKind' | 'quest' | 'legend' | 'legendsSlain' | 'nextLegendWeek' | 'huntTarget' | 'history'> {
+function emptyV10(): Pick<GameState, 'daily' | 'camp' | 'blessings' | 'blessingOffer' | 'winterKind' | 'quest' | 'legend' | 'legendsSlain' | 'nextLegendWeek' | 'huntTarget' | 'huntStance' | 'history'> {
   return {
     daily: null,
     camp: { structures: [], builtWeek: -1 },
@@ -68,6 +68,7 @@ function emptyV10(): Pick<GameState, 'daily' | 'camp' | 'blessings' | 'blessingO
     legendsSlain: [],
     nextLegendWeek: 0,
     huntTarget: 'prey',
+    huntStance: 'normal',
     history: [],
   };
 }

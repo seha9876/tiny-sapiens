@@ -15,6 +15,7 @@ import { historyWithNow } from '../../core/report';
 import { Sprite } from '../art/Sprite';
 import { ChronicleList } from '../components/ChronicleList';
 import { HistoryChart } from '../components/HistoryChart';
+import { Mural } from '../components/Mural';
 import { ShareBox } from '../components/ShareBox';
 import { backToTitle, copyText, game, meta, newBest } from '../store';
 
@@ -109,7 +110,7 @@ export function EndScreen() {
             </div>
           ))}
           <div class="end-score-mult">
-            <dt>難易度と起源の倍率</dt>
+            <dt>難易度・起源・試練の倍率</dt>
             <dd>×{score.multiplier}</dd>
           </div>
           <div class="end-score-total">
@@ -131,6 +132,7 @@ export function EndScreen() {
           </button>
         </div>
       </section>
+      <Mural state={s} />
       <ShareBox state={s} />
       <section class="end-history" aria-label="部族のあゆみ">
         <h2 class="end-section-title">部族のあゆみ</h2>

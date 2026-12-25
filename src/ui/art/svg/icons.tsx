@@ -372,6 +372,22 @@ export function IconCalendar(props: SvgProps) {
   );
 }
 
+/** 手形: 壁画に残す手のあと。色は variant */
+export function IconHand(props: SvgProps) {
+  return (
+    <Svg props={props} viewBox={VB}>
+      <g fill={props.variant ?? '#8c3b22'} stroke={props.variant ?? '#8c3b22'} stroke-linecap="round">
+        <ellipse cx="15.5" cy="20" rx="6" ry="6.5" stroke="none" />
+        <path d="M10.5 19 L5 14" stroke-width="3.6" />
+        <path d="M11.5 15 L9.5 6.5" stroke-width="3.4" />
+        <path d="M15 14 L15 4" stroke-width="3.4" />
+        <path d="M18.5 14.5 L20.5 6" stroke-width="3.4" />
+        <path d="M20.5 18 L25.5 11" stroke-width="3.2" />
+      </g>
+    </Svg>
+  );
+}
+
 /** 共有: のろし */
 export function IconShare(props: SvgProps) {
   return (
