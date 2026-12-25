@@ -4,6 +4,7 @@ import { getChronicle, record, recordDeath } from './chronicle';
 import { research } from './inventions';
 import { migrate } from './migration';
 import { newGame } from './setup';
+import { ageYears } from './population';
 import { advanceTurnWith } from './turn';
 import type { Assignments, GameState } from './types';
 
@@ -31,7 +32,7 @@ describe('年代記', () => {
     const name = s.members[0]!.name;
     const r = advanceTurnWith(s, none, { events: false }).state;
     const e = r.chronicle.find((c) => c.kind === 'death');
-    expect(e?.text).toBe(`${name}（12 歳）が寿命で亡くなった。`);
+    expect(e?.text).toBe(`${name}（70 歳）が寿命で亡くなった。`);
 
     const t = base();
     t.members[1]!.health = -50; // 休養で回復しても 0 以下
@@ -46,7 +47,7 @@ describe('年代記', () => {
     m.named!.skills.gather = 0;
     recordDeath(s, m, { type: 'hunt', animal: 'マンモス' });
     const last = s.chronicle[s.chronicle.length - 1]!;
-    expect(last.text).toBe(`${m.name}（${Math.floor(m.ageWeeks / 48)} 歳）がマンモスにやられて亡くなった。狩り Lv3 の名手だった。`);
+    expect(last.text).toBe(`${m.name}（${ageYears(m)} 歳）がマンモスにやられて亡くなった。狩り Lv3 の名手だった。`);
   });
 
   it('出生・発明・移住が残る', () => {

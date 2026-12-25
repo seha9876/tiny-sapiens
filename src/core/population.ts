@@ -9,9 +9,18 @@ export function getAgeStage(member: Pick<Member, 'ageWeeks'>): AgeStage {
   return 'elder';
 }
 
-/** 歳（48 週 = 1 歳） */
+/**
+ * 見た目の年齢（SPEC §3.1）。ゲームの中では 1 年で大人になるので、段階ごとに人間らしい年齢へのばす:
+ * 子ども 0〜12、大人 13〜44、老人 45〜70
+ */
 export function ageYears(member: Pick<Member, 'ageWeeks'>): number {
-  return Math.floor(member.ageWeeks / BALANCE.calendar.weeksPerSeason / BALANCE.calendar.seasonsPerYear);
+  const { adultFromWeeks, elderFromWeeks } = BALANCE.age;
+  const { adultYears, elderYears, maxYears } = BALANCE.ageLook;
+  const w = member.ageWeeks;
+  const span = (from: number, to: number, a: number, b: number) => Math.floor(a + ((w - from) / (to - from)) * (b - a) + 1e-9);
+  if (w < adultFromWeeks) return span(0, adultFromWeeks, 0, adultYears);
+  if (w < elderFromWeeks) return span(adultFromWeeks, elderFromWeeks, adultYears, elderYears);
+  return Math.min(maxYears, span(elderFromWeeks, BALANCE.lifespan.maxWeeks, elderYears, maxYears));
 }
 
 export function isAssignable(member: Member): boolean {

@@ -63,7 +63,8 @@ describe('setup / population', () => {
     expect(getAgeStage({ ageWeeks: 48 })).toBe('adult');
     expect(getAgeStage({ ageWeeks: 383 })).toBe('adult');
     expect(getAgeStage({ ageWeeks: 384 })).toBe('elder');
-    expect(ageYears({ ageWeeks: 96 })).toBe(2);
+    // 見た目の年齢: 段階の境目で 13・45 歳、上は 70 歳まで
+    expect([0, 47, 48, 383, 384, 576, 9999].map((ageWeeks) => ageYears({ ageWeeks }))).toEqual([0, 12, 13, 44, 45, 70, 70]);
   });
 });
 

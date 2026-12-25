@@ -3,6 +3,8 @@ export const BALANCE = {
   calendar: { weeksPerSeason: 12, seasonsPerYear: 4 },
   /** 年齢の段階（週）。adultFrom 未満が子ども、elderFrom 以上が老人 */
   age: { adultFromWeeks: 48, elderFromWeeks: 384 },
+  /** 見た目の年齢: 大人・老人になる歳と、いちばん上の歳 */
+  ageLook: { adultYears: 13, elderYears: 45, maxYears: 70 },
   /** 作業効率 */
   efficiency: { adult: 1, elder: 0.5 },
   /** 段階ごとの食料消費 */
