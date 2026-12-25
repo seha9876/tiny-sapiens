@@ -23,6 +23,9 @@ export function RegionCard({ info, children }: Props) {
       <p class="region-rich">
         木の実・草の実り: <b>{info.richnessLabel}</b>（豊かさ {info.abundance.toFixed(2)}）
       </p>
+      <p class="region-feature">
+        <b>{info.feature.name}</b> {info.feature.effect}
+      </p>
       <ul class="fauna-list" aria-label="出会う獲物">
         {info.fauna.map(({ animal, percent }) => (
           <li key={animal.id} class={`fauna ${animal.fatal > 0 ? 'fauna-deadly' : ''}`} title={animal.description}>

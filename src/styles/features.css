@@ -187,3 +187,9 @@ body, .app { overflow-x: clip; }
 .end-goal-list li { border-color: #9ccf8a; background: #f0f8e8; }
 .help-keys { display: none; margin: 10px 0 0; color: var(--ink-soft); font-size: 0.8rem; }
 @media (hover: hover) and (pointer: fine) { .help-keys { display: block; } }
+
+/* 土地の特色・異名 */
+.region-feature { margin: 4px 0 8px; padding: 4px 10px; border-radius: 10px; background: #e9f4df; color: #2f5a26; font-size: 0.86rem; }
+.epithet { margin: 0 0 8px; padding: 6px 12px; border-radius: 12px; background: linear-gradient(90deg, #fff2c4, #fde6cf); text-align: center; }
+.epithet b { font-size: 1.05rem; color: #8a5a10; }
+.epithet small { display: block; color: var(--ink-soft); }

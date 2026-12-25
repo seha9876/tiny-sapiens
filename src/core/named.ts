@@ -1,6 +1,7 @@
 // ネームド（名のある仲間）: 仕事ごとの腕前・昇格・仕事の配置・詳細表示のデータ。SPEC §3.1。
 import { BALANCE } from '../data/balance';
 import { record } from './chronicle';
+import { EPITHETS } from '../data/epithets';
 import { TRAITS } from '../data/traits';
 import { getAnimalDef, getTraitDef } from './defs';
 import { ageYears, getAgeStage, isAssignable, workEfficiency } from './population';
@@ -305,6 +306,8 @@ export interface MemberDetail {
   kills: { animal: AnimalDef; count: number }[];
   /** 性格。ネームドでなければ null */
   trait: { name: string; description: string } | null;
+  /** 異名。まだなければ null */
+  epithet: { name: string; reason: string } | null;
   /** 相棒・親・子（生きている者だけ） */
   partner: RelativeRef | null;
   parents: RelativeRef[];
@@ -347,6 +350,7 @@ export function getMemberDetail(state: Pick<GameState, 'members'>, id: number): 
   const ref = (x: Member): RelativeRef => ({ id: x.id, name: x.name });
   const partner = n?.partnerId === undefined ? undefined : state.members.find((x) => x.id === n.partnerId);
   const trait = traitOf(m);
+  const epithet = EPITHETS.find((e) => e.id === n?.epithet);
   return {
     id: m.id,
     name: m.name,
@@ -360,6 +364,7 @@ export function getMemberDetail(state: Pick<GameState, 'members'>, id: number): 
     weeksWorked: n?.record.weeksWorked ?? 0,
     kills,
     trait: trait ? { name: trait.name, description: trait.description } : null,
+    epithet: epithet ? { name: epithet.name, reason: epithet.reason } : null,
     partner: partner ? ref(partner) : null,
     parents: (m.parentIds ?? []).flatMap((pid) => state.members.filter((x) => x.id === pid)).map(ref),
     children: state.members.filter((x) => x.parentIds?.includes(m.id)).map(ref),

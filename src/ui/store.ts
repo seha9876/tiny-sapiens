@@ -113,8 +113,8 @@ function closeSheets() {
   helpSheetOpen.value = false;
 }
 
-function resetDraft(state: GameState) {
-  draft.value = clampAssignments(state, state.lastAssignments);
+function resetDraft(state: GameState, from: Assignments = state.lastAssignments) {
+  draft.value = clampAssignments(state, from);
 }
 
 /** 状態を更新して自動セーブする */
@@ -166,7 +166,8 @@ function apply(result: TurnResult, options: { sound?: SoundId; delta?: boolean }
   turnDelta.value = options.delta && prev ? summarizeTurn(prev, result.state) : null;
   commit(result.state);
   trackProgress(prev, result.state);
-  resetDraft(result.state);
+  // 週の途中の操作（発明・交易など）で、決めかけの割り振りが消えないようにする
+  resetDraft(result.state, draft.value);
   const scenes = toScenes(result.log);
   playback.value = scenes.length > 0 && settings.value.speed !== 'off' ? scenes : null;
   if (options.sound) playSound(options.sound);

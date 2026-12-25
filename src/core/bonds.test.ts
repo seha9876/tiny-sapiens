@@ -86,7 +86,7 @@ describe('性格の補正', () => {
   it('働き者は働いた週の健康の減りが半分', () => {
     const loss = (trait: TraitId) => {
       let s = rig(base(), [{ id: 1, trait, job: 'gather' }]);
-      s = { ...s, weather: 'sunny', food: 800 };
+      s = { ...s, weather: 'sunny', food: 800, region: { ...s.region, id: 'lakeside' } }; // 健康の特色がない土地
       s.members.forEach((m) => (m.health = 80));
       const r = advanceTurnWith(s, none, { events: false }).state;
       return 80 - member(r, 1).health;

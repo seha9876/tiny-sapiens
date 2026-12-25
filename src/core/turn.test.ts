@@ -170,7 +170,7 @@ describe('research', () => {
     expect(r.state.status).toBe('playing');
   });
   it('agriculture wins', () => {
-    const r = research(withWisdom(210, ['pottery', 'herbalism', 'stone_tools', 'fire']), 'agriculture');
+    const r = research(withWisdom(225, ['pottery', 'herbalism', 'stone_tools', 'fire']), 'agriculture');
     expect(r.state.status).toBe('won');
     expect(r.state.victory).toBe('agriculture');
     expect(advanceTurn(r.state, none).log).toEqual([]);

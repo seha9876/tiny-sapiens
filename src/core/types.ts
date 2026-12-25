@@ -103,6 +103,8 @@ export interface NamedInfo {
   specialty: WorkId;
   /** 性格 */
   trait: TraitId;
+  /** 異名の id（SPEC §3.3）。まだなければ省略 */
+  epithet?: string;
   /** 相棒の id（1 人に 1 人まで） */
   partnerId?: number;
   /** 相手のネームドの id → 同じ仕事で働いた連続の週 */
@@ -499,6 +501,8 @@ export interface RegionDef {
   start?: boolean;
   /** true なら水辺（釣りが効く） */
   water?: boolean;
+  /** 土地の特色（SPEC §4.1）。その土地にいるあいだだけ効く */
+  feature: EffectSource & { name: string; effect: string };
   /** 出会う獲物と出現の重み */
   fauna: { animal: AnimalId; weight: number }[];
 }

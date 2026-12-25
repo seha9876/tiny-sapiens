@@ -143,6 +143,8 @@ export interface RegionInfo {
   dangerLabel: string;
   /** 水辺か（釣りが効く） */
   water: boolean;
+  /** 土地の特色 */
+  feature: { name: string; effect: string };
   /** 出会う獲物。percent は 1 年を通した出現率（%、整数） */
   fauna: { animal: AnimalDef; percent: number }[];
 }
@@ -163,6 +165,7 @@ export function getRegionInfo(id: RegionId, abundance: number): RegionInfo {
     danger,
     dangerLabel: DANGER_LABELS[danger],
     water: def.water === true,
+    feature: { name: def.feature.name, effect: def.feature.effect },
     fauna: [...def.fauna]
       .sort((x, y) => y.weight - x.weight)
       .map((f) => ({ animal: getAnimalDef(f.animal), percent: total > 0 ? Math.round((f.weight / total) * 100) : 0 })),

@@ -1,5 +1,6 @@
 // 年代記（部族の歴史）。SPEC §8.2。
 import { BALANCE } from '../data/balance';
+import { EPITHETS } from '../data/epithets';
 import { getCalendar } from './calendar';
 import { getBonus } from './modifiers';
 import { ageYears, removeMember } from './population';
@@ -14,6 +15,10 @@ export function record(state: GameState, kind: ChronicleKind, text: string, week
   while (state.chronicle.length > BALANCE.chronicle.max) {
     state.chronicle.splice(state.chronicle[0]?.kind === 'founding' ? 1 : 0, 1);
   }
+}
+
+function getEpithetName(id: string | undefined): string | undefined {
+  return EPITHETS.find((e) => e.id === id)?.name;
 }
 
 /** 死因。hunt は獲物の名前を添える */
@@ -54,7 +59,8 @@ function bestWork(m: Member): WorkId {
 
 /** 死亡を記録する（埋葬の知恵もここで入れる）。名前や腕前がわかるうちに（removeMember の前に）呼ぶ。grievers は悲しむ人の名前 */
 export function recordDeath(state: GameState, m: Member, cause: DeathCause, grievers: string[] = []): void {
-  let text = `${m.name}（${ageYears(m)} 歳）が${causeText(cause)}亡くなった。`;
+  const epithet = getEpithetName(m.named?.epithet);
+  let text = `${epithet ? `「${epithet}」` : ''}${m.name}（${ageYears(m)} 歳）が${causeText(cause)}亡くなった。`;
   if (m.named) {
     const best = bestWork(m);
     text += `${workLabel(best)} Lv${skillLevel(m.named.skills[best])} の名手だった。`;

@@ -1,4 +1,5 @@
 import { BALANCE } from '../data/balance';
+import { updateEpithets } from './epithets';
 import { offerBlessings } from './blessings';
 import { activeWinter, currentSeason, getWinterKindDef, rollWinterKind } from './climate';
 import { fightLegend, getLegendDef, isHuntingLegend, updateLegend } from './legends';
@@ -136,6 +137,8 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
     }
   }
 
+  updateEpithets(s, slain ? hunters : [], log);
+
   if (heads.craft > 0) {
     s.tools += craft.tools;
     s.wisdom += craft.wisdom;
@@ -166,7 +169,7 @@ export function advanceTurnWith(state: GameState, assignments: Assignments, opti
   s.wisdom += wisdomGain;
 
   // 季節の願い（SPEC §17）: この週に増えた分を数える
-  addQuestProgress(s, 'food', prod.gather + prod.hunt + prod.trap, log);
+  addQuestProgress(s, 'food', prod.gather + prod.hunt + prod.trap + (slain && legendDef ? legendDef.food : 0), log);
   addQuestProgress(s, 'huntSuccess', huntOk || slain ? 1 : 0, log);
   addQuestProgress(s, 'tools', heads.craft > 0 ? craft.tools : 0, log);
   addQuestProgress(s, 'wisdom', wisdomGain + (heads.craft > 0 ? craft.wisdom : 0), log);

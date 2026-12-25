@@ -44,6 +44,12 @@ export function MemberSheet() {
         </button>
       }
     >
+      {d.epithet ? (
+        <p class="epithet">
+          <b>「{d.epithet.name}」</b>
+          <small>{d.epithet.reason}</small>
+        </p>
+      ) : null}
       <div class="member-head">
         <Sprite id={`member.${d.stage}`} size={72} variant={d.injured ? 'injured' : undefined} title={d.name} />
         <div class="member-facts">
