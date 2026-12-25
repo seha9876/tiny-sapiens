@@ -105,6 +105,8 @@ export function getCodexView(codex: Codex): CodexView {
 
 /** 終わったゲームひとつぶんの記録 */
 export interface RunRecord {
+  /** プレイヤーがつけた部族の名前 */
+  name?: string;
   /** 終わった日時（ミリ秒） */
   at: number;
   victory: VictoryId | null;
@@ -119,6 +121,7 @@ export interface RunRecord {
 
 export function toRunRecord(state: GameState, at: number): RunRecord {
   return {
+    ...(state.tribeName ? { name: state.tribeName } : {}),
     at,
     victory: state.status === 'won' ? state.victory : null,
     difficulty: state.difficulty,
@@ -148,7 +151,7 @@ export function getRunsView(records: readonly RunRecord[]): RunsView {
   return {
     runs: [...records].reverse().map((r) => ({
       ...r,
-      title: r.victory ? getVictoryInfo(r.victory).title : `${r.week}週で絶滅`,
+      title: (r.name ? `${r.name}: ` : '') + (r.victory ? getVictoryInfo(r.victory).title : `${r.week}週で絶滅`),
       detail: [
         getDifficultyDef(r.difficulty).name,
         getOriginDef(r.origin).name,

@@ -77,6 +77,7 @@ function sanitize(raw: unknown): Meta {
 function isRun(v: unknown): v is RunRecord {
   return (
     isRecord(v) &&
+    (v.name === undefined || typeof v.name === 'string') &&
     (['at', 'trials', 'week', 'peak', 'legends', 'score'] as const).every((k) => typeof v[k] === 'number' && Number.isFinite(v[k])) &&
     (v.victory === null || v.victory === 'agriculture' || v.victory === 'pastoralism' || v.victory === 'village' || v.victory === 'alliance') &&
     DIFFICULTY_IDS.some((d) => d === v.difficulty) &&

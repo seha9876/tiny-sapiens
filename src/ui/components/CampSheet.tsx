@@ -1,6 +1,8 @@
 import { getBlessingDef, getCampView, getLegendDef, getOriginDef, getRiteView, getTrialDefs } from '../../core';
+import { BALANCE } from '../../data/balance';
 import { Sprite } from '../art/Sprite';
-import { campSheetOpen, doBuild, doHoldRite, game } from '../store';
+import { campSheetOpen, doBuild, doHoldRite, doRenameTribe, game } from '../store';
+import { NameEdit } from './NameEdit';
 import { BottomSheet } from './BottomSheet';
 
 /** 野営地（SPEC §14）。設備を築く。授かった加護・戦利品・起源もここで見られる */
@@ -13,7 +15,7 @@ export function CampSheet() {
   const rite = getRiteView(s);
   return (
     <BottomSheet
-      title={`野営地（設備 ${camp.used} / ${camp.slots}）`}
+      title={`${s.tribeName ? `${s.tribeName}の` : ''}野営地（設備 ${camp.used} / ${camp.slots}）`}
       onClose={close}
       footer={
         <button type="button" class="btn btn-wide" onClick={close}>
@@ -60,6 +62,9 @@ export function CampSheet() {
           </li>
         ))}
       </ul>
+      <h3 class="sheet-h">部族の名前</h3>
+      <p class="sheet-note">{s.tribeName ?? 'まだ名前がない。つけると、歴代の部族にも残る。'}</p>
+      <NameEdit value={s.tribeName ?? ''} max={BALANCE.names.tribeMax} label={s.tribeName ? '名前を変える' : '名前をつける'} onSave={doRenameTribe} />
       <h3 class="sheet-h">この部族の力</h3>
       <ul class="power-list">
         <li>

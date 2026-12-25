@@ -2,7 +2,9 @@ import { getMemberDetail } from '../../core';
 import { COMMANDS as commands } from '../../data/commands';
 import { Sprite } from '../art/Sprite';
 import { BottomSheet } from './BottomSheet';
-import { game, memberSheet } from '../store';
+import { NameEdit } from './NameEdit';
+import { doRenameMember, game, memberSheet } from '../store';
+import { BALANCE } from '../../data/balance';
 
 /** 相手の名前。押すとその人の MemberSheet に移る */
 function Relatives({ label, list }: { label: string; list: { id: number; name: string }[] }) {
@@ -70,6 +72,7 @@ export function MemberSheet() {
           {d.griefWeeks > 0 ? <b class="member-injured">深い悲しみ（あと {d.griefWeeks} 週）</b> : null}
         </div>
       </div>
+      {s.status === 'playing' ? <NameEdit key={id} value={d.name} max={BALANCE.names.memberMax} label="名前を変える" onSave={(n) => doRenameMember(id, n)} /> : null}
       {d.trait ? <p class="sheet-note">{d.trait.description}</p> : null}
 
       {d.partner || d.parents.length > 0 || d.children.length > 0 || d.heir ? (

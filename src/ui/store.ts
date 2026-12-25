@@ -17,6 +17,8 @@ import {
   checkAchievements,
   collectCodex,
   getAchievementDef,
+  renameMember,
+  renameTribe,
   getCodexView,
   getDailySetup,
   newCodexNames,
@@ -281,6 +283,20 @@ export function autoAssign() {
   if (!s) return;
   draft.value = suggestAssignments(s);
   playSound('select');
+}
+
+export function doRenameMember(id: number, name: string) {
+  const s = game.value;
+  if (!s) return;
+  const next = renameMember(s, id, name);
+  if (next !== s) commit(next);
+}
+
+export function doRenameTribe(name: string) {
+  const s = game.value;
+  if (!s) return;
+  const next = renameTribe(s, name);
+  if (next !== s) commit(next);
 }
 
 export function doHoldRite(id: string) {

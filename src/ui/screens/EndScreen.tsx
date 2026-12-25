@@ -126,6 +126,7 @@ export function EndScreen() {
             <Sprite id="icon.calendar" size={18} /> 今日の部族 {s.daily}
           </span>
         ) : null}
+        {s.tribeName ? <span class="end-tag">{s.tribeName}</span> : null}
         <span class="end-tag">起源「{origin.name}」</span>
         {getTrialDefs(s.trials).map((t) => <span class="end-tag" key={t.id}>試練「{t.name}」</span>)}
       </p>

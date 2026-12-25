@@ -290,6 +290,8 @@ export interface GameState {
   epilogueFrom?: number;
   /** フラグを立てた週（SPEC §8.1）。ない古いセーブでは、十分に前とみなす */
   flagWeeks?: Record<string, number>;
+  /** プレイヤーがつけた部族の名前（SPEC §27） */
+  tribeName?: string;
   /** 寒さへの工夫の段数（SPEC §25） */
   warmth?: number;
   /** 最後に開いた行事（SPEC §26）。until の週より前なら効いている */
