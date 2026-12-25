@@ -8,6 +8,16 @@ const MAX_SHOWN = 32;
 /** この健康より低いと、頭の上に小さな体力バーを出す */
 const LOW_HEALTH = 50;
 
+/** 吹き出しが画面の端からはみ出すぶんだけ、横にずらす */
+function keepInside(el: HTMLElement | null) {
+  const field = el?.closest('.tribe')?.getBoundingClientRect();
+  if (!el || !field) return;
+  el.style.setProperty('--shift', '0px');
+  const r = el.getBoundingClientRect();
+  const shift = Math.max(0, field.left + 4 - r.left) - Math.max(0, r.right + 4 - field.right);
+  el.style.setProperty('--shift', `${Math.round(shift)}px`);
+}
+
 export function TribeView() {
   const s = game.value;
   if (!s) return null;
@@ -57,7 +67,7 @@ export function TribeView() {
                 </span>
               ) : null}
               {m.health < LOW_HEALTH ? <span class="member-hp"><i style={{ width: `${Math.max(0, m.health)}%` }} /></span> : null}
-              {murmur ? <span class={`murmur murmur-${murmur.turn}`} key={s.week}>{murmur.text}</span> : null}
+              {murmur ? <span class={`murmur murmur-${murmur.turn}`} key={s.week} ref={keepInside}>{murmur.text}</span> : null}
             </button>
           );
         })}

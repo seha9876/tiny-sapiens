@@ -3,6 +3,7 @@ import { MURMURS } from '../data/murmurs';
 import { getCalendar } from './calendar';
 import { getAnimalDef } from './defs';
 import { computeConsumption } from './food';
+import { activeRite } from './rites';
 import { getAgeStage, isGrieving } from './population';
 import { createRng, pick, weightedPick } from './rng';
 import type { GameState, Member } from './types';
@@ -29,15 +30,22 @@ export function getMurmurs(state: GameState, count = 2): Murmur[] {
   if (state.weather === 'storm') shared.push(['storm', 5]);
   if (state.weather === 'heat') shared.push(['heat', 5]);
   if (state.weather === 'rain') shared.push(['rain', 3]);
+  if (activeRite(state)) shared.push(['rite', 5]);
+  if (state.epilogueFrom !== undefined) shared.push(['newEra', 4]);
   if (state.camp.structures.length > 0) shared.push(['camp', 2]);
 
+  const partnerOf = (m: Member) => (m.named?.partnerId === undefined ? undefined : state.members.find((x) => x.id === m.named!.partnerId));
   const own = (m: Member): [Key, number][] => {
     if (m.injured) return [['injured', 1]];
     if (isGrieving(m)) return [['grief', 1]];
     if (m.health < 40) return [['tired', 1]];
     const stage = getAgeStage(m);
     if (stage === 'child') return [['child', 1]];
-    return stage === 'elder' ? [...shared, ['elder', 5]] : shared;
+    const mine = [...shared];
+    if (stage === 'elder') mine.push(['elder', 5]);
+    if (m.named) mine.push([m.named.trait, 5]);
+    if (partnerOf(m)) mine.push(['partner', 4]);
+    return mine;
   };
 
   const pool = [...state.members];
@@ -48,7 +56,7 @@ export function getMurmurs(state: GameState, count = 2): Murmur[] {
     const m = weightedPick(rng, pool, (x) => (x.injured || isGrieving(x) || x.health < 40 ? 3 : 1))!;
     pool.splice(pool.indexOf(m), 1);
     const key = weightedPick(rng, own(m), ([, w]) => w)![0];
-    const text = pick(rng, MURMURS[key])!;
+    const text = pick(rng, MURMURS[key])!.split('{partner}').join(partnerOf(m)?.name ?? '');
     if (used.has(text)) continue;
     used.add(text);
     out.push({ memberId: m.id, text });

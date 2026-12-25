@@ -38,6 +38,24 @@ describe('つぶやき', () => {
     for (const m of list) expect(MURMURS.injured as readonly string[]).toContain(m.text);
   });
 
+  it('性格・相棒・行事の言葉も話す（相棒の名前が入る）', () => {
+    const texts = new Set<string>();
+    for (let seed = 1; seed <= 150; seed++) {
+      const s = many(seed, { food: 20, rite: { id: 'budding', heldWeek: 0, until: 6, count: 1 } });
+      const [a, b] = s.members.filter((m) => m.named);
+      a!.named!.partnerId = b!.id;
+      a!.named!.trait = 'glutton';
+      a!.name = 'アアア';
+      b!.name = 'イイイ';
+      for (const m of getMurmurs(s, 3)) texts.add(m.text);
+    }
+    const all = [...texts];
+    expect(all.some((t) => t.includes('イイイ'))).toBe(true);
+    expect(all.join()).not.toContain('{');
+    expect(all).toContain('次のごはん、なに？');
+    expect(all).toContain('祭りだ、祭りだ！');
+  });
+
   it('誰もいなければ空', () => {
     expect(getMurmurs(many(1, { members: [] }))).toEqual([]);
   });

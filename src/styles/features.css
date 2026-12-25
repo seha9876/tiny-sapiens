@@ -36,11 +36,12 @@ body, .app { overflow-x: clip; }
 .member-hp { position: absolute; left: 20%; right: 20%; bottom: -3px; height: 4px; border-radius: 2px; background: rgba(74, 52, 38, 0.35); overflow: hidden; }
 .member-hp i { display: block; height: 100%; background: var(--bad); }
 .murmur {
-  position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 3; width: max-content; max-width: 13em; padding: 4px 8px;
+  --shift: 0px;
+  position: absolute; left: calc(50% + var(--shift)); bottom: calc(100% - 4px); z-index: 3; width: max-content; max-width: 13em; padding: 4px 8px;
   border-radius: 12px; background: rgba(255, 250, 240, 0.95); color: var(--ink); font-size: 0.72rem; font-weight: 700; line-height: 1.25;
   pointer-events: none; transform: translateX(-50%); box-shadow: 0 1px 4px rgba(74, 52, 38, 0.25); animation: murmur 6s ease-in-out 0.4s both;
 }
-.murmur::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: rgba(255, 250, 240, 0.95); border-bottom: 0; }
+.murmur::after { content: ''; position: absolute; left: calc(50% - var(--shift)); top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: rgba(255, 250, 240, 0.95); border-bottom: 0; }
 /* 2 人目は、1 人目が話しおわってから */
 .murmur-1 { animation-delay: 6.2s; }
 @keyframes murmur { 0% { opacity: 0; transform: translate(-50%, 6px); } 8%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -4px); } }
