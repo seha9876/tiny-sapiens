@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { CONTEST_MAX, CONTEST_ROUNDS, CONTESTS, contestRound, contestVerdict, knapState, scoreBerries, trackState, type ContestId } from '../../core';
+import { CONTEST_MAX, CONTEST_ROUNDS, CONTESTS, contestRound, contestShareText, knapState, scoreBerries, trackState, type ContestId } from '../../core';
 import { Sprite } from '../art/Sprite';
 import type { SpriteId } from '../art/registry';
 import { playSound } from '../audio/sound';
@@ -7,6 +7,7 @@ import { contest, contestSheetOpen, doFinishContest, meta, startContest } from '
 import { BerryPlay } from './BerryGame';
 import { BottomSheet } from './BottomSheet';
 import { KnapPlay } from './KnapGame';
+import { ShareBox } from './ShareBox';
 import { SpearPlay } from './SpearGame';
 import { TrackPlay } from './TrackGame';
 
@@ -54,7 +55,7 @@ function Match({ id, seed }: { id: ContestId; seed: number }) {
           <p class="contest-total"><b>{total}</b> / {CONTEST_MAX} 点</p>
           {isBest ? <p class="contest-new">いちばんよい記録！</p> : null}
           <ol class="contest-points">{points.map((p, i) => <li key={i}><small>{i + 1} 本目</small><b>{p}</b></li>)}</ol>
-          <p class="spear-result">{contestVerdict(total)}</p>
+          <ShareBox text={contestShareText(id, points)} />
           <div class="berry-actions">
             <button type="button" class="btn" onClick={() => { quit(); contestSheetOpen.value = true; }}>ほかのわざ</button>
             <button type="button" class="btn btn-primary" onClick={() => startContest(id)}>もう一度</button>

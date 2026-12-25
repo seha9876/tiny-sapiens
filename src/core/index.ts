@@ -60,7 +60,7 @@ export { getMeal, nextMeal, setMeal } from './meals';
 /** ネームドの夢（SPEC §38） */
 export { getDreamView, type DreamView } from './dreams';
 /** わざくらべ（SPEC §37） */
-export { CONTESTS, CONTEST_MASTER, CONTEST_MAX, CONTEST_ROUNDS, contestRound, contestVerdict, type ContestId } from './contest';
+export { CONTESTS, CONTEST_MASTER, CONTEST_MAX, CONTEST_ROUNDS, contestRound, contestShareText, contestVerdict, type ContestId } from './contest';
 /** 足あとたどり（SPEC §36） */
 export { finishTracking, getTrackView, trackState, type TrackView } from './tracking';
 /** 石割り（SPEC §35） */

@@ -25,6 +25,7 @@ import { ScenarioEnd } from './ScenarioEnd';
 import { HistoryChart } from '../components/HistoryChart';
 import { Mural } from '../components/Mural';
 import { FamilyPhoto } from '../components/FamilyPhoto';
+import { buildShareText } from '../../core/report';
 import { ShareBox } from '../components/ShareBox';
 import { backToTitle, doContinueAfterVictory, copyText, game, meta, newBest } from '../store';
 
@@ -183,7 +184,7 @@ export function EndScreen() {
       </section>}
       <KeepsakePicker state={s} />
       <Mural state={s} />
-      <ShareBox state={s} />
+      <ShareBox text={buildShareText(s)} />
       <section class="end-history" aria-label="部族のあゆみ">
         <h2 class="end-section-title">部族のあゆみ</h2>
         <HistoryChart history={historyWithNow(s)} />

@@ -76,3 +76,9 @@ export function contestVerdict(total: number): string {
   if (total >= 5) return 'なかなかのうでまえだ';
   return 'つぎは、もっとうまくいく';
 }
+
+/** 結果を人に伝える文。1 本ごとの出来を、3 点 ◎・2 点 ○・1 点 △・0 点 × で並べる */
+export function contestShareText(id: ContestId, points: readonly number[]): string {
+  const total = points.reduce((a, b) => a + b, 0);
+  return `tiny sapiens わざくらべ「${CONTESTS.find((c) => c.id === id)!.name}」\n${points.map((p) => '×△○◎'[p]).join('')} ${total}/${CONTEST_MAX} 点\n${contestVerdict(total)}`;
+}

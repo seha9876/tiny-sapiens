@@ -1,6 +1,6 @@
 // わざくらべ（SPEC §37）のテスト
 import { describe, expect, it } from 'vitest';
-import { CONTEST_MASTER, CONTEST_MAX, CONTEST_ROUNDS, CONTESTS, contestRound, contestVerdict } from './contest';
+import { CONTEST_MASTER, CONTEST_MAX, CONTEST_ROUNDS, CONTESTS, contestRound, contestShareText, contestVerdict } from './contest';
 import { trackState } from './tracking';
 
 describe('わざくらべ', () => {
@@ -26,5 +26,9 @@ describe('わざくらべ', () => {
 
   it('ひとことは、点が高いほどよくなる', () => {
     expect(new Set([0, 5, 9, CONTEST_MASTER, CONTEST_MAX].map(contestVerdict)).size).toBe(5);
+  });
+
+  it('伝える文に、わざの名前と出来と合計が入る', () => {
+    expect(contestShareText('knap', [3, 2, 1, 0, 3])).toContain('「石割り」\n◎○△×◎ 9/15 点');
   });
 });

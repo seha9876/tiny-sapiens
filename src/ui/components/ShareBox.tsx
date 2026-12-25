@@ -1,13 +1,10 @@
 import { useState } from 'preact/hooks';
-import type { GameState } from '../../core';
-import { buildShareText } from '../../core/report';
 import { Sprite } from '../art/Sprite';
 import { copyText } from '../store';
 
 /** 結果を人に伝える。コピーと、使える端末では共有 */
-export function ShareBox({ state }: { state: GameState }) {
+export function ShareBox({ text }: { text: string }) {
   const [message, setMessage] = useState('');
-  const text = buildShareText(state);
   const url = location.origin + location.pathname;
   const canShare = typeof navigator.share === 'function';
 
