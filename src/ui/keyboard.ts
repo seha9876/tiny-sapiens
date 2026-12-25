@@ -19,6 +19,12 @@ export function handleKey(e: KeyboardEvent): void {
     else if (e.key === 'Escape') last('.playback-skip')?.click();
     return;
   }
+  // 確認の窓が出ているあいだは、Esc で「やめる」だけ（うっかり決めないように、Enter では進まない）
+  const dialog = last('.dialog-root');
+  if (dialog) {
+    if (e.key === 'Escape') dialog.querySelector<HTMLElement>('.dialog-actions .btn')?.click();
+    return;
+  }
   const sheet = last('.sheet-root');
   if (sheet) {
     if (e.key === 'Enter' || e.key === 'Escape') sheet.querySelector<HTMLElement>('.sheet-footer .btn:last-child')?.click();

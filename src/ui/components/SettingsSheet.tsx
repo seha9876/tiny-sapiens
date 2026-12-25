@@ -1,6 +1,7 @@
 import type { PlaybackSpeed } from '../../persistence/settings';
 import { playSound } from '../audio/sound';
 import { settings, settingsSheetOpen, updateSettings } from '../store';
+import { BackupBox } from './BackupBox';
 import { BottomSheet } from './BottomSheet';
 
 const SPEEDS: { id: PlaybackSpeed; name: string }[] = [
@@ -65,6 +66,7 @@ export function SettingsSheet() {
           ))}
         </div>
       </div>
+      <BackupBox />
     </BottomSheet>
   );
 }

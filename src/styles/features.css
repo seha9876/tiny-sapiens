@@ -203,3 +203,12 @@ body, .app { overflow-x: clip; }
 .status-weather > span { white-space: nowrap; }
 .tribe-more { position: absolute; right: 8px; bottom: 6px; z-index: 3; padding: 2px 10px; border-radius: 999px; background: rgba(255, 250, 235, 0.9); font-size: 0.78rem; font-weight: 700; }
 .step-btn { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* バックアップ */
+.backup { display: grid; gap: 6px; padding-top: 12px; text-align: left; }
+.backup small { color: var(--ink-soft); line-height: 1.4; }
+.backup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.backup-pick { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.backup-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.backup-pick:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
+.backup .backup-message { color: var(--accent-ink); font-weight: 700; }

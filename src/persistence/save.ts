@@ -60,6 +60,18 @@ function upgrade(raw: unknown): SaveData | null {
   return data;
 }
 
+/** セーブデータの形（JSON を読んだもの）を確かめ、今の版に直した state を返す。使えなければ null */
+export function parseSave(raw: unknown): GameState | null {
+  try {
+    const s = upgrade(raw)?.state;
+    if (!s || !Array.isArray(s.members) || !Array.isArray(s.chronicle) || !Array.isArray(s.inventions) || !isRecord(s.region) || !isRecord(s.stats)) return null;
+    if (![s.week, s.food, s.tools, s.wisdom, s.rngState].every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
 export function loadGame(): GameState | null {
   const storage = getStorage();
   if (!storage) return null;

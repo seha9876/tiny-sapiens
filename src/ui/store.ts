@@ -373,6 +373,20 @@ export function closeResult() {
   }
 }
 
+/** 保存データを読み直して、タイトルに戻る（バックアップを読み込んだあと） */
+export function reloadAll() {
+  closeSheets();
+  meta.value = loadMeta();
+  settings.value = loadSettings();
+  setSoundOptions({ enabled: settings.value.sound, volume: settings.value.volume });
+  achievementToasts.value = [];
+  saveExists.value = loadGame() !== null;
+  game.value = null;
+  pendingLog.value = [];
+  playback.value = null;
+  screen.value = 'title';
+}
+
 /** タイトル画面から: このゲームの保存データをすべて消す */
 export function deleteAllData() {
   clearAllData();
