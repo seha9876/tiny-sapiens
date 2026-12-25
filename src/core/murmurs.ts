@@ -6,7 +6,7 @@ import { getAnimalDef } from './defs';
 import { computeConsumption } from './food';
 import { activeRite } from './rites';
 import { getAgeStage, isGrieving } from './population';
-import { createRng, pick, weightedPick } from './rng';
+import { createRng, weightedPick } from './rng';
 import type { GameState, Member } from './types';
 
 export interface Murmur {
@@ -15,6 +15,12 @@ export interface Murmur {
 }
 
 type Key = keyof typeof MURMURS | 'dream';
+
+/** その話題の、今週のことば。週ごとに順にまわすので、つづけて同じことは言わない */
+function lineOf(state: Pick<GameState, 'seed' | 'week'>, key: keyof typeof MURMURS): string {
+  const lines: readonly string[] = MURMURS[key];
+  return lines[(state.seed + key.length + state.week) % lines.length]!;
+}
 
 /** 今週のつぶやきを最大 count 人ぶん。同じ週・同じ状態なら同じ結果（ゲームの乱数は使わない） */
 export function getMurmurs(state: GameState, count = 2): Murmur[] {
@@ -58,7 +64,7 @@ export function getMurmurs(state: GameState, count = 2): Murmur[] {
     const m = weightedPick(rng, pool, (x) => (x.injured || isGrieving(x) || x.health < 40 ? 3 : 1))!;
     pool.splice(pool.indexOf(m), 1);
     const key = weightedPick(rng, own(m), ([, w]) => w)![0];
-    const text = (key === 'dream' ? (DREAMS.find((d) => d.id === m.named?.dream?.id)?.talk ?? '……。') : pick(rng, MURMURS[key])!).split('{partner}').join(partnerOf(m)?.name ?? '');
+    const text = (key === 'dream' ? (DREAMS.find((d) => d.id === m.named?.dream?.id)?.talk ?? '……。') : lineOf(state, key)).split('{partner}').join(partnerOf(m)?.name ?? '');
     if (used.has(text)) continue;
     used.add(text);
     out.push({ memberId: m.id, text });

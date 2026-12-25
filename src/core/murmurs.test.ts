@@ -59,4 +59,13 @@ describe('つぶやき', () => {
   it('誰もいなければ空', () => {
     expect(getMurmurs(many(1, { members: [] }))).toEqual([]);
   });
+
+  it('同じ話題でも、つづけて同じことは言わない', () => {
+    for (let seed = 1; seed <= 40; seed++) for (let week = 0; week < 11; week++) {
+      const s = many(seed);
+      const now = getMurmurs({ ...s, week }, 6).map((m) => m.text);
+      const next = getMurmurs({ ...s, week: week + 1 }, 6).map((m) => m.text);
+      expect(now.filter((x) => next.includes(x))).toEqual([]);
+    }
+  });
 });
